@@ -39,11 +39,11 @@ jobs:
     steps:
       # The tip of main, not the commit the run was queued for: a run that waited for another one
       # must build on the data that run committed.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
 
@@ -69,7 +69,7 @@ jobs:
           git diff --cached --quiet || { git commit -m "Data refresh $(date -u +%Y-%m-%d)" && git pull --rebase origin main && git push; }
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site
       - id: deploy
