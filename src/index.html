@@ -340,8 +340,8 @@ details.dcat[open] > summary::before { content: "–"; }
 details.dcat > summary b { font-weight: 700; }
 details.dcat > summary small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
 .dgroups, .dhead { --sw: 5.6em; }
-details.dcat.has-stats > summary { grid-template-columns: 1.2em minmax(0, 1fr) repeat(4, var(--sw)) 3.2em; }
-.dhead { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) repeat(4, var(--sw)) 3.2em; gap: 4px 8px; align-items: end; padding: 6px 0; border-bottom: 1px solid var(--line); }
+details.dcat.has-stats > summary { grid-template-columns: 1.2em minmax(0, 1fr) repeat(4, var(--sw)); }
+.dhead { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) repeat(4, var(--sw)); gap: 4px 8px; align-items: end; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .dhead .dcol { font: 700 11.5px/1.25 var(--font-body); color: var(--muted); text-transform: none; }
 .dhead.dtot { align-items: baseline; border-bottom: 2px solid var(--line); font-weight: 800; }
 .dhead.dtot .dcol, .dhead.dtot > span:last-child { font: 800 17px/1 var(--font-display); }
@@ -2237,7 +2237,7 @@ footer p { margin: 0; max-width: 90ch; }
   };
   // Every issue once, k = its place in the list, for the fix buttons.
   const issueAll = (D.issues || []).map(([id, side, type, text, ref], k) => ({ k, m: matchById.get(id), side, type, text, ref })).filter(x => x.m);
-  const dcat = (title, note, count, body, open, shown, stats) => `<details class="dcat${stats ? ' has-stats' : ''}"${open ? ' open' : ''}><summary><span><b>${esc(title)}</b>${shown ? `<small>${esc(note)}</small>` : infoTip(note)}</span>${stats || ''}<span class="dcount">${count}</span></summary>${body}</details>`;
+  const dcat = (title, note, count, body, open, shown, stats) => `<details class="dcat${stats ? ' has-stats' : ''}"${open ? ' open' : ''}><summary><span><b>${esc(title)}</b>${shown ? `<small>${esc(note)}</small>` : infoTip(note)}</span>${stats || ''}${stats ? '' : `<span class="dcount">${count}</span>`}</summary>${body}</details>`;
 
   function renderIssues() {
     const teamsOn = new Set(state.teams);
@@ -2282,8 +2282,8 @@ footer p { margin: 0; max-width: 90ch; }
     const cells = c => `<span class="dcol s-tot">${n0(c.tot)}</span><span class="dcol s-jv">${n0(c.jv)}</span><span class="dcol s-rv">${n0(c.rv)}</span><span class="dcol s-open">${n0(c.open)}</span>`;
     const dstat = rows => (rows.length ? cells(statsOf(rows)) : '');
     // Column labels on top, then the total row; the groups below use the same columns.
-    const statHead = `<div class="dhead" aria-hidden="true"><span></span><span></span><span class="dcol">Initial</span><span class="dcol">Solved for the jaarverslag</span><span class="dcol">Solved in ResultsVault</span><span class="dcol">Still open</span><span class="dcol">Listed</span></div>
-      <div class="dhead dtot"><span></span><span>Total</span>${cells(statsOf(statPool))}<span class="dcol">${n0(list.length)}</span></div>`;
+    const statHead = `<div class="dhead" aria-hidden="true"><span></span><span></span><span class="dcol">Initial</span><span class="dcol">Solved for the jaarverslag</span><span class="dcol">Solved in ResultsVault</span><span class="dcol">Still open</span></div>
+      <div class="dhead dtot"><span></span><span>Total</span>${cells(statsOf(statPool))}</div>`;
     const typeOrder = ISSUE_GROUPS.flatMap(([group, types]) => types.map(([k, label]) => [k, label, group]));
     const typeInfo = Object.fromEntries(typeOrder.map(([k, label, group], i) => [k, { label, group, i, gi: ISSUE_GROUPS.findIndex(g => g[0] === group) }]));
     // Only worth saying whose figures it is when opponents are shown too.
@@ -3222,7 +3222,7 @@ footer p { margin: 0; max-width: 90ch; }
       const items = ms.map(x => `<li>${x.m ? matchLink(x.m) : ''}<span><span class="kind ${x.kind}">${kindLabel[x.kind]}</span>${x.lines.length === 1 ? esc(x.lines[0]) : ''}</span>${x.lines.length > 1 ? `<ul>${x.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</li>`)
         .concat(c.players.map(([, from, to]) => `<li><span><span class="kind changed">Name</span>${esc(from)} → ${esc(to)}</span></li>`))
         .concat(c.teams.map(t => `<li><span><span class="kind new">Team</span>${esc(t)}</span></li>`));
-      return `<details class="dcat${stats ? ' has-stats' : ''}"${open ? ' open' : ''}><summary><span><b>${esc(fmtStamp(c.at))}</b><small>${esc(summaryOf(c))}${c.refresh ? ' · all scorecards downloaded again' : ''}</small></span><span class="dcount">${c.matches.length + c.players.length + c.teams.length}</span></summary><ul class="dlist">${items.join('')}</ul></details>`;
+      return `<details class="dcat"${open ? ' open' : ''}><summary><span><b>${esc(fmtStamp(c.at))}</b><small>${esc(summaryOf(c))}${c.refresh ? ' · all scorecards downloaded again' : ''}</small></span><span class="dcount">${c.matches.length + c.players.length + c.teams.length}</span></summary><ul class="dlist">${items.join('')}</ul></details>`;
     };
     const latest = log[0] && log[0].at === D.generated;
     const status = D.previous
