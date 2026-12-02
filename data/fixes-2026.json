@@ -153,10 +153,10 @@
   },
   {
    "key": "7616176|guest-registered|Georgia Atkinson (VCC 2) is entered as a guest player, but has a Matchcentre profile. Counted as that player here.",
-   "saved": "2026-10-23T17:20:11.042Z",
-   "updated": "2026-10-23T17:20:11.042Z",
+   "saved": "2026-12-02T23:04:06.133Z",
+   "updated": "2026-12-02T23:04:06.133Z",
    "captain": "Harold",
-   "status": "saved",
+   "status": "rv",
    "matchId": "7616176",
    "date": "2026-09-05",
    "team": "VCC 2",
@@ -168,7 +168,7 @@
    "issue": "Georgia Atkinson (VCC 2) is entered as a guest player, but has a Matchcentre profile. Counted as that player here.",
    "fix": "Swap to the profile of Georgia Atkinson",
    "comment": "",
-   "steps": "Fix for Sat 5 Sept, VCC 2 v ACC (round 15, Hoofdklasse T20 Men, match ID 7616176)\nGeorgia Atkinson (VCC 2) is entered as a guest player, but has a Matchcentre profile. Counted as that player here.\n\n1. Open Select Teams in ResultsVault and log in if asked.\n2. Pick Season 2026, Round 15 and Grade KNCB:Hoofdklasse T20 Men, then press GO. It's ACC v VCC 2, match ID 7616176.\n3. Make sure the team is VCC 2.\n4. Under Selected Players, find the guest entry Georgia Atkinson (it may show as \"Last, First\").\n5. Find Atkinson, Georgia under Available Players (type the first name in the search box) and drag it onto that guest's slot.\n6. A Confirm score replacement box opens. On the row Georgia Atkinson → Atkinson, Georgia, choose Move scores, so the runs and wickets go along. Press Confirm.\n7. Press Save.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/rv/selectteam.aspx",
+   "steps": "Fix for Sat 5 Sept, VCC 2 v ACC (round 15, Hoofdklasse T20 Men, match ID 7616176)\nGeorgia Atkinson (VCC 2) is entered as a guest player, but has a Matchcentre profile. Counted as that player here.\n\n1. Open Select Teams in ResultsVault and log in if asked. It opens on ACC v VCC 2, match ID 7616176.\n2. Make sure the team is VCC 2.\n3. Under Selected Players, find the guest entry Georgia Atkinson (it may show as \"Last, First\").\n4. Find Atkinson, Georgia under Available Players (type the first name in the search box) and drag it onto that guest's slot.\n5. A Confirm score replacement box opens. On the row Georgia Atkinson → Atkinson, Georgia, choose Move scores, so the runs and wickets go along. Press Confirm.\n6. Press Save.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/rv/selectteam.aspx?matchid=7616176&teamnum=2",
    "edits": []
   },
   {
