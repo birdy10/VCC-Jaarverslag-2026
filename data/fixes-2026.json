@@ -826,6 +826,26 @@
    "comment": "",
    "steps": "Fix for Sat 11 Jul, VCC 2 v RCC 2 (round 1, Hoofdklasse T20 Men, match ID 7616127)\nRCC 2 117/4: the bowlers' wides add up to 3, the wides in the total are 5.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on RCC 2 v VCC 2, match ID 7616127.\n2. At Enter player scores for, pick VCC 2.\n3. Fill in the missing bowler's figures (about 11.4 overs and 86 runs conceded, plus M, W, Wd, Nb from the scorebook).\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7616127",
    "edits": []
+  },
+  {
+   "key": "7659597|guest|Tatum Le Roux (VCC) has no Matchcentre profile.",
+   "saved": "2026-12-02T22:38:20.173Z",
+   "updated": "2026-12-02T22:38:20.173Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659597",
+   "date": "2026-07-04",
+   "team": "VCC Women",
+   "opponent": "Quick",
+   "round": "10",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Players without a Matchcentre profile",
+   "issue": "Tatum Le Roux (VCC) has no Matchcentre profile.",
+   "fix": "Tatum Le Roux has no Matchcentre profile yet",
+   "comment": "",
+   "steps": "Fix for Sat 4 Jul, VCC Women v Quick (round 10, Inspire Women's T20 Topklasse, match ID 7659597)\nTatum Le Roux (VCC) has no Matchcentre profile.\n\n1. Ask the member administration to register Tatum Le Roux with the KNCB. When the profile exists, open this helper again and pick the player.\n",
+   "edits": []
   }
  ]
 }
