@@ -339,12 +339,19 @@ details.dcat > summary::before { content: "+"; font-weight: 700; color: var(--br
 details.dcat[open] > summary::before { content: "–"; }
 details.dcat > summary b { font-weight: 700; }
 details.dcat > summary small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
-.dstat { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.dstat b { font-weight: 800; color: var(--brand-ink); margin-right: 3px; }
-.dstat .s-jv b { color: #7a5a00; }
-.dstat .s-rv b { color: var(--win); }
-.dstat .s-open b { color: var(--red-ink); }
-.itotal .tstat { display: flex; flex-wrap: wrap; gap: 4px 22px; flex-basis: 100%; }
+.dgroups, .dhead { --sw: 5.6em; }
+details.dcat.has-stats > summary { grid-template-columns: 1.2em minmax(0, 1fr) repeat(4, var(--sw)) 3.2em; }
+.dhead { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) repeat(4, var(--sw)) 3.2em; gap: 4px 8px; align-items: end; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.dhead .dcol { font: 700 11.5px/1.25 var(--font-body); color: var(--muted); text-transform: none; }
+.dhead.dtot { align-items: baseline; border-bottom: 2px solid var(--line); font-weight: 800; }
+.dhead.dtot .dcol, .dhead.dtot > span:last-child { font: 800 17px/1 var(--font-display); }
+.dcol { text-align: right; font: 700 15px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--brand-ink); }
+.dhead .dcol { text-align: right; }
+.dcol.s-jv { color: #7a5a00; }
+.dcol.s-rv { color: var(--win); }
+.dcol.s-open { color: var(--red-ink); }
+.dhead:not(.dtot) .dcol { color: var(--muted); }
+@media (max-width: 720px) { .dgroups, .dhead { --sw: 3.4em; } .dhead .dcol { font-size: 10px; hyphens: auto; } }
 .dcount { font: 800 15px/1 var(--font-display); color: var(--red-ink); font-variant-numeric: tabular-nums; }
 .dlist { list-style: none; margin: 0 0 12px; padding: 0 0 0 calc(1.2em + 8px); display: grid; gap: 8px; }
 .dlist li { display: grid; gap: 1px; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
@@ -2230,7 +2237,7 @@ footer p { margin: 0; max-width: 90ch; }
   };
   // Every issue once, k = its place in the list, for the fix buttons.
   const issueAll = (D.issues || []).map(([id, side, type, text, ref], k) => ({ k, m: matchById.get(id), side, type, text, ref })).filter(x => x.m);
-  const dcat = (title, note, count, body, open, shown, stats) => `<details class="dcat"${open ? ' open' : ''}><summary><span><b>${esc(title)}</b>${shown ? `<small>${esc(note)}</small>` : infoTip(note)}${stats || ''}</span><span class="dcount">${count}</span></summary>${body}</details>`;
+  const dcat = (title, note, count, body, open, shown, stats) => `<details class="dcat${stats ? ' has-stats' : ''}"${open ? ' open' : ''}><summary><span><b>${esc(title)}</b>${shown ? `<small>${esc(note)}</small>` : infoTip(note)}</span>${stats || ''}<span class="dcount">${count}</span></summary>${body}</details>`;
 
   function renderIssues() {
     const teamsOn = new Set(state.teams);
@@ -2272,8 +2279,11 @@ footer p { margin: 0; max-width: 90ch; }
       rows.forEach(x => { c[stateOf(x)]++; });
       return c;
     };
-    const statHtml = (c, cls) => `<span class="${cls}"><span class="s-tot"><b>${n0(c.tot)}</b>initial</span><span class="s-jv"><b>${n0(c.jv)}</b>solved for the jaarverslag</span><span class="s-rv"><b>${n0(c.rv)}</b>solved in ResultsVault</span><span class="s-open"><b>${n0(c.open)}</b>still open</span></span>`;
-    const dstat = rows => rows.length ? statHtml(statsOf(rows), 'dstat') : '';
+    const cells = c => `<span class="dcol s-tot">${n0(c.tot)}</span><span class="dcol s-jv">${n0(c.jv)}</span><span class="dcol s-rv">${n0(c.rv)}</span><span class="dcol s-open">${n0(c.open)}</span>`;
+    const dstat = rows => (rows.length ? cells(statsOf(rows)) : '');
+    // Column labels on top, then the total row; the groups below use the same columns.
+    const statHead = `<div class="dhead" aria-hidden="true"><span></span><span></span><span class="dcol">Initial</span><span class="dcol">Solved for the jaarverslag</span><span class="dcol">Solved in ResultsVault</span><span class="dcol">Still open</span><span class="dcol">Listed</span></div>
+      <div class="dhead dtot"><span></span><span>Total</span>${cells(statsOf(statPool))}<span class="dcol">${n0(list.length)}</span></div>`;
     const typeOrder = ISSUE_GROUPS.flatMap(([group, types]) => types.map(([k, label]) => [k, label, group]));
     const typeInfo = Object.fromEntries(typeOrder.map(([k, label, group], i) => [k, { label, group, i, gi: ISSUE_GROUPS.findIndex(g => g[0] === group) }]));
     // Only worth saying whose figures it is when opponents are shown too.
@@ -2347,12 +2357,12 @@ footer p { margin: 0; max-width: 90ch; }
     $('#tab-data').innerHTML = `Data issues${openN ? ` <span class="tab-n">${openN}</span>` : ''}`;
     $('#data-issues').innerHTML = `<div class="card-head"><h2 id="h-issues">Matchcentre data issues ${infoTip('Gaps and mistakes in the Matchcentre scorecards that make the numbers above less complete. Press Fix it on an issue: it works out the right value with you and tells you what to change in ResultsVault. Click a round or match ID to copy it.')}</h2>${tools}</div>
       <div class="itop">
-        <p class="itotal"><span><strong>${n0(list.length)}</strong> shown</span><span><strong>${n0(inTeams.length)}</strong> in total${teamsOn.size ? ' for the picked teams' : ''}</span>${teamsOn.size ? `<span><strong>${n0(all.length)}</strong> for all teams</span>` : ''}${statHtml(statsOf(statPool), 'tstat dstat')}</p>
+        <p class="itotal"><span><strong>${n0(list.length)}</strong> shown</span><span><strong>${n0(inTeams.length)}</strong> in total${teamsOn.size ? ' for the picked teams' : ''}</span>${teamsOn.size ? `<span><strong>${n0(all.length)}</strong> for all teams</span>` : ''}</p>
         ${filtersHtml}
         ${matchChips}
       </div>
       ${hidden.length ? `<p class="sub">Hidden: ${hidden.join(', ')}.</p>` : ''}
-      ${list.length ? `<div class="dgroups">${groups}</div>` : '<p class="empty">No issues with these settings. Switch on more issue types or include the opponents.</p>'}`;
+      ${list.length ? `${statHead}<div class="dgroups">${groups}</div>` : '<p class="empty">No issues with these settings. Switch on more issue types or include the opponents.</p>'}`;
   }
 
   // ---- fix helper ---------------------------------------------------------------
@@ -3212,7 +3222,7 @@ footer p { margin: 0; max-width: 90ch; }
       const items = ms.map(x => `<li>${x.m ? matchLink(x.m) : ''}<span><span class="kind ${x.kind}">${kindLabel[x.kind]}</span>${x.lines.length === 1 ? esc(x.lines[0]) : ''}</span>${x.lines.length > 1 ? `<ul>${x.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</li>`)
         .concat(c.players.map(([, from, to]) => `<li><span><span class="kind changed">Name</span>${esc(from)} → ${esc(to)}</span></li>`))
         .concat(c.teams.map(t => `<li><span><span class="kind new">Team</span>${esc(t)}</span></li>`));
-      return `<details class="dcat"${open ? ' open' : ''}><summary><span><b>${esc(fmtStamp(c.at))}</b><small>${esc(summaryOf(c))}${c.refresh ? ' · all scorecards downloaded again' : ''}</small></span><span class="dcount">${c.matches.length + c.players.length + c.teams.length}</span></summary><ul class="dlist">${items.join('')}</ul></details>`;
+      return `<details class="dcat${stats ? ' has-stats' : ''}"${open ? ' open' : ''}><summary><span><b>${esc(fmtStamp(c.at))}</b><small>${esc(summaryOf(c))}${c.refresh ? ' · all scorecards downloaded again' : ''}</small></span><span class="dcount">${c.matches.length + c.players.length + c.teams.length}</span></summary><ul class="dlist">${items.join('')}</ul></details>`;
     };
     const latest = log[0] && log[0].at === D.generated;
     const status = D.previous
