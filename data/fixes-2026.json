@@ -846,6 +846,35 @@
    "comment": "",
    "steps": "Fix for Sat 4 Jul, VCC Women v Quick (round 10, Inspire Women's T20 Topklasse, match ID 7659597)\nTatum Le Roux (VCC) has no Matchcentre profile.\n\n1. Ask the member administration to register Tatum Le Roux with the KNCB. When the profile exists, open this helper again and pick the player.\n",
    "edits": []
+  },
+  {
+   "key": "7659597|wkts|VCC Women 274/3: 4 batters are out, but the total says 3 wickets.",
+   "saved": "2026-12-02T22:38:28.548Z",
+   "updated": "2026-12-02T22:38:28.548Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659597",
+   "date": "2026-07-04",
+   "team": "VCC Women",
+   "opponent": "Quick",
+   "round": "10",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Wickets",
+   "issue": "VCC Women 274/3: 4 batters are out, but the total says 3 wickets.",
+   "fix": "Total wickets 3 → 4",
+   "comment": "",
+   "steps": "Fix for Sat 4 Jul, VCC Women v Quick (round 10, Inspire Women's T20 Topklasse, match ID 7659597)\nVCC Women 274/3: 4 batters are out, but the total says 3 wickets.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on VCC v Quick, match ID 7659597.\n2. Go to the innings of VCC.\n3. Set the wickets to 4.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7659597%26saveok%3D0%26redirect%3D0",
+   "edits": [
+    {
+     "op": "wkts",
+     "inn": [
+      "v",
+      1
+     ],
+     "v": 4
+    }
+   ]
   }
  ]
 }
