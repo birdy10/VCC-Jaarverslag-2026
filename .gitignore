@@ -12,3 +12,13 @@ data/jaarverslag-*.json
 
 # Word copies of jaarverslagen stay local too
 *.docx
+
+# Secrets, dependencies, logs
+.env
+.env.*
+node_modules/
+*.log
+
+# audit 2026-11-06 (local only)
+AUDIT-LOG-*.md
+_audit-backup-*/
