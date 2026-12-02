@@ -339,6 +339,12 @@ details.dcat > summary::before { content: "+"; font-weight: 700; color: var(--br
 details.dcat[open] > summary::before { content: "–"; }
 details.dcat > summary b { font-weight: 700; }
 details.dcat > summary small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.dstat { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dstat b { font-weight: 800; color: var(--brand-ink); margin-right: 3px; }
+.dstat .s-jv b { color: #7a5a00; }
+.dstat .s-rv b { color: var(--win); }
+.dstat .s-open b { color: var(--red-ink); }
+.itotal .tstat { display: flex; flex-wrap: wrap; gap: 4px 22px; flex-basis: 100%; }
 .dcount { font: 800 15px/1 var(--font-display); color: var(--red-ink); font-variant-numeric: tabular-nums; }
 .dlist { list-style: none; margin: 0 0 12px; padding: 0 0 0 calc(1.2em + 8px); display: grid; gap: 8px; }
 .dlist li { display: grid; gap: 1px; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
@@ -2224,7 +2230,7 @@ footer p { margin: 0; max-width: 90ch; }
   };
   // Every issue once, k = its place in the list, for the fix buttons.
   const issueAll = (D.issues || []).map(([id, side, type, text, ref], k) => ({ k, m: matchById.get(id), side, type, text, ref })).filter(x => x.m);
-  const dcat = (title, note, count, body, open, shown) => `<details class="dcat"${open ? ' open' : ''}><summary><span><b>${esc(title)}</b>${shown ? `<small>${esc(note)}</small>` : infoTip(note)}</span><span class="dcount">${count}</span></summary>${body}</details>`;
+  const dcat = (title, note, count, body, open, shown, stats) => `<details class="dcat"${open ? ' open' : ''}><summary><span><b>${esc(title)}</b>${shown ? `<small>${esc(note)}</small>` : infoTip(note)}${stats || ''}</span><span class="dcount">${count}</span></summary>${body}</details>`;
 
   function renderIssues() {
     const teamsOn = new Set(state.teams);
@@ -2248,6 +2254,26 @@ footer p { margin: 0; max-width: 90ch; }
     const hiddenSide = inTeams.filter(x => !sideOk(x)).length;
     const hiddenType = inTeams.filter(x => sideOk(x) && !typeOn(x.type)).length;
     const byTeam = state.issueGroup === 'team';
+    // Progress: every issue is open, solved for the jaarverslag only (saved fix, still in the Matchcentre) or
+    // solved in ResultsVault (changed there, or gone from the Matchcentre). Fixes whose issue has left the data
+    // still count as part of the initial total; issues fixed without this tool can't be known.
+    const goneFixes = savedFixes.filter(f => !openKeys.has(f.key) && f.status !== 'rejected').map(f => {
+      const a = f.key.indexOf('|'), b = f.key.indexOf('|', a + 1);
+      return { gone: true, m: matchById.get(f.key.slice(0, a)), side: f.side === 'VCC' ? 'v' : 'o', type: f.key.slice(a + 1, b), fixed: f };
+    }).filter(x => x.m);
+    const statPool = inTeams.concat(goneFixes.filter(x => !teamsOn.size || teamsOn.has(x.m.team))).filter(x => sideOk(x) && typeOn(x.type));
+    const stateOf = x => {
+      if (x.gone) return 'rv';
+      const f = fixByKey.get(issueKey(x));
+      return !f || f.status === 'rejected' ? 'open' : f.status === 'rv' ? 'rv' : 'jv';
+    };
+    const statsOf = rows => {
+      const c = { tot: rows.length, jv: 0, rv: 0, open: 0 };
+      rows.forEach(x => { c[stateOf(x)]++; });
+      return c;
+    };
+    const statHtml = (c, cls) => `<span class="${cls}"><span class="s-tot"><b>${n0(c.tot)}</b>initial</span><span class="s-jv"><b>${n0(c.jv)}</b>solved for the jaarverslag</span><span class="s-rv"><b>${n0(c.rv)}</b>solved in ResultsVault</span><span class="s-open"><b>${n0(c.open)}</b>still open</span></span>`;
+    const dstat = rows => rows.length ? statHtml(statsOf(rows), 'dstat') : '';
     const typeOrder = ISSUE_GROUPS.flatMap(([group, types]) => types.map(([k, label]) => [k, label, group]));
     const typeInfo = Object.fromEntries(typeOrder.map(([k, label, group], i) => [k, { label, group, i, gi: ISSUE_GROUPS.findIndex(g => g[0] === group) }]));
     // Only worth saying whose figures it is when opponents are shown too.
@@ -2280,7 +2306,7 @@ footer p { margin: 0; max-width: 90ch; }
           const mr = rows.filter(x => x.m === m);
           return `<div class="iss-match"><p class="iss-mh">${ext(m, `${fmtDate(m.date)} · v ${m.opp}`)}</p>${ids(m)}${lockTag(m)}<ul>${mr.map(x => issueRow(x, typeTag(x) + sideTag(x))).join('')}</ul></div>`;
         }).join('')}</div>`;
-        return dcat(teamName(t), note, rows.length, body, matchOn.size, true);
+        return dcat(teamName(t), note, rows.length, body, matchOn.size, true, dstat(statPool.filter(x => x.m.team === t.id)));
       }).join('');
       groups = groups ? `<div class="dcats">${groups}</div>` : '';
     } else {
@@ -2288,7 +2314,7 @@ footer p { margin: 0; max-width: 90ch; }
         const cats = types.map(([k, label, note]) => {
           const rows = list.filter(x => x.type === k);
           if (!rows.length) return '';
-          return dcat(label, note, rows.length, `<ul class="ilist">${rows.map(x => issueRow(x, ext(x.m, `${fmtDate(x.m.date)} · ${teamOf(x.m).label} v ${x.m.opp}`, issueInn(x)) + sideTag(x) + ids(x.m) + lockTag(x.m))).join('')}</ul>`, matchOn.size);
+          return dcat(label, note, rows.length, `<ul class="ilist">${rows.map(x => issueRow(x, ext(x.m, `${fmtDate(x.m.date)} · ${teamOf(x.m).label} v ${x.m.opp}`, issueInn(x)) + sideTag(x) + ids(x.m) + lockTag(x.m))).join('')}</ul>`, matchOn.size, false, dstat(statPool.filter(x => x.type === k)));
         }).join('');
         return cats ? `<div class="dgroup"><h3 class="gh g${ISSUE_GROUPS.findIndex(g => g[0] === title)}">${ico(GROUP_ICON[ISSUE_GROUPS.findIndex(g => g[0] === title)])}<span class="u">${esc(title)}</span></h3><div class="dcats">${cats}</div></div>` : '';
       }).join('');
@@ -2321,7 +2347,7 @@ footer p { margin: 0; max-width: 90ch; }
     $('#tab-data').innerHTML = `Data issues${openN ? ` <span class="tab-n">${openN}</span>` : ''}`;
     $('#data-issues').innerHTML = `<div class="card-head"><h2 id="h-issues">Matchcentre data issues ${infoTip('Gaps and mistakes in the Matchcentre scorecards that make the numbers above less complete. Press Fix it on an issue: it works out the right value with you and tells you what to change in ResultsVault. Click a round or match ID to copy it.')}</h2>${tools}</div>
       <div class="itop">
-        <p class="itotal"><span><strong>${n0(list.length)}</strong> shown</span><span><strong>${n0(inTeams.length)}</strong> in total${teamsOn.size ? ' for the picked teams' : ''}</span>${teamsOn.size ? `<span><strong>${n0(all.length)}</strong> for all teams</span>` : ''}</p>
+        <p class="itotal"><span><strong>${n0(list.length)}</strong> shown</span><span><strong>${n0(inTeams.length)}</strong> in total${teamsOn.size ? ' for the picked teams' : ''}</span>${teamsOn.size ? `<span><strong>${n0(all.length)}</strong> for all teams</span>` : ''}${statHtml(statsOf(statPool), 'tstat dstat')}</p>
         ${filtersHtml}
         ${matchChips}
       </div>
