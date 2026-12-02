@@ -97,7 +97,9 @@ function latestRun_() {
 }
 
 function gh_(method, path, body) {
-  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  // A pasted token often carries a trailing newline, space or quotes; any of those makes UrlFetchApp
+  // fail with "Address unavailable" before the request is even sent.
+  const token = (PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN') || '').replace(/[\s"']/g, '');
   if (!token) throw new Error('GITHUB_TOKEN is not set in the script properties.');
   const opts = {
     method,
