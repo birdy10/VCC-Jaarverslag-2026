@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy2.outputs.page_url || steps.deploy.outputs.page_url }}
     env:
       SEASON: ${{ inputs.season || '2026' }}
     steps:
@@ -72,5 +72,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site
+      # deploy-pages now and then finds "0 artifacts" right after a successful upload (GitHub-side, intermittent):
+      # wait a bit and try once more.
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying deploy
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
