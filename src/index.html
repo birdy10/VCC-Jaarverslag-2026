@@ -117,6 +117,11 @@ button, input { font: inherit; color: inherit; }
   .side-r { display: block; position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--tabbar-h) + 14px); }
 }
 .toc { max-height: calc(100vh - var(--tabbar-h) - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; scrollbar-width: thin; padding: 4px 0; }
+.to-top { position: fixed; right: 18px; bottom: 18px; z-index: 30; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 10px 16px 10px 12px; background: var(--brand); color: var(--on-brand); font: 700 13px/1 var(--font-display); cursor: pointer; box-shadow: 0 6px 18px rgba(10, 12, 40, .3); }
+.to-top[hidden] { display: none; }
+.to-top:hover { filter: brightness(1.15); }
+.to-top:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.to-top svg { width: 16px; height: 16px; }
 .tab-n { display: inline-block; min-width: 1.6em; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; line-height: 1.6; text-align: center; vertical-align: 1px; }
 .toc .mini { margin: 0 0 8px 12px; }
 .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; border-left: 2px solid var(--line); }
@@ -935,6 +940,7 @@ footer p { margin: 0; max-width: 90ch; }
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="fix" class="fixdlg" aria-labelledby="fx-title"><div id="fix-body"></div></dialog>
+<button type="button" id="to-top" class="to-top" aria-label="Go to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>Top</button>
 <div id="tip" hidden></div>
 
 <script>/*__STATS__*/</script>
@@ -3511,6 +3517,9 @@ footer p { margin: 0; max-width: 90ch; }
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = items[items.length - 1];
     items.forEach(b => b.setAttribute('aria-current', String(b === cur)));
   }
+  const toTop = document.getElementById('to-top');
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  addEventListener('scroll', () => { toTop.hidden = scrollY < 500; }, { passive: true });
   let tocTick = false;
   addEventListener('scroll', () => {
     if (tocTick) return;
@@ -3520,14 +3529,21 @@ footer p { margin: 0; max-width: 90ch; }
 
   // ---- render loop ---------------------------------------------------------
   let current, issuesFor = null;
+  function showPanels() {
+    // Done first and with an inline style, so a failure further down can never leave the old tab on screen.
+    ['highlights', 'finder', 'matches', 'standings', 'jv', 'data', 'help'].forEach(k => {
+      const el = $('#view-' + k), off = state.tab !== k;
+      el.hidden = off; el.style.display = off ? 'none' : '';
+    });
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
+    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv');
+  }
   function render(opts = {}) {
+    showPanels();
     current = V.apply(S, filter());
     if (opts.filters) renderFilters();
     if (opts.dynamic) renderMonthOppFilter();
     scopeLine(current);
-    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv');
-    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
-    ['highlights', 'finder', 'matches', 'standings', 'jv', 'data', 'help'].forEach(k => { $('#view-' + k).hidden = state.tab !== k; });
     if (state.tab === 'highlights') renderHighlights(current);
     if (state.tab === 'finder') { if (opts.finder !== false) renderFinderControls(); renderFinderResults(current); }
     if (state.tab === 'matches') renderMatches(current);
