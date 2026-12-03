@@ -122,6 +122,15 @@ button, input { font: inherit; color: inherit; }
 .to-top:hover { filter: brightness(1.15); }
 .to-top:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .to-top svg { width: 16px; height: 16px; }
+.modesw { margin-left: auto; align-self: center; flex: none; display: inline-flex; padding: 2px; gap: 2px; border-radius: 999px; background: rgba(255,255,255,.16); }
+.modesw button { border: 0; border-radius: 999px; padding: 5px 12px; background: none; color: rgba(255,255,255,.85); font: 700 12px/1 var(--font-display); cursor: pointer; }
+.modesw button[aria-pressed="true"] { background: #fff; color: #2f337d; }
+.modesw button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+html[data-mode="basic"] .adv, html[data-mode="basic"] .explain { display: none !important; }
+html[data-mode="basic"] h2.has-tip { cursor: help; }
+html[data-mode="basic"] h2.has-tip::after { content: "i"; display: inline-block; width: 1.1em; height: 1.1em; margin-left: .5em; border: 1.5px solid var(--muted); border-radius: 50%; color: var(--muted); font: 700 .6em/1.05 var(--font-body); text-align: center; vertical-align: .25em; }
+.sheetlinks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 14px; font-size: 14px; }
+.sheetlinks a { font-weight: 700; color: var(--brand-ink); }
 .tab-n { display: inline-block; min-width: 1.6em; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; line-height: 1.6; text-align: center; vertical-align: 1px; }
 .toc .mini { margin: 0 0 8px 12px; }
 .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; border-left: 2px solid var(--line); }
@@ -778,7 +787,8 @@ footer p { margin: 0; max-width: 90ch; }
     <button class="tab" role="tab" id="tab-data" aria-controls="view-data" data-tab="data">Data issues</button>
     <button class="tab" role="tab" id="tab-jv" aria-controls="view-jv" data-tab="jv">Jaarverslag status</button>
     <button class="tab" role="tab" id="tab-help" aria-controls="view-help" data-tab="help">Help</button>
-  </nav>
+      <div class="modesw" role="group" aria-label="Level of detail"><button type="button" data-mode="basic" aria-pressed="true">Basic</button><button type="button" data-mode="advanced" aria-pressed="false">Advanced</button></div>
+</nav>
 </div>
 <div class="stripe" aria-hidden="true"></div>
 
@@ -923,11 +933,17 @@ footer p { margin: 0; max-width: 90ch; }
       </ol>
       <p>Per match highlights are on <button class="link" data-tab="matches">Matches &amp; Milestones</button>, final positions on <button class="link" data-tab="standings">Standings</button>. Fix your data issues first: every fix makes your facts more complete.</p>
     </section>
+
+    <section class="card hp" id="help-calc" data-toc="How it is calculated">
+      <div class="card-head"><h2>How the numbers are calculated</h2></div>
+      <p>Two Google Sheets show the calculations step by step, with real examples you can check.</p>
+      <p class="sheetlinks"><a href="https://docs.google.com/spreadsheets/d/1HKX4n42bj_2DbBLgbWMD5meCgLhvShOd6GfiTGPumhE/edit?gid=1938530715" target="_blank" rel="noopener">Match stats: runs, averages, wickets, catches, partnerships</a><a href="https://docs.google.com/spreadsheets/d/1HKX4n42bj_2DbBLgbWMD5meCgLhvShOd6GfiTGPumhE/edit?gid=328303385" target="_blank" rel="noopener">Cumulative stats: from the KNCB export to the career totals</a></p>
+    </section>
   </div>
 
   <footer>
     <p id="data-note"></p>
-    <p>Partnerships are worked out from the fall-of-wicket scores. ~ means a batter retired during the stand and the scorecard doesn't say at what score. Lowest totals leave out successful run chases.</p>
+    <p class="adv">Partnerships are worked out from the fall-of-wicket scores. ~ means a batter retired during the stand and the scorecard doesn't say at what score. Lowest totals leave out successful run chases.</p>
   </footer>
 </main>
 
@@ -990,7 +1006,7 @@ footer p { margin: 0; max-width: 90ch; }
 
   // ---- state ---------------------------------------------------------------
   const DEFAULT = {
-    tab: 'highlights', teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null,
+    tab: 'highlights', mode: 'basic', teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null,
     side: 'v', names: 'short', top: 5, ms: { runs: 50, pship: 75, catches: 3, wkts: 5, total: 200, econ: 3, sruns: 250, swkts: 15 }, squadCounts: 'no', issueGroup: 'type', issueOpp: false, issueOff: ['no-runout-fielder'], issueFilterOpen: true, issueMatches: [], issueSaved: 'all',
     finder: { ds: 'innings', cond: {}, chips: {} }, sorts: {}, limits: {},
   };
@@ -2190,7 +2206,7 @@ footer p { margin: 0; max-width: 90ch; }
     const overall = pct(got.length + tabDone.length, need.length + tabRel.length);
     const parts = [...new Set(rows.map(r => r.s.part))];
     const body = parts.map(p => `<tr class="jv-part" id="jvp-${esc(p.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}" data-toc-sub="${esc(p)}"><th colspan="5">${esc(p)}</th></tr>` + rows.filter(r => r.s.part === p).map(r => `<tr>
-      <td><b>${esc(r.s.name)}</b>${r.s.page25 ? ` <span class="club">p.${r.s.page25} in '25</span>` : ''}${r.s.note ? `<div class="jv-note">${esc(r.s.note)}</div>` : ''}${r.s.decide ? `<div class="jv-decide">To decide: ${esc(r.s.decide)}</div>` : ''}</td>
+      <td><b${r.s.note || r.s.decide ? ` data-tip="${esc([r.s.note, r.s.decide && 'To decide: ' + r.s.decide].filter(Boolean).join('\n'))}"` : ''}>${esc(r.s.name)}</b>${r.s.page25 ? ` <span class="club">p.${r.s.page25} in '25</span>` : ''}${r.s.note ? `<div class="jv-note adv">${esc(r.s.note)}</div>` : ''}${r.s.decide ? `<div class="jv-decide adv">To decide: ${esc(r.s.decide)}</div>` : ''}</td>
       <td>${chip(r.copy)}${r.s.copyBy ? `<div class="jv-note">${esc(r.s.copyBy)}</div>` : ''}</td>
       <td>${chip(r.tab)}${r.s.tablesBy ? `<div class="jv-note">${esc(r.s.tablesBy)}</div>` : ''}</td>
       <td class="jv-info">${r.info || ''}</td>
@@ -2201,17 +2217,18 @@ footer p { margin: 0; max-width: 90ch; }
     root.innerHTML = `
       <section class="card"><div class="card-head"><h2>Jaarverslag ${esc(D.season)}: status</h2><span class="club">Status file updated ${esc(st.updated)} · export of tables ${esc(cn.generated ? cn.generated.slice(0, 10) : '?')}</span></div>
         <p class="sub">Where the annual report stands: what is done, what is missing and what has to happen next. Data, tables and issues are worked out from the Matchcentre data on every build; copy, risks and to-dos are kept in <code>data/jv-status-2026.json</code>.</p>
+        <p class="sheetlinks"><a href="https://docs.google.com/spreadsheets/d/1HKX4n42bj_2DbBLgbWMD5meCgLhvShOd6GfiTGPumhE/edit?gid=1938530715" target="_blank" rel="noopener">How the match stats are calculated (Google Sheet)</a><a href="https://docs.google.com/spreadsheets/d/1HKX4n42bj_2DbBLgbWMD5meCgLhvShOd6GfiTGPumhE/edit?gid=328303385" target="_blank" rel="noopener">How the cumulative stats are processed (Google Sheet)</a></p>
         <div class="jv-bar" role="img" aria-label="Overall ${overall}% done"><span style="width:${overall}%"></span></div>
         <p class="jv-barnote"><b>${overall}%</b> of the work items are in (${got.length} of ${need.length} texts received, ${tabDone.length} of ${tabRel.length} table sets ready).</p>
         <ol class="jv-stages">${stages.map((g, i) => `<li class="jv-${g.state}"><span class="jv-n">Step ${i + 1}</span><b>${esc(g.label)}</b><span class="jv-st">${label[g.state]}</span><small>${esc(g.note)}</small></li>`).join('')}</ol>
       </section>
-      <section class="card"><div class="card-head"><h2>What needs attention</h2></div>
+      <section class="card adv"><div class="card-head"><h2>What needs attention</h2></div>
         <div class="jv-two">
           <div><h3 class="jv-h">Risks</h3>${(st.risks || []).map(r => `<div class="jv-risk jv-l-${esc(r.level)}"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>
           <div><h3 class="jv-h">To do</h3><ul class="jv-todo">${[...st.todos].sort((a, b) => 'high med low'.indexOf(a.prio) - 'high med low'.indexOf(b.prio)).map(t => `<li>${chip(todoState(t))} <b>${esc(t.area)}</b> <span class="club">${esc(prioName[t.prio] || '')} · ${esc(t.owner)}</span><div>${esc(t.text)}</div></li>`).join('')}</ul></div>
         </div>
       </section>
-      <section class="card"><div class="card-head"><h2>To decide</h2></div>
+      <section class="card adv"><div class="card-head"><h2>To decide</h2></div>
         <p class="sub">Sections of the 2025 report that have no (full) team in the 2026 Matchcentre.</p>
         <ul class="jv-todo">${decide.map(r => `<li><b>${esc(r.s.name)}</b><div>${esc(r.s.decide)}</div></li>`).join('')}</ul>
       </section>
@@ -3496,7 +3513,7 @@ footer p { margin: 0; max-width: 90ch; }
     const items = secs.map(s => {
       const h = s.querySelector('h2');
       const label = s.dataset.toc || (h && h.textContent.trim());
-      if (!label || !s.textContent.trim()) return null;
+      if (!label || !s.textContent.trim() || getComputedStyle(s).display === 'none') return null;
       if (!s.id) s.id = 'sec-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       // Sub-items: any rows/blocks inside the section marked data-toc-sub (the jaarverslag parts).
       const subs = [...s.querySelectorAll('[data-toc-sub][id]')].map(x => `<li><button data-goto="${x.id}">${esc(x.dataset.tocSub)}</button></li>`);
@@ -3538,6 +3555,22 @@ footer p { margin: 0; max-width: 90ch; }
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
     document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv');
   }
+  // Basic hides the explanations and shows them as a tooltip on the heading; Advanced shows everything.
+  function applyMode() {
+    const mode = state.mode === 'advanced' ? 'advanced' : 'basic';
+    document.documentElement.dataset.mode = mode;
+    document.querySelectorAll('.modesw [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    document.querySelectorAll('.card').forEach(card => {
+      if (card.closest('#view-help')) return;
+      const h = card.querySelector('h2');
+      if (!h) return;
+      const ex = [...card.querySelectorAll('p.sub, p.note, .note')].filter(x => !x.closest('.hp-mock') && !/^Hidden:/.test(x.textContent.trim()));
+      ex.forEach(x => x.classList.add('explain'));
+      const text = ex.map(x => x.textContent.trim().replace(/\s+/g, ' ')).join('\n');
+      if (text && mode === 'basic') { h.dataset.tip = text.slice(0, 600); h.classList.add('has-tip'); }
+      else { delete h.dataset.tip; h.classList.remove('has-tip'); }
+    });
+  }
   function render(opts = {}) {
     showPanels();
     current = V.apply(S, filter());
@@ -3551,6 +3584,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (state.tab === 'jv') renderJv();
     // Only when the team choice changes, so open lists stay open while the rest of the page updates.
     if (issuesFor !== state.teams.join()) { issuesFor = state.teams.join(); renderIssues(); }
+    applyMode();
     renderToc();
     save();
   }
@@ -3652,6 +3686,7 @@ footer p { margin: 0; max-width: 90ch; }
     const mrow = !t && !e.target.closest('a') && e.target.closest('tr[data-row]');
     if (mrow) return toggleMatch(+mrow.dataset.row);
     if (!t) { const l = $('#player-suggest'); if (l) l.hidden = true; return; }
+    if (t.dataset.mode) { state.mode = t.dataset.mode; applyMode(); renderToc(); save(); return; }
     if (t.dataset.tab) {
       state.tab = t.dataset.tab; history.replaceState(null, '', '#' + state.tab); render();
       // A button can also point at a section of that tab (the masthead's writing button).
