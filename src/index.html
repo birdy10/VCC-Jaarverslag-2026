@@ -2123,7 +2123,7 @@ footer p { margin: 0; max-width: 90ch; }
   function renderJv() {
     const JV = window.VCC_JV || {}, st = JV.status, cn = JV.counts || { team: {}, stand: {}, special: {} };
     const root = $('#view-jv');
-    if (!st) { root.innerHTML = '<section class="card"><p class="sub">No status file found (data/jaarverslag-status-2026.json).</p></section>'; return; }
+    if (!st) { root.innerHTML = '<section class="card"><p class="sub">No status file found (data/jv-status-2026.json).</p></section>'; return; }
     const GROUPS = { Senior: ['Senior', 'Women'], Junior: ['Youth'] };
     const vccIssues = issueAll.filter(x => x.side === 'v');
     const teamIssues = ids => { const l = vccIssues.filter(x => ids.includes(x.m.team)); return { all: l.length, open: l.filter(x => !fixByKey.has(issueKey(x))).length }; };
@@ -2184,7 +2184,7 @@ footer p { margin: 0; max-width: 90ch; }
     const todoState = t => ({ doing: ['In progress', 'doing'], done: ['Done', 'done'], blocked: ['Blocked', 'blocked'] }[t.status] || ['To do', 'open']);
     root.innerHTML = `
       <section class="card"><div class="card-head"><h2>Jaarverslag ${esc(D.season)}: status</h2><span class="club">Status file updated ${esc(st.updated)} · export of tables ${esc(cn.generated ? cn.generated.slice(0, 10) : '?')}</span></div>
-        <p class="sub">Where the annual report stands: what is done, what is missing and what has to happen next. Data, tables and issues are worked out from the Matchcentre data on every build; copy, risks and to-dos are kept in <code>data/jaarverslag-status-2026.json</code>.</p>
+        <p class="sub">Where the annual report stands: what is done, what is missing and what has to happen next. Data, tables and issues are worked out from the Matchcentre data on every build; copy, risks and to-dos are kept in <code>data/jv-status-2026.json</code>.</p>
         <div class="jv-bar" role="img" aria-label="Overall ${overall}% done"><span style="width:${overall}%"></span></div>
         <p class="jv-barnote"><b>${overall}%</b> of the work items are in (${got.length} of ${need.length} texts received, ${tabDone.length} of ${tabRel.length} table sets ready).</p>
         <ol class="jv-stages">${stages.map((g, i) => `<li class="jv-${g.state}"><span class="jv-n">Step ${i + 1}</span><b>${esc(g.label)}</b><span class="jv-st">${label[g.state]}</span><small>${esc(g.note)}</small></li>`).join('')}</ol>

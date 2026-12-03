@@ -31,7 +31,7 @@ const fixes = {
 };
 
 // Jaarverslag dashboard: the hand-kept status file + row counts of the exported tables (run export-tables.mjs first).
-const jvStatus = await readJson(`jaarverslag-status-${year}.json`, null);
+const jvStatus = await readJson(`jv-status-${year}.json`, null);
 const jvExport = await readJson(`jaarverslag-${year}.json`, { tables: [] });
 const jvCounts = { generated: jvExport.generated || null, team: {}, stand: {}, special: {} };
 for (const t of jvExport.tables || []) {

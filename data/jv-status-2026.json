@@ -1,0 +1,645 @@
+{
+  "_comment": "Maintained by hand (ask Claude to update it). Seeded from 'Schema input 2025.xlsx' (sheet Inhoud Jaarverslag). The dashboard tab 'Jaarverslag' adds everything it can compute from the Matchcentre data (table rows, open issues, fixes). copy: open | asked | received | final | na. tables: auto (from Matchcentre) | build (needs a new table) | cumulative (needs the history xlsx) | manual (comes from someone, no data) | na. teams = 2026 team ids from data/jaarverslag-2026.json; group = standings of Senior/Junior teams.",
+  "updated": "2026-12-03",
+  "stages": [
+    {
+      "id": "data",
+      "label": "Matchcentre data",
+      "note": "Fetched nightly, 03:00 UTC"
+    },
+    {
+      "id": "issues",
+      "label": "Fix data issues",
+      "note": "Captains' fixes in the Matchcentre/ResultsVault"
+    },
+    {
+      "id": "history",
+      "label": "Cumulative history",
+      "note": "Dames + Gents 2025 xlsx into the all-time tables"
+    },
+    {
+      "id": "tables",
+      "label": "Season tables",
+      "note": "Standings, bat/bowl/field per team, special performances"
+    },
+    {
+      "id": "copy",
+      "label": "Kopij & photos",
+      "note": "Texts from the board, captains, interviews"
+    },
+    {
+      "id": "layout",
+      "label": "Layout (Word)",
+      "note": "Fill the 2025 template with the 2026 content"
+    },
+    {
+      "id": "print",
+      "label": "Print-ready PDF",
+      "note": "300 dpi, press quality"
+    }
+  ],
+  "sections": [
+    {
+      "id": "algemeen",
+      "part": "Voorwerk",
+      "name": "Algemene informatie 2026",
+      "page25": 3,
+      "copyBy": "Josje",
+      "tablesBy": "Floris",
+      "copy": "open",
+      "tables": "manual",
+      "note": "Colophon, board, contact details. Table by Floris."
+    },
+    {
+      "id": "stand-sen",
+      "part": "Eindstanden",
+      "name": "Eindstanden - senioren",
+      "page25": 5,
+      "tablesBy": "Harold",
+      "copy": "na",
+      "tables": "auto",
+      "group": "Senior",
+      "standings": true,
+      "note": "Play-off note and champion/relegation line still to write by hand."
+    },
+    {
+      "id": "stand-jun",
+      "part": "Eindstanden",
+      "name": "Eindstanden - junioren",
+      "page25": 10,
+      "tablesBy": "Harold",
+      "copy": "na",
+      "tables": "auto",
+      "group": "Junior",
+      "standings": true,
+      "note": "Final line (xxx wins with y wickets) still by hand."
+    },
+    {
+      "id": "memoriam",
+      "part": "Voorwerk",
+      "name": "In memoriam",
+      "page25": 13,
+      "copyBy": "Richard",
+      "copy": "open",
+      "tables": "na"
+    },
+    {
+      "id": "voorwoord",
+      "part": "Voorwerk",
+      "name": "Voorwoord Voorzitter",
+      "page25": 15,
+      "copyBy": "Richard",
+      "copy": "open",
+      "tables": "na"
+    },
+    {
+      "id": "mijl-bat",
+      "part": "Mijlpalen senioren",
+      "name": "Mijlpalen senioren - Batten",
+      "page25": 17,
+      "copyBy": "Dinesh",
+      "copy": "open",
+      "tables": "cumulative",
+      "note": "Needs career totals (cumulative history)."
+    },
+    {
+      "id": "mijl-bowl",
+      "part": "Mijlpalen senioren",
+      "name": "Mijlpalen senioren - Bowlen",
+      "page25": 17,
+      "copyBy": "Dinesh",
+      "copy": "open",
+      "tables": "cumulative"
+    },
+    {
+      "id": "mijl-field",
+      "part": "Mijlpalen senioren",
+      "name": "Mijlpalen senioren - Fielden",
+      "page25": 17,
+      "copyBy": "Dinesh",
+      "copy": "open",
+      "tables": "cumulative"
+    },
+    {
+      "id": "jeugd-intro",
+      "part": "Het seizoen van de jeugd",
+      "name": "Het seizoen van de jeugd - inleiding",
+      "page25": 18,
+      "copyBy": "Eventueel inleidende tekst",
+      "copy": "open",
+      "tables": "na"
+    },
+    {
+      "id": "u17a",
+      "part": "Het seizoen van de jeugd",
+      "name": "U17A",
+      "page25": 18,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "75943-1"
+      ],
+      "note": "Tonnie makes template + briefing for captains. 2026: one U17 team."
+    },
+    {
+      "id": "u17b",
+      "part": "Het seizoen van de jeugd",
+      "name": "U17B",
+      "page25": 22,
+      "copy": "open",
+      "tables": "na",
+      "decide": "No separate U17B in 2026 Matchcentre (one U17 team). Drop section or merge?"
+    },
+    {
+      "id": "u15a",
+      "part": "Het seizoen van de jeugd",
+      "name": "U15A",
+      "page25": 24,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "75913-1"
+      ]
+    },
+    {
+      "id": "u15b",
+      "part": "Het seizoen van de jeugd",
+      "name": "U15B",
+      "page25": 27,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "75913-2"
+      ],
+      "note": "2025: no report received."
+    },
+    {
+      "id": "u13",
+      "part": "Het seizoen van de jeugd",
+      "name": "U13",
+      "page25": 28,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "75914-1",
+        "75914-2",
+        "93575-1"
+      ],
+      "note": "2026: U13-1, U13-2 + Dutch Lionesses friendlies."
+    },
+    {
+      "id": "u11-1",
+      "part": "Het seizoen van de jeugd",
+      "name": "U11 - 1 (Red)",
+      "page25": 33,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "75916-1"
+      ]
+    },
+    {
+      "id": "u11-2",
+      "part": "Het seizoen van de jeugd",
+      "name": "U11 - 2 (Blue)",
+      "page25": 37,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "75916-2"
+      ]
+    },
+    {
+      "id": "u11-3",
+      "part": "Het seizoen van de jeugd",
+      "name": "U11 - 3 (Purple) / U11 - 4",
+      "page25": 39,
+      "copy": "open",
+      "tables": "na",
+      "decide": "Only two U11 teams in the 2026 Matchcentre. Drop or keep without stats?"
+    },
+    {
+      "id": "u9",
+      "part": "Het seizoen van de jeugd",
+      "name": "U9",
+      "page25": 42,
+      "copy": "open",
+      "tables": "manual",
+      "decide": "U9 is not in the Matchcentre: text/photos only, or stats from elsewhere?"
+    },
+    {
+      "id": "flamingo",
+      "part": "Het seizoen van de jeugd",
+      "name": "Flamingo indoor competition",
+      "page25": 42,
+      "copy": "open",
+      "tables": "manual",
+      "decide": "Indoor competition is not in the Matchcentre."
+    },
+    {
+      "id": "sen-intro",
+      "part": "Het seizoen van de senioren",
+      "name": "Het seizoen van de senioren - inleiding",
+      "page25": 44,
+      "copyBy": "Eventueel inleidende tekst",
+      "copy": "open",
+      "tables": "na"
+    },
+    {
+      "id": "vrouwen",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC Vrouwen",
+      "page25": 44,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "75993-1",
+        "82349-c1"
+      ],
+      "note": "Includes HCC-VCC Combinatie (women's Topklasse)."
+    },
+    {
+      "id": "vcc1",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC 1",
+      "page25": 46,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "71374-1",
+        "71378-1",
+        "97709-1",
+        "93531-2"
+      ],
+      "note": "Topklasse + T20 + T20 Cup + friendlies."
+    },
+    {
+      "id": "vcc2",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC 2",
+      "page25": 56,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "71375-1",
+        "82134-1",
+        "93531-3"
+      ]
+    },
+    {
+      "id": "vcc3",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC 3",
+      "page25": 60,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "73940-1"
+      ]
+    },
+    {
+      "id": "vcc4",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC 4",
+      "page25": 62,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "73942-3"
+      ]
+    },
+    {
+      "id": "vcc5",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC 5",
+      "page25": 65,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "93531-1"
+      ],
+      "decide": "VCC 5 only played friendlies in 2026 - keep a section?"
+    },
+    {
+      "id": "zami",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC Zami",
+      "page25": 70,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "73943-1"
+      ]
+    },
+    {
+      "id": "lk1",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC1 T20 Lagere Klassen - Batting",
+      "page25": 74,
+      "tablesBy": "Harold",
+      "copy": "open",
+      "tables": "auto",
+      "teams": [
+        "73945-1"
+      ]
+    },
+    {
+      "id": "lk2",
+      "part": "Het seizoen van de senioren",
+      "name": "VCC2 T20 Lagere Klassen",
+      "page25": 76,
+      "copy": "open",
+      "tables": "na",
+      "decide": "Only one Lagere Klassen T20 team in the 2026 Matchcentre."
+    },
+    {
+      "id": "bijz-bat",
+      "part": "Bijzondere prestaties",
+      "name": "Bijzondere prestaties - Batten (50 runs of meer)",
+      "page25": 78,
+      "tablesBy": "Dinesh",
+      "copy": "na",
+      "tables": "auto",
+      "special": "special-50"
+    },
+    {
+      "id": "bijz-bowl",
+      "part": "Bijzondere prestaties",
+      "name": "Bijzondere prestaties - Bowlen (5 wickets of meer)",
+      "page25": 81,
+      "tablesBy": "Dinesh",
+      "copy": "na",
+      "tables": "auto",
+      "special": "special-5w"
+    },
+    {
+      "id": "bijz-field",
+      "part": "Bijzondere prestaties",
+      "name": "Bijzondere prestaties - Fielden (3 slachtoffers of meer)",
+      "page25": 82,
+      "tablesBy": "Dinesh",
+      "copy": "na",
+      "tables": "auto",
+      "special": "special-3d"
+    },
+    {
+      "id": "p75",
+      "part": "Partnerships",
+      "name": "Partnerships >75 runs in 2026",
+      "page25": 84,
+      "tablesBy": "Floris (was Patrick)",
+      "copy": "na",
+      "tables": "auto",
+      "special": "special-p75",
+      "note": "Floris checks. Stands with a retired batter are marked approximate."
+    },
+    {
+      "id": "p-record",
+      "part": "Partnerships",
+      "name": "Record partnerships sinds 1932",
+      "page25": 86,
+      "tablesBy": "Floris (was Patrick)",
+      "copy": "na",
+      "tables": "cumulative",
+      "note": "All-time list: needs the Excel template + new 2026 partnerships added."
+    },
+    {
+      "id": "bekers",
+      "part": "Bekers",
+      "name": "Bekers, bokalen en trofeeen",
+      "page25": 89,
+      "copyBy": "Richard",
+      "tablesBy": "Richard",
+      "copy": "open",
+      "tables": "manual"
+    },
+    {
+      "id": "jeugdbekers",
+      "part": "Bekers",
+      "name": "De jeugdbekers",
+      "page25": 91,
+      "copyBy": "Bespreken in bestuur",
+      "copy": "open",
+      "tables": "manual",
+      "decide": "Board decides: rename cups? all still needed?"
+    },
+    {
+      "id": "all-bat",
+      "part": "Alle teams",
+      "name": "Batten & fielden alle teams - 2026",
+      "page25": 92,
+      "tablesBy": "Dinesh",
+      "copy": "na",
+      "tables": "build",
+      "note": "Season totals over all teams. Computable from the Matchcentre, table not built yet."
+    },
+    {
+      "id": "atg-bat",
+      "part": "Alle teams",
+      "name": "All Time Greats batten - Top 25",
+      "page25": 95,
+      "tablesBy": "Update nodig: moves anyone from top 100 to inactive/top 25?",
+      "copy": "na",
+      "tables": "cumulative"
+    },
+    {
+      "id": "tot-bat",
+      "part": "Alle teams",
+      "name": "Totaalstaat batten en fielden - Top 100",
+      "page25": 96,
+      "tablesBy": "Dinesh",
+      "copy": "na",
+      "tables": "cumulative"
+    },
+    {
+      "id": "all-bowl",
+      "part": "Alle teams",
+      "name": "Bowlen alle teams - 2026",
+      "page25": 98,
+      "tablesBy": "Dinesh",
+      "copy": "na",
+      "tables": "build"
+    },
+    {
+      "id": "atg-bowl",
+      "part": "Alle teams",
+      "name": "All Time Greats bowlen - Top 25",
+      "page25": 100,
+      "tablesBy": "Update nodig",
+      "copy": "na",
+      "tables": "cumulative"
+    },
+    {
+      "id": "tot-bowl",
+      "part": "Alle teams",
+      "name": "Totaalstaat bowlen - Top 100",
+      "page25": 101,
+      "tablesBy": "Dinesh",
+      "copy": "na",
+      "tables": "cumulative"
+    },
+    {
+      "id": "int1",
+      "part": "In gesprek met (oud) spelers",
+      "name": "Interview 1",
+      "page25": 104,
+      "copyBy": "Karel",
+      "copy": "open",
+      "tables": "na",
+      "note": "2025: Guus Beekhof. Who in 2026?"
+    },
+    {
+      "id": "int2",
+      "part": "In gesprek met (oud) spelers",
+      "name": "Interview 2",
+      "page25": 108,
+      "copyBy": "Karel",
+      "copy": "open",
+      "tables": "na",
+      "note": "2025: Carlijn van Koolwijk."
+    },
+    {
+      "id": "int3",
+      "part": "In gesprek met (oud) spelers",
+      "name": "Interview 3",
+      "page25": 112,
+      "copyBy": "Karel",
+      "copy": "open",
+      "tables": "na",
+      "note": "2025: Waseem Mohsen."
+    }
+  ],
+  "todos": [
+    {
+      "id": "t-history",
+      "prio": "high",
+      "area": "Cumulative history",
+      "text": "Import the Dames + Gents 2025 xlsx as career totals and match players to Matchcentre ids (names / codes). Open risk: unmatched players.",
+      "status": "todo",
+      "owner": "Claude"
+    },
+    {
+      "id": "t-history-add",
+      "prio": "high",
+      "area": "Cumulative history",
+      "text": "Add the 2026 season on top of the 2025 history (cumulative stats, Top 25 / Top 100, milestones).",
+      "status": "blocked",
+      "owner": "Claude"
+    },
+    {
+      "id": "t-issues",
+      "prio": "high",
+      "area": "Data quality",
+      "text": "Work through the open Matchcentre data issues (VCC side first); fixes count in the numbers, but fix them in ResultsVault too.",
+      "status": "doing",
+      "owner": "Captains"
+    },
+    {
+      "id": "t-allteams",
+      "prio": "med",
+      "area": "Tables",
+      "text": "Build the 'all teams' season tables (batting + fielding, bowling) from the Matchcentre data.",
+      "status": "todo",
+      "owner": "Claude"
+    },
+    {
+      "id": "t-mapping",
+      "prio": "med",
+      "area": "Structure",
+      "text": "Decide the sections that do not map to a 2026 team (see 'To decide' below).",
+      "status": "todo",
+      "owner": "Harold"
+    },
+    {
+      "id": "t-format",
+      "prio": "med",
+      "area": "Tables",
+      "text": "Apply the Schema formatting rules to every table (Century Gothic first column/row, MS Sans Serif, size 11, 2 decimals, Achternaam Voornaam, TOTAL row).",
+      "status": "todo",
+      "owner": "Claude"
+    },
+    {
+      "id": "t-headings",
+      "prio": "med",
+      "area": "Layout",
+      "text": "Update the 2025 template headings that still say 2024 (partnerships, 'alle teams') and all years/season text to 2026.",
+      "status": "todo",
+      "owner": "Claude"
+    },
+    {
+      "id": "t-kopij",
+      "prio": "med",
+      "area": "Kopij",
+      "text": "Chase copy: Josje, Richard (x3), Dinesh, Karel (3 interviews), captains' team reports (Tonnie's template + briefing).",
+      "status": "todo",
+      "owner": "Harold"
+    },
+    {
+      "id": "t-print-spec",
+      "prio": "high",
+      "area": "Print",
+      "text": "Ask the printer for specs: page size, bleed, PDF/X version, colour profile (CMYK?), page count/binding.",
+      "status": "todo",
+      "owner": "Harold"
+    },
+    {
+      "id": "t-images",
+      "prio": "med",
+      "area": "Print",
+      "text": "Check every photo is at least 300 dpi at its printed size. 2025 baseline: 28 of 32 images are below 300 dpi (2 below 160). Ask captains for the original files.",
+      "status": "todo",
+      "owner": "Claude"
+    },
+    {
+      "id": "t-build",
+      "prio": "med",
+      "area": "Layout",
+      "text": "Decide how the final document is built: fill the 2025 Word template with the exported tables (apps-script flow) and export a print PDF.",
+      "status": "todo",
+      "owner": "Harold + Claude"
+    },
+    {
+      "id": "t-proof",
+      "prio": "low",
+      "area": "Print",
+      "text": "Proof round with the board before the print PDF.",
+      "status": "todo",
+      "owner": "Harold"
+    }
+  ],
+  "risks": [
+    {
+      "title": "Cumulative history: player matching",
+      "text": "Gents history (2004-2025) holds 1,005 batters: 866 have an old 'VCC-xxxx' code (no KNCB id), 139 a KNCB id; 128 of those ids also appear in the 2024/2026 Matchcentre. Dames history (2021-2025): 32 batters, only 15 ids seen in the 2024/2026 Matchcentre. Players with an old code who still play in 2026 have to be matched by name.",
+      "level": "high"
+    },
+    {
+      "title": "Cumulative history: sheet layout",
+      "text": "The Cum sheets are one row per player x team x season (Gents Bat Cum 2025: 5,200 rows; Bowl: 3,792; Dames: 66 / 51). Career totals only live in pivot blocks next to the data, so the import has to recompute them. Gents bowling stores overs + loose balls, Dames bowling only balls.",
+      "level": "med"
+    },
+    {
+      "title": "Photos below 300 dpi",
+      "text": "In the 2025 file 28 of 32 images are below 300 dpi at their printed size (1 below 150: image26, 144 dpi; image5, 156). New 2026 photos need the original files, not the ones pasted in Word.",
+      "level": "high"
+    },
+    {
+      "title": "Fonts and page set-up",
+      "text": "2025 file: A4, margins 20.3 / 12.7 mm, fonts Helvetica Neue (body), Microsoft Sans Serif and Century Gothic (tables). Printer specs (bleed, PDF/X, CMYK) not known yet.",
+      "level": "med"
+    }
+  ]
+}
