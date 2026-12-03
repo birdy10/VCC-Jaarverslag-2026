@@ -6,7 +6,8 @@
 //   - photos of the 2025 report and the cartoons: media/jaarverslag/ (prep script / downloaded), copied next to the HTML
 // Everything that is missing is flagged inside the document and listed at the end.
 //
-// Usage: node scripts/build-jaarverslag.mjs [year]
+// Usage: node scripts/build-jaarverslag.mjs [year]            -> dist/jaarverslag-<year>-test/ (private version with photos + cartoons)
+//        node scripts/build-jaarverslag.mjs [year] --embed    -> data/jaarverslag-<year>-doc.html (no images; build.mjs puts it in the Jaarverslag tab)
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -16,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const V = require(path.join(ROOT, 'src', 'stats.js'));
-const YEAR = process.argv[2] || '2026';
+const EMBED = process.argv.includes('--embed'); // fragment for the Season Facts page: no photos/cartoons (that page is public)
+const YEAR = process.argv.slice(2).find(a => /^\d{4}$/.test(a)) || '2026';
 const rd = async f => JSON.parse(await fs.readFile(path.join(ROOT, f), 'utf8'));
 const JV = await rd(`data/jaarverslag-${YEAR}.json`);
 const STATUS = await rd(`data/jv-status-${YEAR}.json`);
@@ -151,12 +153,14 @@ function missingBox(sec, items) {
   return `<aside class="gap"><b>Ontbreekt in deze test</b><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}${notes.join('')}</ul></aside>`;
 }
 const figs = (id, extraNote = '') => (PHOTOS[id] || []).map(n => {
+  if (EMBED) return `<figure class="ph holder"><div>Foto uit het jaarverslag 2025 (placeholder)</div><figcaption>Foto’s staan alleen in de privé-versie van deze test; hier niet getoond</figcaption></figure>`;
   used.add(n);
   return `<figure class="ph"><img src="${photoSrc(n)}" alt=""><figcaption>Afbeelding uit jaarverslag 2025 &ndash; placeholder, geen 2026-materiaal${extraNote}</figcaption></figure>`;
 }).join('');
 const cartoon = id => {
   const c = CARTOONS[id];
   if (!c) return '';
+  if (EMBED) return `<figure class="cartoon holder"><div>Cartoon (${esc(c.by)}, CartoonStock ${c.id})</div><figcaption>Cartoon staat alleen in de privé-versie (licentie nodig voor publicatie)</figcaption></figure>`;
   return `<figure class="cartoon${c.tall ? ' tall' : ''}"><img src="img/cartoons/${c.file}" alt=""><figcaption>Cartoon: ${esc(c.by)} via CartoonStock (${c.id}) &ndash; voorbeeldversie met watermerk; voor druk is een licentie nodig</figcaption></figure>`;
 };
 
@@ -319,6 +323,42 @@ p.tot{margin:3mm 0 4mm;font:10pt 'Microsoft Sans Serif',Tahoma,Arial,sans-serif}
 @media print{body{background:#fff}.page{max-width:none;padding:0}.cover,.part{margin:0 -15mm}}
 `;
 
+function endNotes() {
+  return `<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
+<li><b>Alle-tijden-lijsten:</b> stand t/m 2025 uit de Print Tab van de Gents/Dames Excel; 2026 is er nog niet bij opgeteld, dus ook de mijlpalen 2026 en de Top 25/Top 100 kloppen na dit seizoen niet meer.</li>
+<li><b>Foto’s:</b> alle foto’s komen uit het jaarverslag 2025 (ingebed in Word, vaak onder 300 dpi). Nieuwe 2026-foto’s moeten als origineel bestand komen. In memoriam-portretten zijn niet hergebruikt.</li>
+<li><b>Cartoons:</b> voorbeeldversies (laag-resolutie, met watermerk) van CartoonStock; voor publicatie is een licentie per cartoon nodig.</li>
+<li><b>Lay-out:</b> kolommen en opmaak volgen het schema (Format-tabbladen); lettertypen Century Gothic / Microsoft Sans Serif vallen terug op een ander lettertype als ze op het systeem ontbreken.</li>`;
+}
+
+// ---------------------------------------------------------------- embed fragment (Jaarverslag tab of the Season Facts page; lives in a shadow root)
+if (EMBED) {
+  const embedCss = `
+:host{display:block;font-family:'Open Sans',Arial,sans-serif;color:#1b2430;font-size:10.5pt;line-height:1.45}
+.jvdoc{background:#fff;border:1px solid #d5dce6;border-radius:10px;padding:0 22px 26px;overflow:hidden}
+.jvdoc .banner{background:#003366;color:#fff;margin:0 -22px;padding:20px 22px}
+.jvdoc .banner h1{color:#fff;font-size:26pt;margin:0}.jvdoc .banner h1 b{color:#CC0000;background:#fff;padding:0 6px}
+.jvdoc .banner p{margin:6px 0 0;font-size:9.5pt;opacity:.92}
+.part{margin:0 -22px;page-break-before:auto;padding:14px 22px}
+.part span{width:14mm;height:14mm;font-size:22pt}.part h2{font-size:16pt}
+.sec,.part{scroll-margin-top:60px}
+.sec h3{scroll-margin-top:60px}
+figure.holder{border:1px dashed #b9c4d3;background:#f3f6fa;text-align:center;padding:14px;margin:12px 0}
+figure.holder div{color:#5b6b80;font-size:10pt}
+figure.cartoon.holder{padding:14px}
+.dot{width:7px;height:7px}
+.end{page-break-before:auto;margin-top:26px}
+table.st th,table.st td{white-space:nowrap}
+.jvdoc .scroll{overflow-x:auto}
+`;
+  const holderFix = html0 => html0.replace(/<table /g, '<div class="scroll"><table ').replace(/<\/table>/g, '</table></div>');
+  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de stand t/m 2025 van de alle-tijden-lijsten en wat nog ontbreekt (rode kaders en overzicht achterin). Foto\u2019s en cartoons staan alleen in de priv\u00e9-versie.</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
+  const file = path.join(ROOT, 'data', `jaarverslag-${YEAR}-doc.html`);
+  await fs.writeFile(file, frag);
+  console.log(`Wrote ${path.relative(ROOT, file)} (${(frag.length / 1024).toFixed(0)} KB), ${gaps.filter(g => g.items.length).length} sections with gaps`);
+  process.exit(0);
+}
+
 const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">
 <div class="cover">
  <img class="logo" src="img/photos2025/image2.jpeg" alt="VCC">
@@ -329,14 +369,9 @@ const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>
 </div>
 <div class="toc"><h2>Inhoud</h2><ul>${toc}</ul><p class="legend"><i class="dot" style="margin:0 4px 0 0"></i> = bij dit onderdeel ontbreekt (nog) iets; zie het rode kader en het overzicht achterin.</p></div>
 ${parts}
-<div class="end"><h2>Wat ontbreekt nog &ndash; overzicht</h2>
+<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2>
 <ul class="method">
-<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
-<li><b>Alle-tijden-lijsten:</b> stand t/m 2025 uit de Print Tab van de Gents/Dames Excel; 2026 is er nog niet bij opgeteld, dus ook de mijlpalen 2026 en de Top 25/Top 100 kloppen na dit seizoen niet meer.</li>
-<li><b>Foto’s:</b> alle foto’s komen uit het jaarverslag 2025 (ingebed in Word, vaak onder 300 dpi). Nieuwe 2026-foto’s moeten als origineel bestand komen. In memoriam-portretten zijn niet hergebruikt.</li>
-<li><b>Cartoons:</b> voorbeeldversies (laag-resolutie, met watermerk) van CartoonStock; voor publicatie is een licentie per cartoon nodig.</li>
-<li><b>Lay-out:</b> kolommen en opmaak volgen het schema (Format-tabbladen); lettertypen Century Gothic / Microsoft Sans Serif vallen terug op een ander lettertype als ze op het systeem ontbreken.</li>
-</ul>
+${endNotes()}</ul>
 <table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>
 </div></body></html>`;
 

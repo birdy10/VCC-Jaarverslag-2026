@@ -675,6 +675,23 @@ footer p { margin: 0; max-width: 90ch; }
 
 /* ---- help: plain text with small mock-ups built from the page's own pieces ---- */
 #view-help { display: grid; gap: 18px; }
+/* Jaarverslag document tab: its own table of contents on the left, the document (shadow DOM) on the right */
+.layout.doc-tab { grid-template-columns: minmax(0, 1fr) !important; }
+.layout.doc-tab .side-r { display: none !important; }
+.docwrap { display: grid; gap: 14px; align-items: start; }
+.doc-toc { background: #fff; border: 1px solid var(--line, #d5dce6); border-radius: 10px; padding: 8px 6px; min-width: 0; }
+.doc-toc summary { cursor: pointer; font-weight: 700; padding: 6px 10px; color: var(--brand, #003366); }
+.doc-toc button { display: block; width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; padding: 3px 10px; font: inherit; font-size: 12.5px; color: #33445a; cursor: pointer; line-height: 1.3; }
+.doc-toc button:hover { background: #eef3f9; }
+.doc-toc button.dpart { font-weight: 700; color: var(--brand, #003366); margin-top: 8px; }
+.doc-toc button.dsec { padding-left: 20px; }
+.doc-toc button[aria-current="true"] { border-left-color: #CC0000; background: #eef3f9; color: #003366; font-weight: 600; }
+.doc-toc .gapdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #CC0000; margin-left: 5px; vertical-align: middle; }
+.doc-toc .dleg { font-size: 11px; color: #667; padding: 6px 10px 2px; margin: 0; }
+@media (min-width: 1000px) {
+  .docwrap { grid-template-columns: 280px minmax(0, 1fr); gap: 18px; }
+  .doc-toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--tabbar-h) + 14px); max-height: calc(100vh - var(--tabbar-h) - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; scrollbar-width: thin; }
+}
 [role="tabpanel"][hidden] { display: none; }
 .hp p, .hp li { max-width: 72ch; }
 .hp h3 { margin: 18px 0 8px; font: 800 14px/1.3 var(--font-display); color: var(--brand-ink); text-transform: uppercase; letter-spacing: .03em; }
@@ -786,6 +803,7 @@ footer p { margin: 0; max-width: 90ch; }
     <button class="tab" role="tab" id="tab-standings" aria-controls="view-standings" data-tab="standings">Standings</button>
     <button class="tab" role="tab" id="tab-data" aria-controls="view-data" data-tab="data">Data issues</button>
     <button class="tab" role="tab" id="tab-jv" aria-controls="view-jv" data-tab="jv">Jaarverslag status</button>
+    <button class="tab" role="tab" id="tab-doc" aria-controls="view-doc" data-tab="doc">Jaarverslag document</button>
     <button class="tab" role="tab" id="tab-help" aria-controls="view-help" data-tab="help">Help</button>
       <div class="modesw" role="group" aria-label="Level of detail"><button type="button" data-mode="basic" aria-pressed="true">Basic</button><button type="button" data-mode="advanced" aria-pressed="false">Advanced</button></div>
 </nav>
@@ -838,6 +856,13 @@ footer p { margin: 0; max-width: 90ch; }
   <div id="view-matches" role="tabpanel" aria-labelledby="tab-matches" hidden></div>
   <div id="view-standings" role="tabpanel" aria-labelledby="tab-standings" hidden></div>
   <div id="view-jv" role="tabpanel" aria-labelledby="tab-jv" hidden></div>
+  <div id="view-doc" role="tabpanel" aria-labelledby="tab-doc" hidden>
+    <div class="docwrap">
+      <details class="doc-toc" id="doc-toc" aria-label="Table of contents"><summary>Inhoud</summary><div id="doc-toc-list"></div></details>
+      <div id="doc-host"></div>
+    </div>
+    <template id="doc-tpl"><!--__DOC__--></template>
+  </div>
 
   <div id="view-data" role="tabpanel" aria-labelledby="tab-data" hidden>
     <section class="card" id="data-issues" aria-labelledby="h-issues"></section>
@@ -1019,7 +1044,7 @@ footer p { margin: 0; max-width: 90ch; }
   state.issueFilterOpen = true;
   const save = () => { try { localStorage.setItem('vcc-facts-' + D.season, JSON.stringify(state)); } catch (e) {} };
   const hashTab = location.hash.replace('#', '');
-  if (['highlights', 'finder', 'matches', 'standings', 'jv', 'data', 'help'].includes(hashTab)) state.tab = hashTab;
+  if (['highlights', 'finder', 'matches', 'standings', 'jv', 'doc', 'data', 'help'].includes(hashTab)) state.tab = hashTab;
 
   const playedTeams = D.teams.filter(t => S.matches.some(m => m.team === t.id && m.played));
   state.teams = state.teams.filter(id => playedTeams.some(t => t.id === id));
@@ -3548,12 +3573,13 @@ footer p { margin: 0; max-width: 90ch; }
   let current, issuesFor = null;
   function showPanels() {
     // Done first and with an inline style, so a failure further down can never leave the old tab on screen.
-    ['highlights', 'finder', 'matches', 'standings', 'jv', 'data', 'help'].forEach(k => {
+    ['highlights', 'finder', 'matches', 'standings', 'jv', 'doc', 'data', 'help'].forEach(k => {
       const el = $('#view-' + k), off = state.tab !== k;
       el.hidden = off; el.style.display = off ? 'none' : '';
     });
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
-    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv');
+    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv' || state.tab === 'doc');
+    document.querySelector('.layout').classList.toggle('doc-tab', state.tab === 'doc');
   }
   // Basic hides the explanations and shows them as a tooltip on the heading; Advanced shows everything.
   function applyMode() {
@@ -3571,6 +3597,45 @@ footer p { margin: 0; max-width: 90ch; }
       else { delete h.dataset.tip; h.classList.remove('has-tip'); }
     });
   }
+  // ---- Jaarverslag document: the report (scripts/build-jaarverslag.mjs --embed) sits in a shadow root, so its own styles stay apart
+  let docRoot = null;
+  function renderDoc() {
+    if (docRoot !== null) return;
+    const host = $('#doc-host'), tpl = $('#doc-tpl');
+    if (!tpl || !tpl.innerHTML.trim()) {
+      docRoot = false;
+      host.innerHTML = '<section class="card"><p class="note">The report has not been generated yet. Run <code>node scripts/build-jaarverslag.mjs --embed</code> and rebuild.</p></section>';
+      return;
+    }
+    docRoot = host.attachShadow({ mode: 'open' });
+    docRoot.appendChild(tpl.content.cloneNode(true));
+    const items = [];
+    docRoot.querySelectorAll('.part, section.sec, .end').forEach(el => {
+      if (el.classList.contains('part')) items.push(`<button class="dpart" data-docgo="${el.id}">${esc(el.querySelector('h2').textContent)}</button>`);
+      else if (el.classList.contains('end')) items.push(`<button class="dpart" data-docgo="${el.id}">Wat ontbreekt nog</button>`);
+      else { const h = el.querySelector('h3'); items.push(`<button class="dsec" data-docgo="${h.id}">${esc(h.textContent)}${el.querySelector('.gap') ? '<i class="gapdot" title="onderdelen ontbreken"></i>' : ''}</button>`); }
+    });
+    $('#doc-toc-list').innerHTML = items.join('') + '<p class="dleg"><i class="gapdot" style="margin:0 4px 0 0"></i>= er ontbreekt iets in dit onderdeel</p>';
+    if (matchMedia('(min-width: 1000px)').matches) $('#doc-toc').open = true;
+    const marks = [...docRoot.querySelectorAll('.part, section.sec h3, .end')].map(el => [el.id, el]);
+    let tick = false;
+    const mark = () => {
+      tick = false;
+      if (state.tab !== 'doc') return;
+      const line = document.querySelector('.tabbar').offsetHeight + 40;
+      let cur = marks[0][0];
+      for (const [id, el] of marks) { if (el.getBoundingClientRect().top <= line) cur = id; else break; }
+      const list = $('#doc-toc-list'), btns = [...list.querySelectorAll('[data-docgo]')];
+      btns.forEach(b => b.setAttribute('aria-current', String(b.dataset.docgo === cur)));
+      const on = btns.find(b => b.dataset.docgo === cur), box = $('#doc-toc');
+      if (on && box.scrollHeight > box.clientHeight) {
+        const top = on.offsetTop - box.offsetTop, view = box.clientHeight;
+        if (top < box.scrollTop + 30 || top > box.scrollTop + view - 60) box.scrollTop = Math.max(0, top - view / 3);
+      }
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+  }
   function render(opts = {}) {
     showPanels();
     current = V.apply(S, filter());
@@ -3582,6 +3647,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (state.tab === 'matches') renderMatches(current);
     if (state.tab === 'standings') renderStandings();
     if (state.tab === 'jv') renderJv();
+    if (state.tab === 'doc') renderDoc();
     // Only when the team choice changes, so open lists stay open while the rest of the page updates.
     if (issuesFor !== state.teams.join()) { issuesFor = state.teams.join(); renderIssues(); }
     applyMode();
@@ -3729,6 +3795,15 @@ footer p { margin: 0; max-width: 90ch; }
       const keys = (t.dataset.issueAll === 'all' ? ISSUE_GROUPS.flatMap(g => g[1]) : ISSUE_GROUPS[+t.dataset.issueAll][1]).map(x => x[0]);
       state.issueOff = t.dataset.on === '1' ? state.issueOff.filter(k => !keys.includes(k)) : [...new Set(state.issueOff.concat(keys))];
       issuesFor = null; return render();
+    }
+    if (t.dataset.docgo) {
+      const el = docRoot && docRoot.getElementById(t.dataset.docgo);
+      if (el) {
+        const y = el.getBoundingClientRect().top + scrollY - document.querySelector('.tabbar').offsetHeight - 10;
+        scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        if (!matchMedia('(min-width: 1000px)').matches) $('#doc-toc').open = false;
+      }
+      return;
     }
     if (t.dataset.goto) {
       const el = document.getElementById(t.dataset.goto);

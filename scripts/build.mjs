@@ -41,6 +41,9 @@ for (const t of jvExport.tables || []) {
   else if (t.key.startsWith('special-')) jvCounts.special[t.key] = (t.groups || []).reduce((n, g) => n + (g.rows || []).length, 0);
 }
 const jv = { status: jvStatus, counts: jvCounts };
+// Jaarverslag document tab: the report fragment (node scripts/build-jaarverslag.mjs --embed). Missing file = empty tab.
+let jvDoc = '';
+try { jvDoc = await fs.readFile(path.join(ROOT, 'data', `jaarverslag-${year}-doc.html`), 'utf8'); } catch {}
 
 // Keep "</script>" inside the JSON from closing the script tag.
 const safe = s => s.replace(/<\/(script)/gi, '<\\/$1');
@@ -49,6 +52,7 @@ const page = tpl
   .replace('/*__DATA__*/null', () => safe(data))
   .replace('/*__FIXES__*/null', () => safe(JSON.stringify(fixes)))
   .replace('/*__JV__*/null', () => safe(JSON.stringify(jv)))
+  .replace('<!--__DOC__-->', () => safe(jvDoc))
   .replace(/VCC Season Facts 2026/g, `VCC Season Facts ${year}`);
 
 await fs.mkdir(path.join(ROOT, 'dist'), { recursive: true });
