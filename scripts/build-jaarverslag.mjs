@@ -1,0 +1,351 @@
+// Builds a TEST version of the jaarverslag: dist/jaarverslag-2026-test/index.html (A4 print layout, print quality comes later)
+//   - section order and names: data/jv-status-2026.json (seeded from 'Schema input 2025.xlsx', unchanged)
+//   - table layouts follow the 'Format ...' sheets of the schema (columns, Name = Achternaam, Voornaam, asterisk column, TOTAL rows)
+//   - 2026 stats: data/jaarverslag-2026.json (node scripts/export-tables.mjs 2026) + 'all teams' totals computed here
+//   - all-time lists: data/jaarverslag-cumulative-2025.json (python -I scripts/jaarverslag-prep.py) -> through 2025 only
+//   - photos of the 2025 report and the cartoons: media/jaarverslag/ (prep script / downloaded), copied next to the HTML
+// Everything that is missing is flagged inside the document and listed at the end.
+//
+// Usage: node scripts/build-jaarverslag.mjs [year]
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const V = require(path.join(ROOT, 'src', 'stats.js'));
+const YEAR = process.argv[2] || '2026';
+const rd = async f => JSON.parse(await fs.readFile(path.join(ROOT, f), 'utf8'));
+const JV = await rd(`data/jaarverslag-${YEAR}.json`);
+const STATUS = await rd(`data/jv-status-${YEAR}.json`);
+const CUM = await rd('data/jaarverslag-cumulative-2025.json');
+const data = await rd(`data/season-${YEAR}.json`);
+let fixes = [];
+try { fixes = (await rd(`data/fixes-${YEAR}.json`)).fixes || []; } catch {}
+const fixCount = V.applyFixes(data, fixes);
+const S = V.prepare(data);
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const dots = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const f2 = x => (x == null || x === '' ? '' : Number(x).toFixed(2));
+
+// ---------------------------------------------------------------- media
+const PHOTO = n => `img/photos2025/image${n}.jpeg`;
+const photoFile = { 1: 'jpeg', 6: 'png', 7: 'png' };
+const photoExt = n => (photoFile[n] || 'jpeg');
+const photoSrc = n => `img/photos2025/image${n}.${photoExt(n)}`;
+// photos of the 2025 report -> the section they sit in (In memoriam portraits are left out on purpose)
+const PHOTOS = {
+  'stand-sen': [3], 'stand-jun': [4], voorwoord: [8], 'jeugd-intro': [9], u17a: [10], u9: [11], flamingo: [12, 13],
+  vcc1: [14, 15, 16], vcc4: [17], 'bijz-field': [18], p75: [19], 'p-record': [20, 21], 'all-bat': [22],
+  int1: [24, 25, 26], int2: [27, 28, 29], int3: [30, 31, 32],
+};
+// cartoons: shown after the section
+const CARTOONS = {
+  voorwoord: { id: 'CS584863', file: 'CS584863.png', by: 'Mark Lynch' },
+  'stand-sen': { id: 'CS350262', file: 'CS350262.jpg', by: 'Mike Flanagan' },
+  'mijl-field': { id: 'CS563482', file: 'CS563482.jpg', by: 'Jack', tall: true },
+  flamingo: { id: 'CS301429', file: 'CS301429.jpg', by: 'Mark Lynch' },
+  p75: { id: 'CS583862', file: 'CS583862.jpg', by: 'Mark Lynch' },
+  'tot-bowl': { id: 'CS374580', file: 'CS374580.jpg', by: 'Jim Naylor', tall: true },
+};
+
+// ---------------------------------------------------------------- name helper (same rule as export-tables.mjs)
+const LOWER_PARTICLE = /^(van|de|der|den|het|te|ter|ten|'t|op|in)$/;
+const UPPER_PARTICLE = /^(Van|De|Der|Den|Ter|Ten|Te|Le|La|Du|Da|Del|Dos)$/;
+function listName(pid) {
+  const p = data.players[pid];
+  if (p && p[2]) return p[2];
+  const full = S.fullName(pid);
+  const w = full.split(' ');
+  if (w.length < 2) return full;
+  let i = w.length - 1;
+  while (i > 1 && UPPER_PARTICLE.test(w[i - 1])) i--;
+  let j = i;
+  while (j > 1 && LOWER_PARTICLE.test(w[j - 1])) j--;
+  const first = w.slice(0, j), particles = w.slice(j, i), surname = w.slice(i).join(' ');
+  return `${surname}${particles.length ? ' ' + particles.join(' ') : ''}, ${first.join(' ')}`;
+}
+
+// ---------------------------------------------------------------- 'all teams' tables (competition teams, friendlies left out)
+const isFriendly = t => /Friendl/i.test(t.grade);
+const allTeams = data.teams.filter(t => !isFriendly(t) && S.matches.some(m => m.team === t.id && m.played));
+const allIds = new Set(allTeams.map(t => t.id));
+const R = V.apply(S, { teams: allIds, result: 'all', venue: 'all', toss: 'all', side: 'v' });
+const aBat = V.batting(R.bat, R.apps).sort((a, b) => b.runs - a.runs || (b.avg ?? -1) - (a.avg ?? -1));
+const aBowl = V.bowling(R.bowl).sort((a, b) => b.wkts - a.wkts || (a.econ ?? 1e9) - (b.econ ?? 1e9) || a.runs - b.runs);
+const aFld = V.fielding(R.field);
+const ctwk = new Map();
+for (const m of S.matches.filter(m => allIds.has(m.team) && m.played)) for (const inn of m.innings) if (inn.side === 'o') for (const f of inn.field) ctwk.set(f[0], (ctwk.get(f[0]) || 0) + (f[2] || 0));
+const apps = new Map();
+R.apps.forEach(a => { if (!apps.has(a.pid)) apps.set(a.pid, new Set()); apps.get(a.pid).add(a.m.id); });
+const M = pid => (apps.get(pid) || new Set()).size;
+const ALL = {
+  bat: { rows: aBat.map((b, i) => ({ rank: i + 1, name: listName(b.pid), matches: M(b.pid), inn: b.inns, no: b.no, runs: b.runs, hs: `${b.hs}${b.hsNo ? '*' : ''}`, avg: f2(b.avg), sr: f2(b.sr) })), totals: { runs: aBat.reduce((s, b) => s + b.runs, 0) } },
+  bowl: { rows: aBowl.map((b, i) => ({ rank: i + 1, name: listName(b.pid), oversWhole: Math.floor(b.balls / 6), b: b.balls % 6 || '', balls: b.balls, runs: b.runs, wkts: b.wkts, avg: f2(b.avg), econ: f2(b.econ) })), totals: null },
+  fld: { rows: aFld.filter(f => f.tot > 0).sort((a, b) => b.tot - a.tot || b.ct - a.ct).map((f, i) => ({ rank: i + 1, name: listName(f.pid), m: M(f.pid), ct: f.ct, ctwk: Math.min(f.ct, ctwk.get(f.pid) || 0), st: f.st, ro: f.ro, tot: f.tot })) },
+};
+ALL.bowl.totals = { balls: aBowl.reduce((s, b) => s + b.balls, 0), runs: aBowl.reduce((s, b) => s + b.runs, 0), wkts: aBowl.reduce((s, b) => s + b.wkts, 0) };
+ALL.fld.totals = ['ct', 'ctwk', 'st', 'ro', 'tot'].reduce((o, k) => (o[k] = ALL.fld.rows.reduce((s, r) => s + r[k], 0), o), {});
+
+// ---------------------------------------------------------------- table renderers (layout of the 'Format ...' sheets)
+const table = (cls, head, body, foot = '') => `<table class="st ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>${foot}`;
+const tr = (cells, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}>${cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`;
+const star = hs => { const s = String(hs); return s.endsWith('*') ? [s.slice(0, -1), '*'] : [s, '']; };
+
+function batTable(rows, totalRuns) {
+  const body = rows.map(r => { const [h, a] = star(r.hs); return tr([r.rank, r.name, r.matches, r.inn, r.no, r.runs, h, a, r.avg, r.sr]); }).join('');
+  return table('bat', ['', 'Name', 'matches', 'inn', 'no', 'runs', 'hs', '', 'avg', 'sr'], body) + `<p class="tot"><i>TOTAL</i> <span>${dots(totalRuns)}</span></p>`;
+}
+function bowlTable(rows, t) {
+  const body = rows.map(r => tr([r.rank, r.name, r.oversWhole, r.b, r.runs, r.wkts, r.avg, r.balls, r.econ])).join('');
+  return table('bowl', ['', 'Name', 'overs', 'b', 'runs', 'wkts', 'avg', 'balls', 'econ'], body)
+    + `<p class="tot"><i>TOTALS</i> <span>${Math.floor(t.balls / 6)} overs${t.balls % 6 ? ` ${t.balls % 6} b` : ''} &middot; ${dots(t.runs)} runs &middot; ${dots(t.wkts)} wkts &middot; ${dots(t.balls)} balls</span></p>`;
+}
+function fldTable(rows, t) {
+  const body = rows.map(r => tr([r.rank, r.name, r.m, r.ct, r.ctwk, r.st, r.ro, r.tot])).join('');
+  return table('fld', ['', 'Name', 'M', 'Ct', 'Ct-wk', 'St', 'Ro', 'Tot'], body)
+    + `<p class="tot"><i>TOTALS</i> <span>Ct ${dots(t.ct)} &middot; Ct-wk ${dots(t.ctwk ?? 0)} &middot; St ${dots(t.st)} &middot; Ro ${dots(t.ro)} &middot; Tot ${dots(t.tot)}</span></p>`;
+}
+function standTable(t) {
+  const body = t.rows.map(r => tr([r.rank, r.club, r.played, r.points, r.nrr], r.isVcc ? 'vcc' : '')).join('');
+  return `<h5 class="tt">${esc(t.title)}</h5>` + table('stand', ['', 'Club', 'Wedstrijden', 'Punten', 'NRR'], body);
+}
+function specialTable(t, kind) {
+  const cols = kind === 'p75'
+    ? ['Date', 'Opponent', 'Runs', 'Wkt', 'From–to', 'Batters']
+    : ['Date', 'Opponent', 'Name', kind === '5w' ? 'Figures' : kind === '3d' ? 'Dismissals' : 'Score'];
+  return t.groups.map(g => {
+    const body = g.rows.map(r => kind === 'p75'
+      ? tr([r.date, r.opponent, r.runs, r.wkt, `${r.from}–${r.to}`, `${r.by} ${r.byScore} & ${r.and} ${r.andScore}`])
+      : tr([r.date, r.opponent, r.name, r.score])).join('');
+    return `<h5 class="tt">${esc(g.team)} <small>${esc(g.grade)}</small></h5>` + table('sp', cols, body);
+  }).join('');
+}
+function cumBat(rows, n, hasMax) {
+  const body = rows.slice(0, n).map((r, i) => { const [h, a] = star(r.hs); return tr([i + 1, r.name, dots(r.runs ?? 0), h, a, r.inn ?? '', r.no ?? '', f2(r.avg), r.ct ?? '', r.st ?? '']); }).join('');
+  return table('bat cum', ['', 'Name', 'runs', 'hs', '', 'inn', 'no', 'avg', 'ct', 'st'], body);
+}
+function cumBowl(rows, n) {
+  const body = rows.slice(0, n).map((r, i) => tr([i + 1, r.name, dots(r.overs ?? 0), r.b ?? '', dots(r.runs ?? 0), r.wkts ?? '', f2(r.avg), dots(r.balls ?? 0), f2(r.econ)])).join('');
+  return table('bowl cum', ['', 'Name', 'overs', 'b', 'runs', 'wkts', 'avg', 'balls', 'econ'], body);
+}
+
+// ---------------------------------------------------------------- team lookups
+const byKey = Object.fromEntries(JV.tables.map(t => [t.key, t]));
+const teamById = Object.fromEntries(JV.teams.map(t => [t.id, t]));
+const standingsFor = teamId => JV.tables.filter(t => t.kind === 'standings' && t.key.startsWith(`stand-${teamId.split('-')[0]}-`) && t.rows.some(r => r.isVcc));
+const isJuniorTitle = t => /^U\d+/.test(t);
+const finalStandings = JV.tables.filter(t => t.kind === 'standings' && t.rows.some(r => r.isVcc) && !/Cup|Lionesses|Friend/i.test(t.title));
+
+// ---------------------------------------------------------------- sections
+const gaps = [];           // {id, name, part, items:[...]}
+const used = new Set();
+function missingBox(sec, items) {
+  const notes = [];
+  if (sec.note) notes.push(`<li class="note"><b>Opmerking:</b> ${esc(sec.note)}</li>`);
+  if (sec.decide) notes.push(`<li class="decide"><b>Te beslissen:</b> ${esc(sec.decide)}</li>`);
+  if (!items.length && !notes.length) return '';
+  return `<aside class="gap"><b>Ontbreekt in deze test</b><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}${notes.join('')}</ul></aside>`;
+}
+const figs = (id, extraNote = '') => (PHOTOS[id] || []).map(n => {
+  used.add(n);
+  return `<figure class="ph"><img src="${photoSrc(n)}" alt=""><figcaption>Afbeelding uit jaarverslag 2025 &ndash; placeholder, geen 2026-materiaal${extraNote}</figcaption></figure>`;
+}).join('');
+const cartoon = id => {
+  const c = CARTOONS[id];
+  if (!c) return '';
+  return `<figure class="cartoon${c.tall ? ' tall' : ''}"><img src="img/cartoons/${c.file}" alt=""><figcaption>Cartoon: ${esc(c.by)} via CartoonStock (${c.id}) &ndash; voorbeeldversie met watermerk; voor druk is een licentie nodig</figcaption></figure>`;
+};
+
+function teamBlock(tid) {
+  const t = teamById[tid];
+  if (!t) return '';
+  const bat = byKey[`${tid}-bat`], bowl = byKey[`${tid}-bowl`], fld = byKey[`${tid}-field`];
+  const head = `<h4 class="team">${esc(t.label)} <small>${esc(t.grade)}</small></h4>`;
+  if (!bat) return head + `<p class="none">Geen gespeelde wedstrijden in de Matchcentre-data.</p>`;
+  return head + standingsFor(tid).map(standTable).join('')
+    + `<h5 class="tt">Batting</h5>` + batTable(bat.rows, bat.totals.runs)
+    + `<h5 class="tt">Bowling</h5>` + bowlTable(bowl.rows, bowl.totals)
+    + `<h5 class="tt">Fielding</h5>` + fldTable(fld.rows, fld.totals);
+}
+
+function renderSection(sec) {
+  const items = [];
+  let body = '';
+  const copyOpen = sec.copy === 'open' || sec.copy === 'asked';
+  if (copyOpen) items.push(`Kopij${sec.copyBy ? ` (${sec.copyBy})` : ''}: nog niet ontvangen`);
+  const hasPhoto = (PHOTOS[sec.id] || []).length > 0;
+  if (sec.copy !== 'na' && sec.id !== 'memoriam') items.push(hasPhoto ? 'Foto’s 2026: nog aanleveren (hieronder staan 2025-foto’s als placeholder)' : 'Foto’s 2026: nog aanleveren');
+  if (sec.id === 'memoriam') items.push('Foto’s: bewust geen placeholder (portretten uit 2025 horen hier niet)');
+
+  if (sec.standings) {
+    const junior = sec.group === 'Junior';
+    const list = finalStandings.filter(t => isJuniorTitle(t.title) === junior);
+    body += list.map(standTable).join('');
+    items.push(junior ? 'Eindstand-regel (finale/play-off) nog met de hand toevoegen' : 'Play-off-opmerking, kampioen/degradant nog met de hand toevoegen; standen zijn de reguliere ronde (voor play-offs)');
+  } else if (sec.teams && sec.teams.length) {
+    body += sec.teams.map(teamBlock).join('');
+  } else if (sec.special) {
+    const t = byKey[sec.special];
+    const kind = sec.special.replace('special-', '');
+    body += t ? specialTable(t, kind) : '';
+  } else if (sec.id === 'all-bat') {
+    body += `<h5 class="tt">Batting &ndash; alle competitieteams ${YEAR}</h5>` + batTable(ALL.bat.rows, ALL.bat.totals.runs);
+    body += `<h5 class="tt">Fielding &ndash; alle competitieteams ${YEAR}</h5>` + fldTable(ALL.fld.rows, ALL.fld.totals);
+    items.push('Practice-wedstrijden/vriendschappelijke wedstrijden zijn niet meegeteld (alleen competitie en beker)');
+  } else if (sec.id === 'all-bowl') {
+    body += `<h5 class="tt">Bowling &ndash; alle competitieteams ${YEAR}</h5>` + bowlTable(ALL.bowl.rows, ALL.bowl.totals);
+  } else if (sec.id === 'atg-bat') {
+    body += `<h5 class="tt">All Time Greats batten &ndash; Heren, Top 25 (t/m 2025)</h5>` + cumBat(CUM.gents_bat, 25);
+    body += `<h5 class="tt">All Time batten &ndash; Dames, Top 10 (t/m 2025)</h5>` + cumBat(CUM.dames_bat, 10);
+    items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld (spelers matchen op naam/code is nog niet gedaan)');
+  } else if (sec.id === 'tot-bat') {
+    body += `<h5 class="tt">Totaalstaat batten en fielden &ndash; Heren, Top 100 (t/m 2025)</h5>` + cumBat(CUM.gents_bat, 100);
+    items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
+  } else if (sec.id === 'atg-bowl') {
+    body += `<h5 class="tt">All Time Greats bowlen &ndash; Heren, Top 25 (t/m 2025)</h5>` + cumBowl(CUM.gents_bowl, 25);
+    body += `<h5 class="tt">All Time bowlen &ndash; Dames, Top 10 (t/m 2025)</h5>` + cumBowl(CUM.dames_bowl, 10);
+    items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
+  } else if (sec.id === 'tot-bowl') {
+    body += `<h5 class="tt">Totaalstaat bowlen &ndash; Heren, Top 100 (t/m 2025)</h5>` + cumBowl(CUM.gents_bowl, 100);
+    items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
+  } else if (sec.tables === 'cumulative') {
+    items.push('Tabel: nodig is de totaalstand incl. 2026 (cumulatieve historie + 2026 optellen)');
+  } else if (sec.tables === 'manual') {
+    items.push('Tabel/gegevens komen niet uit de Matchcentre: aan te leveren door de eigenaar');
+  } else if (sec.tables === 'build') {
+    items.push('Tabel nog te bouwen');
+  }
+  if (sec.id === 'p-record') items.push('Alle-tijden-lijst sinds 1932 (Excel-template) + de nieuwe 2026-partnerships ontbreken');
+  if (sec.id === 'mijl-bat' || sec.id === 'mijl-bowl' || sec.id === 'mijl-field') items.push('Mijlpalen 2026 (carrièretotalen incl. 2026) nog niet te berekenen');
+
+  gaps.push({ id: sec.id, name: sec.name, part: sec.part, copyBy: sec.copyBy, items, note: sec.note, decide: sec.decide, copy: sec.copy, tables: sec.tables });
+  const h = `<h3 id="s-${sec.id}">${esc(sec.name)}</h3><p class="was">Pagina in ’25-verslag: ${sec.page25 ?? '–'}${sec.tablesBy ? ` &middot; tabellen: ${esc(sec.tablesBy)}` : ''}</p>`;
+  return `<section class="sec" data-id="${sec.id}">${h}${figs(sec.id)}${missingBox(sec, items)}${body}</section>${cartoon(sec.id)}`;
+}
+
+// ---------------------------------------------------------------- document
+const genDate = new Date(data.fetchedAt || JV.generated || Date.now()).toISOString().slice(0, 10);
+let parts = '', lastPart = null, partNo = 0, toc = '';
+for (const sec of STATUS.sections) {
+  if (sec.part !== lastPart) {
+    partNo++;
+    parts += `<div class="part" id="p-${partNo}"><span>${partNo}</span><h2>${esc(sec.part)}</h2></div>`;
+    lastPart = sec.part;
+  }
+  parts += renderSection(sec);
+}
+// toc built separately (simple, robust)
+toc = '';
+{
+  let lp = null, partIdx = 0;
+  for (const sec of STATUS.sections) {
+    if (sec.part !== lp) { if (lp !== null) toc += '</ul></li>'; partIdx++; toc += `<li class="tp"><a href="#p-${partIdx}">${esc(sec.part)}</a><ul>`; lp = sec.part; }
+    const g = gaps.find(x => x.id === sec.id);
+    toc += `<li><a href="#s-${sec.id}">${esc(sec.name)}</a>${g && g.items.length ? ' <i class="dot" title="onderdelen ontbreken"></i>' : ''}</li>`;
+  }
+  toc += '</ul></li>';
+}
+
+const gapRows = gaps.map(g => {
+  const st = [];
+  const copy = g.copy === 'na' ? '&ndash;' : (g.copy === 'open' || g.copy === 'asked') ? `<b class="bad">open</b>${g.copyBy ? ` (${esc(g.copyBy)})` : ''}` : esc(g.copy);
+  const tab = g.tables === 'na' ? '&ndash;' : g.tables === 'auto' ? 'uit Matchcentre' : g.tables === 'build' ? 'berekend (test)' : `<b class="bad">${esc(g.tables)}</b>`;
+  const cumTab = ['atg-bat', 'tot-bat', 'atg-bowl', 'tot-bowl'].includes(g.id) ? 'stand t/m 2025' : null;
+  return `<tr><td>${esc(g.part)}</td><td>${esc(g.name)}</td><td>${copy}</td><td>${cumTab ? `<b class="warn">${cumTab}</b>` : tab}</td><td>${g.decide ? esc(g.decide) : esc(g.note || '')}</td></tr>`;
+}).join('');
+
+const css = `
+@page{size:A4;margin:18mm 15mm 20mm;@bottom-right{content:counter(page);font:9pt Arial;color:#666}}
+*{box-sizing:border-box}
+html{font-family:'Open Sans',Arial,sans-serif;color:#1b2430;font-size:10.5pt;line-height:1.45}
+body{margin:0;background:#e9edf2}
+.page{max-width:210mm;margin:0 auto;background:#fff;padding:0 15mm}
+h1,h2,h3,h4,h5{font-family:Montserrat,'Roboto Slab',Arial,sans-serif;color:#003366;margin:0}
+.cover{background:#003366;color:#fff;min-height:297mm;margin:0 -15mm;padding:22mm 18mm;display:flex;flex-direction:column;page-break-after:always}
+.cover .logo{width:30mm;height:30mm;background:#fff;border-radius:50%;padding:3mm}
+.cover h1{color:#fff;font-size:44pt;letter-spacing:2px;margin:14mm 0 0;font-weight:800}
+.cover h1 b{color:#CC0000;background:#fff;padding:0 6px}
+.cover .sub{font-size:14pt;margin:3mm 0 12mm;opacity:.9}
+.cover img.hero{width:100%;height:95mm;object-fit:cover;border:3px solid #fff}
+.cover .cap{font-size:8.5pt;opacity:.75;margin-top:2mm}
+.cover .test{margin-top:auto;border:2px dashed #fff;padding:4mm 5mm;font-size:10pt}
+.cover .test b{color:#ffd24a}
+.toc{page-break-after:always;padding-top:14mm}
+.toc h2{font-size:22pt;border-bottom:3px solid #CC0000;padding-bottom:2mm;margin-bottom:5mm}
+.toc ul{list-style:none;margin:0;padding:0}.toc li.tp{margin-top:3mm;font-weight:700;font-family:Montserrat,Arial,sans-serif;font-size:10.5pt}
+.toc li.tp ul{font-weight:400;font-family:inherit;font-size:9.5pt;margin-left:5mm}.toc a{color:#003366;text-decoration:none}
+.dot{display:inline-block;width:7px;height:7px;background:#CC0000;border-radius:50%;margin-left:4px}
+.legend{font-size:9pt;color:#555;margin-top:6mm}
+.part{page-break-before:always;margin:0 -15mm;background:#003366;color:#fff;padding:10mm 15mm;display:flex;align-items:center;gap:6mm}
+.part span{font:800 34pt Montserrat,Arial;color:#CC0000;background:#fff;width:20mm;height:20mm;display:flex;align-items:center;justify-content:center}
+.part h2{color:#fff;font-size:22pt}
+.sec{margin-top:7mm}
+.sec h3{font-size:16pt;border-bottom:2px solid #003366;padding-bottom:1mm}
+.was{font-size:8.5pt;color:#777;margin:1mm 0 3mm}
+h4.team{font-size:12.5pt;margin:7mm 0 1mm;border-left:5px solid #CC0000;padding-left:3mm;page-break-after:avoid}
+h4.team small,h5.tt small{font-weight:400;color:#555;font-size:9pt}
+h5.tt{font-size:10pt;margin:4mm 0 1.5mm;color:#003366;page-break-after:avoid}
+.none{font-style:italic;color:#777}
+.gap{border:1.5px dashed #CC0000;background:#fff5f5;border-radius:3px;padding:2.5mm 4mm;margin:3mm 0;font-size:9pt;page-break-inside:avoid}
+.gap b{color:#CC0000;font-family:Montserrat,Arial,sans-serif}.gap ul{margin:1mm 0 0;padding-left:5mm}.gap li.decide b,.gap li.note b{color:#003366}
+figure{margin:4mm 0;page-break-inside:avoid}
+figure.ph img{width:100%;max-height:105mm;object-fit:cover;display:block}
+figcaption{font-size:8pt;color:#777;margin-top:1mm;font-style:italic}
+figure.cartoon{text-align:center;margin:8mm 0;padding:5mm;border:1px solid #ccd5e0;background:#fafcff;page-break-inside:avoid}
+figure.cartoon img{max-width:125mm;max-height:100mm;width:auto;height:auto}
+figure.cartoon.tall img{max-height:120mm}
+table.st{border-collapse:collapse;width:100%;font:10pt 'Microsoft Sans Serif',Tahoma,Arial,sans-serif;margin:0 0 1mm}
+table.st th{font:italic 9pt 'Century Gothic',Montserrat,Arial,sans-serif;text-align:center;vertical-align:bottom;border-bottom:1.5px solid #003366;padding:1px 4px;color:#003366}
+table.st td{text-align:center;padding:1px 4px;border-bottom:.5px solid #dfe5ec}
+table.st td:first-child{font:italic 9.5pt 'Century Gothic',Arial,sans-serif;text-align:right;width:8mm;color:#003366}
+table.st td:nth-child(2){text-align:left}
+table.st th:nth-child(2){text-align:left}
+table.st.sp td:nth-child(3),table.st.sp td:nth-child(6){text-align:left}
+table.st.sp td:first-child{font:inherit;text-align:left;width:auto;color:inherit}
+table.st.bat:not(.cum) td:nth-child(8),table.st.bat.cum td:nth-child(5){text-align:left;padding-left:0}
+table.st.bat:not(.cum) td:nth-child(7),table.st.bat.cum td:nth-child(4){text-align:right;padding-right:0}
+table.st.stand tr.vcc td{font-weight:700;background:#eef3f9}
+table.st.stand tr.vcc td:first-child{font-style:italic}
+tr{page-break-inside:avoid}
+p.tot{margin:3mm 0 4mm;font:10pt 'Microsoft Sans Serif',Tahoma,Arial,sans-serif}p.tot i{font:italic 9.5pt 'Century Gothic',Arial,sans-serif;color:#003366}
+.end{page-break-before:always}.end h2{font-size:20pt;border-bottom:3px solid #CC0000;margin-bottom:4mm}
+.end table{width:100%;border-collapse:collapse;font-size:8.5pt}.end th{background:#003366;color:#fff;text-align:left;padding:2px 5px}.end td{padding:2px 5px;border-bottom:.5px solid #dfe5ec;vertical-align:top}
+.bad{color:#CC0000}.warn{color:#b26a00}
+.method{font-size:9pt;margin:3mm 0 5mm}.method li{margin-bottom:1mm}
+@media print{body{background:#fff}.page{max-width:none;padding:0}.cover,.part{margin:0 -15mm}}
+`;
+
+const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">
+<div class="cover">
+ <img class="logo" src="img/photos2025/image2.jpeg" alt="VCC">
+ <h1>JAARVERSLAG <b>${YEAR}</b></h1>
+ <div class="sub">Voorburg Cricket Club &middot; sinds 1932 &middot; #LetsBatTogether</div>
+ <img class="hero" src="${photoSrc(1)}" alt=""><div class="cap">Omslagfoto: placeholder uit het jaarverslag 2025 (werkzaamheden aan het veld)</div>
+ <div class="test"><b>TESTVERSIE</b> &ndash; samengesteld op ${genDate} uit alles wat nu beschikbaar is: Matchcentre-statistieken 2026${fixCount ? ` (inclusief ${fixCount} aanvoerders-correcties)` : ''}, de stand t/m 2025 van de Gents/Dames-historie, foto’s uit het jaarverslag 2025 en cartoons. Wat ontbreekt staat per onderdeel in een rood kader en achterin in het overzicht. Drukkwaliteit volgt later.</div>
+</div>
+<div class="toc"><h2>Inhoud</h2><ul>${toc}</ul><p class="legend"><i class="dot" style="margin:0 4px 0 0"></i> = bij dit onderdeel ontbreekt (nog) iets; zie het rode kader en het overzicht achterin.</p></div>
+${parts}
+<div class="end"><h2>Wat ontbreekt nog &ndash; overzicht</h2>
+<ul class="method">
+<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
+<li><b>Alle-tijden-lijsten:</b> stand t/m 2025 uit de Print Tab van de Gents/Dames Excel; 2026 is er nog niet bij opgeteld, dus ook de mijlpalen 2026 en de Top 25/Top 100 kloppen na dit seizoen niet meer.</li>
+<li><b>Foto’s:</b> alle foto’s komen uit het jaarverslag 2025 (ingebed in Word, vaak onder 300 dpi). Nieuwe 2026-foto’s moeten als origineel bestand komen. In memoriam-portretten zijn niet hergebruikt.</li>
+<li><b>Cartoons:</b> voorbeeldversies (laag-resolutie, met watermerk) van CartoonStock; voor publicatie is een licentie per cartoon nodig.</li>
+<li><b>Lay-out:</b> kolommen en opmaak volgen het schema (Format-tabbladen); lettertypen Century Gothic / Microsoft Sans Serif vallen terug op een ander lettertype als ze op het systeem ontbreken.</li>
+</ul>
+<table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>
+</div></body></html>`;
+
+// ---------------------------------------------------------------- write + copy media
+const OUT = path.join(ROOT, 'dist', `jaarverslag-${YEAR}-test`);
+await fs.mkdir(path.join(OUT, 'img', 'photos2025'), { recursive: true });
+await fs.mkdir(path.join(OUT, 'img', 'cartoons'), { recursive: true });
+for (const f of await fs.readdir(path.join(ROOT, 'media', 'jaarverslag', 'photos2025'))) await fs.copyFile(path.join(ROOT, 'media', 'jaarverslag', 'photos2025', f), path.join(OUT, 'img', 'photos2025', f));
+for (const f of await fs.readdir(path.join(ROOT, 'media', 'jaarverslag', 'cartoons'))) await fs.copyFile(path.join(ROOT, 'media', 'jaarverslag', 'cartoons', f), path.join(OUT, 'img', 'cartoons', f));
+await fs.writeFile(path.join(OUT, 'index.html'), html);
+console.log(`Wrote ${path.relative(ROOT, path.join(OUT, 'index.html'))}: ${STATUS.sections.length} sections, ${gaps.filter(g => g.items.length).length} with gaps, ${used.size} photos, ${Object.keys(CARTOONS).length} cartoons`);
+console.log(`all-teams: ${ALL.bat.rows.length} batters (${ALL.bat.totals.runs} runs), ${ALL.bowl.rows.length} bowlers, ${ALL.fld.rows.length} fielders`);

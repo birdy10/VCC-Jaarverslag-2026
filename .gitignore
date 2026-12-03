@@ -22,3 +22,6 @@ node_modules/
 # audit 2026-11-06 (local only)
 AUDIT-LOG-*.md
 _audit-backup-*/
+
+# Jaarverslag test: photos of the 2025 report, cartoons, cumulative json stay local
+media/jaarverslag/
