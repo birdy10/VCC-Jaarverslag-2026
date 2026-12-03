@@ -30,12 +30,25 @@ const fixes = {
   admins: (await readJson('admins.json', { admins: [] })).admins || [],
 };
 
+// Jaarverslag dashboard: the hand-kept status file + row counts of the exported tables (run export-tables.mjs first).
+const jvStatus = await readJson(`jaarverslag-status-${year}.json`, null);
+const jvExport = await readJson(`jaarverslag-${year}.json`, { tables: [] });
+const jvCounts = { generated: jvExport.generated || null, team: {}, stand: {}, special: {} };
+for (const t of jvExport.tables || []) {
+  let m;
+  if ((m = /^(.+)-(bat|bowl|field)$/.exec(t.key))) (jvCounts.team[m[1]] ||= {})[m[2]] = (t.rows || []).length;
+  else if ((m = /^stand-(\d+)-\d+$/.exec(t.key))) jvCounts.stand[m[1]] = (jvCounts.stand[m[1]] || 0) + 1;
+  else if (t.key.startsWith('special-')) jvCounts.special[t.key] = (t.groups || []).reduce((n, g) => n + (g.rows || []).length, 0);
+}
+const jv = { status: jvStatus, counts: jvCounts };
+
 // Keep "</script>" inside the JSON from closing the script tag.
 const safe = s => s.replace(/<\/(script)/gi, '<\\/$1');
 const page = tpl
   .replace('/*__STATS__*/', () => stats)
   .replace('/*__DATA__*/null', () => safe(data))
   .replace('/*__FIXES__*/null', () => safe(JSON.stringify(fixes)))
+  .replace('/*__JV__*/null', () => safe(JSON.stringify(jv)))
   .replace(/VCC Season Facts 2026/g, `VCC Season Facts ${year}`);
 
 await fs.mkdir(path.join(ROOT, 'dist'), { recursive: true });

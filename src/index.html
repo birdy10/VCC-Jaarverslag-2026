@@ -696,6 +696,48 @@ footer p { margin: 0; max-width: 90ch; }
 .hp-sec .fact .btn { justify-self: start; }
 .hp-copy { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .hp-copy h2 { font-size: 15px; }
+
+/* Jaarverslag status */
+#view-jv { display: grid; gap: 16px; }
+#view-jv code { font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.jv-bar { height: 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.jv-bar span { display: block; height: 100%; background: var(--win); }
+.jv-barnote { margin: 8px 0 14px; font-size: 14px; }
+.jv-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.jv-stages li { display: grid; gap: 3px; align-content: start; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--draw); border-radius: var(--radius); background: var(--surface-2); }
+.jv-stages li.jv-done { border-left-color: var(--win); } .jv-stages li.jv-doing { border-left-color: var(--mc); } .jv-stages li.jv-blocked { border-left-color: var(--red); }
+.jv-stages .jv-n { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.jv-stages .jv-st { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.jv-stages small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.jv-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.jv-chip.jv-done { background: #dff3e8; border-color: #b6dfc8; color: #14573a; }
+.jv-chip.jv-doing { background: #fdebd9; border-color: #f4cfa8; color: #8a4208; }
+.jv-chip.jv-blocked { background: #f9dde4; border-color: #efb4c2; color: #7d0c26; }
+.jv-chip.jv-open { background: var(--surface-2); color: var(--fg); }
+:root[data-theme="dark"] .jv-chip.jv-done { background: #16301f; border-color: #1f5a37; color: #9be3bc; }
+:root[data-theme="dark"] .jv-chip.jv-doing { background: #3b2812; border-color: #6b4518; color: #f5c68e; }
+:root[data-theme="dark"] .jv-chip.jv-blocked { background: #3d1621; border-color: #7a2b3e; color: #f4a9bb; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .jv-chip.jv-done { background: #16301f; border-color: #1f5a37; color: #9be3bc; }
+  :root:not([data-theme="light"]) .jv-chip.jv-doing { background: #3b2812; border-color: #6b4518; color: #f5c68e; }
+  :root:not([data-theme="light"]) .jv-chip.jv-blocked { background: #3d1621; border-color: #7a2b3e; color: #f4a9bb; }
+}
+.jv-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.jv-h { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.jv-risk { border-left: 4px solid var(--draw); padding: 6px 12px; margin-bottom: 10px; background: var(--surface-2); border-radius: 0 var(--radius) var(--radius) 0; }
+.jv-risk.jv-l-high { border-left-color: var(--red); } .jv-risk.jv-l-med { border-left-color: var(--mc); }
+.jv-risk p { margin: 3px 0 0; font-size: 13.5px; }
+.jv-todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.jv-todo li { font-size: 13.5px; } .jv-todo li div { margin-top: 2px; }
+.tablewrap { overflow-x: auto; }
+.jv-table { width: 100%; border-collapse: collapse; }
+.jv-table th, .jv-table td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.jv-table th.num, .jv-table td.num { text-align: right; white-space: nowrap; }
+.jv-table tr.jv-part th { background: var(--surface-2); color: var(--brand-ink); font-family: var(--font-display); font-size: 13px; }
+.jv-note { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.jv-decide { color: var(--mc-ink); font-size: 12.5px; margin-top: 2px; font-weight: 600; }
+.jv-info { font-size: 12.5px; color: var(--muted); }
+.jv-bad { color: var(--red-ink); } .jv-ok { color: var(--win); font-weight: 700; }
 </style>
 
 <header class="mast">
@@ -719,6 +761,7 @@ footer p { margin: 0; max-width: 90ch; }
     <button class="tab" role="tab" id="tab-matches" aria-controls="view-matches" data-tab="matches">Matches &amp; Milestones</button>
     <button class="tab" role="tab" id="tab-standings" aria-controls="view-standings" data-tab="standings">Standings</button>
     <button class="tab" role="tab" id="tab-data" aria-controls="view-data" data-tab="data">Data issues</button>
+    <button class="tab" role="tab" id="tab-jv" aria-controls="view-jv" data-tab="jv">Jaarverslag status</button>
     <button class="tab" role="tab" id="tab-help" aria-controls="view-help" data-tab="help">Help</button>
   </nav>
 </header>
@@ -769,6 +812,7 @@ footer p { margin: 0; max-width: 90ch; }
   </div>
   <div id="view-matches" role="tabpanel" aria-labelledby="tab-matches" hidden></div>
   <div id="view-standings" role="tabpanel" aria-labelledby="tab-standings" hidden></div>
+  <div id="view-jv" role="tabpanel" aria-labelledby="tab-jv" hidden></div>
 
   <div id="view-data" role="tabpanel" aria-labelledby="tab-data" hidden>
     <section class="card" id="data-issues" aria-labelledby="h-issues"></section>
@@ -886,6 +930,7 @@ footer p { margin: 0; max-width: 90ch; }
 <script>/*__STATS__*/</script>
 <script>window.SEASON_DATA = /*__DATA__*/null;</script>
 <script>window.VCC_FIXES = /*__FIXES__*/null;</script>
+<script>window.VCC_JV = /*__JV__*/null;</script>
 <script>
 (function () {
   'use strict';
@@ -942,7 +987,7 @@ footer p { margin: 0; max-width: 90ch; }
   state.issueFilterOpen = true;
   const save = () => { try { localStorage.setItem('vcc-facts-' + D.season, JSON.stringify(state)); } catch (e) {} };
   const hashTab = location.hash.replace('#', '');
-  if (['highlights', 'finder', 'matches', 'standings', 'data', 'help'].includes(hashTab)) state.tab = hashTab;
+  if (['highlights', 'finder', 'matches', 'standings', 'jv', 'data', 'help'].includes(hashTab)) state.tab = hashTab;
 
   const playedTeams = D.teams.filter(t => S.matches.some(m => m.team === t.id && m.played));
   state.teams = state.teams.filter(id => playedTeams.some(t => t.id === id));
@@ -2074,6 +2119,92 @@ footer p { margin: 0; max-width: 90ch; }
     const res = !me ? '' : me[1] === 2 ? 'won' : me[1] === 1 ? 'lost' : m.leader ? (/tie/i.test(m.leader) ? 'tied' : 'no result') : 'to play';
     return `${roundName(s, m.round)} ${res} v ${them ? them[0] : '?'}`;
   };
+  // ---- Jaarverslag status dashboard ---------------------------------------
+  function renderJv() {
+    const JV = window.VCC_JV || {}, st = JV.status, cn = JV.counts || { team: {}, stand: {}, special: {} };
+    const root = $('#view-jv');
+    if (!st) { root.innerHTML = '<section class="card"><p class="sub">No status file found (data/jaarverslag-status-2026.json).</p></section>'; return; }
+    const GROUPS = { Senior: ['Senior', 'Women'], Junior: ['Youth'] };
+    const vccIssues = issueAll.filter(x => x.side === 'v');
+    const teamIssues = ids => { const l = vccIssues.filter(x => ids.includes(x.m.team)); return { all: l.length, open: l.filter(x => !fixByKey.has(issueKey(x))).length }; };
+    const COPY = { open: ['Not received', 'open'], asked: ['Asked', 'doing'], received: ['Received', 'doing'], final: ['Final', 'done'], na: ['-', 'na'] };
+    // One row per schema section, with everything that can be computed from the Matchcentre data.
+    const rows = st.sections.map(s => {
+      let ids = s.teams || [], tab = ['n/a', 'na'], info = '';
+      if (s.group) ids = D.teams.filter(t => GROUPS[s.group].includes(t.group)).map(t => t.id);
+      if (s.tables === 'auto') {
+        if (s.standings) {
+          const grades = ids.map(id => D.teams.find(t => t.id === id).gradeId).filter((g, i, a) => a.indexOf(g) === i);
+          const n = grades.reduce((a, g) => a + (cn.stand[g] || 0), 0);
+          tab = n ? ['Ready', 'done'] : ['No data', 'open']; info = `${n} standings`;
+        } else if (s.special) {
+          const n = cn.special[s.special] || 0;
+          tab = n ? ['Ready', 'done'] : ['No data', 'open']; info = `${n} rows`;
+        } else {
+          const ok = ids.every(id => (cn.team[id]?.bat || 0) > 0);
+          tab = ok ? ['Ready', 'done'] : ['No data', 'open'];
+          info = ids.map(id => { const c = cn.team[id] || {}, t = D.teams.find(x => x.id === id); return `${esc(t.label)} ${esc(shortGrade(t))}: ${c.bat || 0} bat · ${c.bowl || 0} bowl · ${c.field || 0} field`; }).join('<br>');
+        }
+      } else if (s.tables === 'build') tab = ['To build', 'open'];
+      else if (s.tables === 'cumulative') tab = ['Needs history', 'blocked'];
+      else if (s.tables === 'manual') tab = ['From a person', 'doing'];
+      const iss = s.tables === 'auto' && !s.standings && !s.special ? teamIssues(ids) : null;
+      return { s, copy: COPY[s.copy] || COPY.open, tab, info, iss };
+    });
+    const need = rows.filter(r => r.s.copy !== 'na'), got = need.filter(r => r.s.copy === 'received' || r.s.copy === 'final');
+    const tabRel = rows.filter(r => r.s.tables !== 'na'), tabDone = tabRel.filter(r => r.tab[1] === 'done');
+    const decide = rows.filter(r => r.s.decide);
+    const all = teamIssues(D.teams.map(t => t.id));
+    const fx = (FIXDATA.fixes || []).filter(f => f.status !== 'rejected');
+    const fxSaved = fx.filter(f => f.status === 'saved').length, fxRv = fx.length - fxSaved;
+    const played = S.matches.filter(m => m.played).length;
+    const gen = D.generated ? new Date(D.generated).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }) : '?';
+    const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+    const stages = [
+      ['data', 'done', `${played} matches, fetched ${gen}`],
+      ['issues', all.open ? 'doing' : 'done', `${all.open} of ${all.all} VCC issues open · ${fxSaved} fixes saved, ${fxRv} solved in ResultsVault`],
+      ['history', 'blocked', 'Dames + Gents xlsx not imported yet'],
+      ['tables', tabDone.length === tabRel.length ? 'done' : 'doing', `${tabDone.length} of ${tabRel.length} sections have Matchcentre tables`],
+      ['copy', got.length === need.length ? 'done' : (got.length ? 'doing' : 'open'), `${got.length} of ${need.length} received`],
+      ['layout', 'open', 'Not started'],
+      ['print', 'open', 'Not started · printer specs unknown'],
+    ].map(([id, state, note]) => ({ ...st.stages.find(x => x.id === id), state, note }));
+    const label = { done: 'Done', doing: 'In progress', open: 'To do', blocked: 'Blocked', na: '-' };
+    const chip = ([t, k]) => `<span class="jv-chip jv-${k}">${esc(t)}</span>`;
+    const overall = pct(got.length + tabDone.length, need.length + tabRel.length);
+    const parts = [...new Set(rows.map(r => r.s.part))];
+    const body = parts.map(p => `<tr class="jv-part"><th colspan="5">${esc(p)}</th></tr>` + rows.filter(r => r.s.part === p).map(r => `<tr>
+      <td><b>${esc(r.s.name)}</b>${r.s.page25 ? ` <span class="club">p.${r.s.page25} in '25</span>` : ''}${r.s.note ? `<div class="jv-note">${esc(r.s.note)}</div>` : ''}${r.s.decide ? `<div class="jv-decide">To decide: ${esc(r.s.decide)}</div>` : ''}</td>
+      <td>${chip(r.copy)}${r.s.copyBy ? `<div class="jv-note">${esc(r.s.copyBy)}</div>` : ''}</td>
+      <td>${chip(r.tab)}${r.s.tablesBy ? `<div class="jv-note">${esc(r.s.tablesBy)}</div>` : ''}</td>
+      <td class="jv-info">${r.info || ''}</td>
+      <td class="num">${r.iss ? (r.iss.open ? `<b class="jv-bad">${r.iss.open}</b> <span class="club">of ${r.iss.all}</span>` : `<span class="jv-ok">0</span> <span class="club">of ${r.iss.all}</span>`) : ''}</td>
+    </tr>`).join('')).join('');
+    const prioName = { high: 'High', med: 'Medium', low: 'Low' };
+    const todoState = t => ({ doing: ['In progress', 'doing'], done: ['Done', 'done'], blocked: ['Blocked', 'blocked'] }[t.status] || ['To do', 'open']);
+    root.innerHTML = `
+      <section class="card"><div class="card-head"><h2>Jaarverslag ${esc(D.season)}: status</h2><span class="club">Status file updated ${esc(st.updated)} · export of tables ${esc(cn.generated ? cn.generated.slice(0, 10) : '?')}</span></div>
+        <p class="sub">Where the annual report stands: what is done, what is missing and what has to happen next. Data, tables and issues are worked out from the Matchcentre data on every build; copy, risks and to-dos are kept in <code>data/jaarverslag-status-2026.json</code>.</p>
+        <div class="jv-bar" role="img" aria-label="Overall ${overall}% done"><span style="width:${overall}%"></span></div>
+        <p class="jv-barnote"><b>${overall}%</b> of the work items are in (${got.length} of ${need.length} texts received, ${tabDone.length} of ${tabRel.length} table sets ready).</p>
+        <ol class="jv-stages">${stages.map((g, i) => `<li class="jv-${g.state}"><span class="jv-n">Step ${i + 1}</span><b>${esc(g.label)}</b><span class="jv-st">${label[g.state]}</span><small>${esc(g.note)}</small></li>`).join('')}</ol>
+      </section>
+      <section class="card"><div class="card-head"><h2>What needs attention</h2></div>
+        <div class="jv-two">
+          <div><h3 class="jv-h">Risks</h3>${(st.risks || []).map(r => `<div class="jv-risk jv-l-${esc(r.level)}"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>
+          <div><h3 class="jv-h">To do</h3><ul class="jv-todo">${[...st.todos].sort((a, b) => 'high med low'.indexOf(a.prio) - 'high med low'.indexOf(b.prio)).map(t => `<li>${chip(todoState(t))} <b>${esc(t.area)}</b> <span class="club">${esc(prioName[t.prio] || '')} · ${esc(t.owner)}</span><div>${esc(t.text)}</div></li>`).join('')}</ul></div>
+        </div>
+      </section>
+      <section class="card"><div class="card-head"><h2>To decide</h2></div>
+        <p class="sub">Sections of the 2025 report that have no (full) team in the 2026 Matchcentre.</p>
+        <ul class="jv-todo">${decide.map(r => `<li><b>${esc(r.s.name)}</b><div>${esc(r.s.decide)}</div></li>`).join('')}</ul>
+      </section>
+      <section class="card"><div class="card-head"><h2>Contents, section by section</h2></div>
+        <p class="sub">Follows the schema of the 2025 report. "Open issues" counts VCC-side Matchcentre issues in the matches of that section that nobody has saved a fix for yet.</p>
+        <div class="tablewrap"><table class="jv-table"><thead><tr><th>Section</th><th>Copy (kopij)</th><th>Tables</th><th>Rows from Matchcentre</th><th class="num">Open issues</th></tr></thead><tbody>${body}</tbody></table></div>
+      </section>`;
+  }
+
   function renderStandings() {
     const all = D.standings || [];
     const grades = new Set(state.teams.map(id => D.teams.find(t => t.id === id).gradeId));
@@ -3383,11 +3514,12 @@ footer p { margin: 0; max-width: 90ch; }
     if (opts.dynamic) renderMonthOppFilter();
     scopeLine(current);
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
-    ['highlights', 'finder', 'matches', 'standings', 'data', 'help'].forEach(k => { $('#view-' + k).hidden = state.tab !== k; });
+    ['highlights', 'finder', 'matches', 'standings', 'jv', 'data', 'help'].forEach(k => { $('#view-' + k).hidden = state.tab !== k; });
     if (state.tab === 'highlights') renderHighlights(current);
     if (state.tab === 'finder') { if (opts.finder !== false) renderFinderControls(); renderFinderResults(current); }
     if (state.tab === 'matches') renderMatches(current);
     if (state.tab === 'standings') renderStandings();
+    if (state.tab === 'jv') renderJv();
     // Only when the team choice changes, so open lists stay open while the rest of the page updates.
     if (issuesFor !== state.teams.join()) { issuesFor = state.teams.join(); renderIssues(); }
     renderToc();
