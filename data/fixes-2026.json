@@ -4038,6 +4038,35 @@
      "v": 34.5
     }
    ]
+  },
+  {
+   "key": "7659517|cqb|M van de Raad (The Hague All Stars) \"c  ?  b FC Overdijk\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T19:57:25.593Z",
+   "updated": "2026-12-05T19:57:25.593Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659517",
+   "date": "2026-07-11",
+   "team": "HCC-VCC Combinatie",
+   "opponent": "The Hague All Stars",
+   "round": "1",
+   "grade": "Inspire Women's Topklasse",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "M van de Raad (The Hague All Stars) \"c  ?  b FC Overdijk\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Catcher unknown",
+   "comment": "",
+   "steps": "Fix for Sat 11 Jul, HCC-VCC Combinatie v The Hague All Stars (round 1, Inspire Women's Topklasse, match ID 7659517)\nM van de Raad (The Hague All Stars) \"c  ?  b FC Overdijk\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Nothing to change in ResultsVault: the catcher stays unknown. Tick \"Fixed\" below so it does not come back on your list.\n",
+   "edits": [
+    {
+     "op": "nofielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 4
+    }
+   ]
   }
  ]
 }
