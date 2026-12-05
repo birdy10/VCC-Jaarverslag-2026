@@ -2746,7 +2746,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (guess) options.push({ label: `<b>${esc(S.fullName(guess))}</b>`, note: why, rec: true, edits: () => set(guess) });
     options.push({ label: guess ? 'Someone else' : `Pick the ${role} from the team list`, rec: !guess, inputs: [pickIn('p', `Who was the ${role}?`, groups)], edits: v => v.p != null && set(v.p) });
     // The catcher can't be found out: keep it open on purpose, so the catch counts for nobody (not the bowler, not a guess).
-    if (role === 'catcher') options.push({ label: 'Catcher unknown, do not credit anyone else', note: 'The scorebook and the video do not tell. The dismissal stays "c ? b", and the catch counts for nobody.',
+    if (role === 'catcher') options.push({ label: 'Catcher unknown, do not credit anyone else', save: 'Catcher unknown', note: 'The scorebook and the video do not tell. The dismissal stays "c ? b", and the catch counts for nobody.',
       edits: () => [{ page: 'none', text: 'Nothing to change in ResultsVault: the catcher stays unknown. Tick "Fixed" below so it does not come back on your list.', data: { op: 'nofielder', inn: ref.inn, bat: ref.bat } }] });
     if (t === 'not-in-lineup') options.push({ label: `<b>${esc(S.fullName(ref.pid))}</b> did play`, note: 'Then the team list is wrong, not the dismissal: add the player to the team.',
       edits: () => [{ page: 'players', team: rvTeam(m, fs), text: `Drag <b>${esc(rvName(ref.pid))}</b> from <b>Available Players</b> to an empty slot under <b>Selected Players</b>.` }] });
@@ -3327,7 +3327,7 @@ footer p { margin: 0; max-width: 90ch; }
     const body = {
       action: 'saveFix', season: D.season, key: issueKey(x), matchId: m.id, date: new Date(m.date).toISOString().slice(0, 10),
       team: teamOf(m).label, opponent: m.opp, round: m.round || '', grade: teamOf(m).grade, side: x.side === 'v' ? 'VCC' : m.opp,
-      type: typeInfoOf(x.type).label, issue: x.text, fix: [tmp.textContent.trim(), ...picked].join(': '), steps: fixText(),
+      type: typeInfoOf(x.type).label, issue: x.text, fix: [o.save || tmp.textContent.trim(), ...picked].join(': '), steps: fixText(),
       edits: edits.filter(e => e.data).map(e => e.data), captain: captainName,
       status: fixCur.rv ? 'rv' : 'saved', comment: fixCur.comment.trim(),
       // Sibling issues of the innings this fix makes right are saved with it.
