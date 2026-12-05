@@ -3013,6 +3013,36 @@
      "pid": 11193408
     }
    ]
+  },
+  {
+   "key": "7659585|no-bowler|F Vermeire (The Hague All Stars) lbw \"lbw\", bowler is a player id without a name.",
+   "saved": "2026-12-05T19:03:04.335Z",
+   "updated": "2026-12-05T19:03:04.335Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659585",
+   "date": "2026-05-23",
+   "team": "VCC Women",
+   "opponent": "The Hague All Stars",
+   "round": "6",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Bowler missing",
+   "issue": "F Vermeire (The Hague All Stars) lbw \"lbw\", bowler is a player id without a name.",
+   "fix": "Pick the bowler from the team list: Caroline de Fouw",
+   "comment": "",
+   "steps": "Fix for Sat 23 May, VCC Women v The Hague All Stars (round 6, Inspire Women's T20 Topklasse, match ID 7659585)\nF Vermeire (The Hague All Stars) lbw \"lbw\", bowler is a player id without a name.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on The Hague All Stars v VCC, match ID 7659585.\n2. At Enter player scores for, pick The Hague All Stars.\n3. In the row of Vermeire, Fenna, set Bowler to Fouw de, Caroline.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659585",
+   "edits": [
+    {
+     "op": "bowler",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 3,
+     "pid": 11193377
+    }
+   ]
   }
  ]
 }
