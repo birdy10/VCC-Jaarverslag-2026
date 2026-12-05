@@ -1158,6 +1158,36 @@
      "pid": 11756564
     }
    ]
+  },
+  {
+   "key": "7687555|cqb|S Hussain (RCC LK T20 1) \"c  ?  b M Fazlly\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T16:28:11.501Z",
+   "updated": "2026-12-05T16:28:11.501Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7687555",
+   "date": "2026-06-10",
+   "team": "VCC LK T20 1",
+   "opponent": "RCC LK T20 1",
+   "round": "2",
+   "grade": "Lagere Klassen T20",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "S Hussain (RCC LK T20 1) \"c  ?  b M Fazlly\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Mohammad Patang Fazlly",
+   "comment": "",
+   "steps": "Fix for Wed 10 Jun, VCC LK T20 1 v RCC LK T20 1 (round 2, Lagere Klassen T20, match ID 7687555)\nS Hussain (RCC LK T20 1) \"c  ?  b M Fazlly\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on RCC LK T20 1 v VCC LK T20 1, match ID 7687555.\n2. At Enter player scores for, pick RCC LK T20 1.\n3. In the row of Hussain, Saroosh, set Fielder to Fazlly, Mohammad Patang.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7687555",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 2,
+     "pid": 12338487
+    }
+   ]
   }
  ]
 }
