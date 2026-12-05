@@ -3507,6 +3507,37 @@
    "comment": "",
    "steps": "Fix for Sat 11 Jul, VCC U15 2 v Arnhem U15 (round 6, U15, match ID 7684926)\nVCC U15 2 168/2: batters' runs (104) + extras (24) = 128, not 168.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U15 2 v Arnhem U15, match ID 7684926.\n2. At Enter player scores for, pick VCC U15 2.\n3. Compare every batter's runs and the extras with the scorebook and correct them.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U15 2 v Arnhem U15, match ID 7684926.\n6. At Enter player scores for, pick Arnhem U15.\n7. Compare every bowler's figures (R, Wd, Nb) with the scorebook and correct them.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7684926",
    "edits": []
+  },
+  {
+   "key": "7684934|bowl-sum|United CCE -MOP Combinatie U15 154/6: bowlers' runs (149) + byes, leg byes and penalties (7) = 156, not 154.",
+   "saved": "2026-12-05T19:38:00.449Z",
+   "updated": "2026-12-05T19:38:00.449Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7684934",
+   "date": "2026-06-21",
+   "team": "VCC U15 2",
+   "opponent": "United CCE -MOP Combinatie U15",
+   "round": "8",
+   "grade": "U15",
+   "side": "VCC",
+   "type": "Bowling runs",
+   "issue": "United CCE -MOP Combinatie U15 154/6: bowlers' runs (149) + byes, leg byes and penalties (7) = 156, not 154.",
+   "fix": "One bowler −2 runs conceded: Eskil Van Sabben",
+   "comment": "",
+   "steps": "Fix for Sun 21 Jun, VCC U15 2 v United CCE -MOP Combinatie U15 (round 8, U15, match ID 7684934)\nUnited CCE -MOP Combinatie U15 154/6: bowlers' runs (149) + byes, leg byes and penalties (7) = 156, not 154.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on United CCE -MOP Combinatie U15 v VCC U15 2, match ID 7684934.\n2. At Enter player scores for, pick VCC U15 2.\n3. In the bowling row of Van Sabben, Eskil, set R to 43.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7684934",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 12329892,
+     "field": "runs",
+     "v": 43
+    }
+   ]
   }
  ]
 }
