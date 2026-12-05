@@ -3073,6 +3073,36 @@
      "pid": 12107075
     }
    ]
+  },
+  {
+   "key": "7659517|no-catcher|MM Dekeling (The Hague All Stars) \"c\": the scorecard text has no catcher.",
+   "saved": "2026-12-05T19:04:55.436Z",
+   "updated": "2026-12-05T19:04:55.436Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659517",
+   "date": "2026-07-11",
+   "team": "HCC-VCC Combinatie",
+   "opponent": "The Hague All Stars",
+   "round": "1",
+   "grade": "Inspire Women's Topklasse",
+   "side": "VCC",
+   "type": "Catcher missing",
+   "issue": "MM Dekeling (The Hague All Stars) \"c\": the scorecard text has no catcher.",
+   "fix": "Pick the catcher from the team list: Rosalie Lawrence",
+   "comment": "",
+   "steps": "Fix for Sat 11 Jul, HCC-VCC Combinatie v The Hague All Stars (round 1, Inspire Women's Topklasse, match ID 7659517)\nMM Dekeling (The Hague All Stars) \"c\": the scorecard text has no catcher.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC-VCC Combinatie v The Hague All Stars, match ID 7659517.\n2. At Enter player scores for, pick The Hague All Stars.\n3. In the row of Dekeling, Merel M, set Fielder to Lawrence, Rosalie.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659517",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 0,
+     "pid": 11193416
+    }
+   ]
   }
  ]
 }
