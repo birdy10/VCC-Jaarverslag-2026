@@ -294,6 +294,7 @@
           (i.field || []).forEach(r => { r[0] = sw(r[0]); });
         }
       } else if (e.op === 'fielder' && row) { row[10] = e.pid; retext(row); }
+      else if (e.op === 'nofielder' && row) { row[10] = null; retext(row); } // catcher unknown: credit nobody
       else if (e.op === 'bowler' && row) { row[11] = e.pid; retext(row); }
       else if (e.op === 'fow' && row) { row[8] = e.v; if (e.no) row[9] = e.no; }
       else if (e.op === 'balls' && row) row[3] = e.v;

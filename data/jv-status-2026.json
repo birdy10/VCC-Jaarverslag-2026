@@ -618,6 +618,14 @@
       "text": "Proof round with the board before the print PDF.",
       "status": "todo",
       "owner": "Harold"
+    },
+    {
+      "id": "t-guestnames",
+      "prio": "med",
+      "area": "Stats",
+      "text": "How do we mention these players in the stats? Sam Cassidy (VRA) · Udit Nashier (VRA) · Charlotte Lovell (Guest) · Michaela Hanekom (Guest) · Laila Dierkens Schuttevaer (Guest). And: Name (Substitute player), Name (Guest player), or without a name?",
+      "status": "todo",
+      "owner": "Harold"
     }
   ],
   "risks": [

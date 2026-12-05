@@ -256,7 +256,9 @@ wanted.forEach(({ listing, teamId }, i) => {
       if (reg) {
         issue(sideOf(t), 'guest-registered', `${full} (${t.team_name}) is entered as a guest player, but has a Matchcentre profile. Counted as that player here.`, { pid: reg, guest: full });
       } else {
-        addPlayer(id, tm.player_name3 || full, tm.player_name2 || full, tm.player_name);
+        // No proper name ("Player 1", "Speler2, E", "B. B."): count as a substitute, whatever the entry says.
+        const SUB = 'Substitute player';
+        if (real) addPlayer(id, tm.player_name3 || full, tm.player_name2 || full, tm.player_name); else addPlayer(id, SUB, SUB, SUB);
         issue(sideOf(t), real ? 'guest' : 'guest-noname', real
           ? `${full} (${t.team_name}) has no Matchcentre profile.`
           : `${t.team_name} has a player entered as "${(tm.player_name || '').trim() || '?'}", without a real name.`, { pid: id, guest: real ? full : (tm.player_name || '').trim() || '?' });
