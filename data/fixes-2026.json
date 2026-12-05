@@ -2203,8 +2203,8 @@
   },
   {
    "key": "7675218|no-fow|A Patil (VCC U11 2) is out \"b A Beg\", but has no fall-of-wicket score.",
-   "saved": "2026-12-05T18:26:18.281Z",
-   "updated": "2026-12-05T18:26:18.281Z",
+   "saved": "2026-12-05T19:32:04.604Z",
+   "updated": "2026-12-05T19:32:04.604Z",
    "captain": "Harold",
    "status": "saved",
    "matchId": "7675218",
@@ -2216,9 +2216,9 @@
    "side": "VCC",
    "type": "Fall of wicket",
    "issue": "A Patil (VCC U11 2) is out \"b A Beg\", but has no fall-of-wicket score.",
-   "fix": "From the scorebook: 1st 60, 2nd 111",
-   "comment": "Guessed fall of wickets, do not use for partnership calculations",
-   "steps": "Fix for Sat 16 May, VCC U11 2 v Royal Punjab U11 (round 1, U11 HB, match ID 7675218)\nA Apsingekar (VCC U11 2) is out \"b\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 2 v Royal Punjab U11, match ID 7675218.\n2. At Enter player scores for, pick VCC U11 2.\n3. In the row of Patil, Aashay, enter 60 under FOW and 1 in the Num box just before it.\n4. In the row of Apsingekar, Arya, enter 111 under FOW and 2 in the Num box just before it.\n5. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675218",
+   "fix": "From the scorebook: 1st 67, 2nd 111",
+   "comment": "",
+   "steps": "Fix for Sat 16 May, VCC U11 2 v Royal Punjab U11 (round 1, U11 HB, match ID 7675218)\nS Apsingekar (VCC U11 2) is out \"b\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 2 v Royal Punjab U11, match ID 7675218.\n2. At Enter player scores for, pick VCC U11 2.\n3. In the row of Patil, Aashay, enter 67 under FOW and 1 in the Num box just before it.\n4. In the row of Apsingekar, Shaurya, enter 111 under FOW and 2 in the Num box just before it.\n5. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675218",
    "edits": [
     {
      "op": "fow",
@@ -2226,8 +2226,8 @@
       "v",
       1
      ],
-     "bat": 4,
-     "v": 60,
+     "bat": 3,
+     "v": 67,
      "no": 1
     },
     {
@@ -2236,7 +2236,7 @@
       "v",
       1
      ],
-     "bat": 0,
+     "bat": 6,
      "v": 111,
      "no": 2
     }
@@ -3262,6 +3262,47 @@
      "bat": 2,
      "v": 111,
      "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675218|no-fow|S Apsingekar (VCC U11 2) is out \"b\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T19:32:04.605Z",
+   "updated": "2026-12-05T19:32:04.605Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675218",
+   "date": "2026-05-16",
+   "team": "VCC U11 2",
+   "opponent": "Royal Punjab U11",
+   "round": "1",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "S Apsingekar (VCC U11 2) is out \"b\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 67, 2nd 111",
+   "comment": "",
+   "steps": "Fix for Sat 16 May, VCC U11 2 v Royal Punjab U11 (round 1, U11 HB, match ID 7675218)\nS Apsingekar (VCC U11 2) is out \"b\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 2 v Royal Punjab U11, match ID 7675218.\n2. At Enter player scores for, pick VCC U11 2.\n3. In the row of Patil, Aashay, enter 67 under FOW and 1 in the Num box just before it.\n4. In the row of Apsingekar, Shaurya, enter 111 under FOW and 2 in the Num box just before it.\n5. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675218",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 67,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 111,
+     "no": 2
     }
    ]
   }
