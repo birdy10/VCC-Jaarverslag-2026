@@ -2713,6 +2713,36 @@
      "pid": 12105744
     }
    ]
+  },
+  {
+   "key": "7678979|cqb|G Buytendijk (HCC U17) \"c  ?  b A Nizampatnam\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T18:54:32.222Z",
+   "updated": "2026-12-05T18:54:32.222Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7678979",
+   "date": "2026-06-21",
+   "team": "VCC U17",
+   "opponent": "HCC U17",
+   "round": "8",
+   "grade": "U17",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "G Buytendijk (HCC U17) \"c  ?  b A Nizampatnam\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Abhiram sri charan Nizampatnam",
+   "comment": "",
+   "steps": "Fix for Sun 21 Jun, VCC U17 v HCC U17 (round 8, U17, match ID 7678979)\nG Buytendijk (HCC U17) \"c  ?  b A Nizampatnam\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC U17 v VCC U17, match ID 7678979.\n2. At Enter player scores for, pick HCC U17.\n3. In the row of Buytendijk, Gijs, set Fielder to Nizampatnam, Abhiram sri charan.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7678979",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 2,
+     "pid": 11510180
+    }
+   ]
   }
  ]
 }
