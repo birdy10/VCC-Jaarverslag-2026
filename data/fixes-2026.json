@@ -2653,6 +2653,36 @@
    "comment": "Luca Nicholson has no Matchcentre profile yet. \nUse as player name: Substitute player",
    "steps": "Fix for Sun 5 Jul, VCC U11 1 v Excelsior'20 U11 (round 10, U11 HB, match ID 7698541)\nLuca Nicholson (VCC U11 1) has no Matchcentre profile.\n\n1. Ask the member administration to register Luca Nicholson with the KNCB. When the profile exists, open this helper again and pick the player.\n",
    "edits": []
+  },
+  {
+   "key": "7678979|cqb|T van Amerongen (HCC U17) \"c  ?  b A Nizampatnam\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T18:53:54.119Z",
+   "updated": "2026-12-05T18:53:54.119Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7678979",
+   "date": "2026-06-21",
+   "team": "VCC U17",
+   "opponent": "HCC U17",
+   "round": "8",
+   "grade": "U17",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "T van Amerongen (HCC U17) \"c  ?  b A Nizampatnam\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Someone else: Ayoubi Rahatullah",
+   "comment": "",
+   "steps": "Fix for Sun 21 Jun, VCC U17 v HCC U17 (round 8, U17, match ID 7678979)\nT van Amerongen (HCC U17) \"c  ?  b A Nizampatnam\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC U17 v VCC U17, match ID 7678979.\n2. At Enter player scores for, pick HCC U17.\n3. In the row of Amerongen van, Teun, set Fielder to Rahatullah, Ayoubi.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7678979",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 1,
+     "pid": 12388117
+    }
+   ]
   }
  ]
 }
