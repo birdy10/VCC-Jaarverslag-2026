@@ -3818,6 +3818,37 @@
    "comment": "",
    "steps": "Fix for Sun 21 Jun, VCC U13 1 v ACC U13 2 (round 8, U13, match ID 7677520)\nACC U13 2 179/8: bowlers have 6 wickets, but 5 batters were out bowled, caught, lbw, stumped or hit wicket.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on ACC U13 2 v VCC U13 1, match ID 7677520.\n2. At Enter player scores for, pick ACC U13 2.\n3. Check the Bowler of every batter who was bowled, caught, lbw, stumped or hit wicket against the scorebook.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677520",
    "edits": []
+  },
+  {
+   "key": "7659589|bowl-overs|HCC 164/7: bowlers' overs add up to 19.5, the innings lasted 20 overs.",
+   "saved": "2026-12-05T19:42:17.265Z",
+   "updated": "2026-12-05T19:42:17.265Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659589",
+   "date": "2026-08-07",
+   "team": "VCC Women",
+   "opponent": "HCC",
+   "round": "7",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Bowling overs",
+   "issue": "HCC 164/7: bowlers' overs add up to 19.5, the innings lasted 20 overs.",
+   "fix": "One bowler +0.1 overs: Leela Meghana Kotha",
+   "comment": "",
+   "steps": "Fix for Fri 7 Aug, VCC Women v HCC (round 7, Inspire Women's T20 Topklasse, match ID 7659589)\nHCC 164/7: bowlers' overs add up to 19.5, the innings lasted 20 overs.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v HCC, match ID 7659589.\n2. At Enter player scores for, pick VCC.\n3. In the row of Kotha, Leela Meghana, set bowling O to 1.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659589",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 12107075,
+     "field": "overs",
+     "v": 1
+    }
+   ]
   }
  ]
 }
