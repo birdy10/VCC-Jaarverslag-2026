@@ -4154,6 +4154,35 @@
      "bat": 6
     }
    ]
+  },
+  {
+   "key": "7659524|cqb|H Bhutani (Kampong) \"c  ?  b R Lawrence\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T19:59:07.118Z",
+   "updated": "2026-12-05T19:59:07.118Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659524",
+   "date": "2026-08-01",
+   "team": "HCC-VCC Combinatie",
+   "opponent": "Kampong",
+   "round": "3",
+   "grade": "Inspire Women's Topklasse",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "H Bhutani (Kampong) \"c  ?  b R Lawrence\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Catcher unknown",
+   "comment": "",
+   "steps": "Fix for Sat 1 Aug, HCC-VCC Combinatie v Kampong (round 3, Inspire Women's Topklasse, match ID 7659524)\nH Bhutani (Kampong) \"c  ?  b R Lawrence\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Nothing to change in ResultsVault: the catcher stays unknown. Tick \"Fixed\" below so it does not come back on your list.\n",
+   "edits": [
+    {
+     "op": "nofielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 7
+    }
+   ]
   }
  ]
 }
