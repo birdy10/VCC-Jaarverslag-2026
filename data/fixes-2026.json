@@ -3336,6 +3336,37 @@
      "v": 3
     }
    ]
+  },
+  {
+   "key": "7676679|bowl-sum|ACC U13 1 247/3: bowlers' runs (239) + byes, leg byes and penalties (3) = 242, not 247.",
+   "saved": "2026-12-05T19:35:38.717Z",
+   "updated": "2026-12-05T19:35:38.717Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7676679",
+   "date": "2026-06-28",
+   "team": "VCC U13 2",
+   "opponent": "ACC U13 1",
+   "round": "9",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Bowling runs",
+   "issue": "ACC U13 1 247/3: bowlers' runs (239) + byes, leg byes and penalties (3) = 242, not 247.",
+   "fix": "One bowler +5 runs conceded: Daniyal Mangon",
+   "comment": "",
+   "steps": "Fix for Sun 28 Jun, VCC U13 2 v ACC U13 1 (round 9, U13, match ID 7676679)\nACC U13 1 247/3: bowlers' runs (239) + byes, leg byes and penalties (3) = 242, not 247.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U13 2 v ACC U13 1, match ID 7676679.\n2. At Enter player scores for, pick VCC U13 2.\n3. In the bowling row of Mangon, Daniyal, set R to 29.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7676679",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11850806,
+     "field": "runs",
+     "v": 29
+    }
+   ]
   }
  ]
 }
