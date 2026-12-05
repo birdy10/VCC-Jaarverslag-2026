@@ -2077,6 +2077,88 @@
      "no": 8
     }
    ]
+  },
+  {
+   "key": "7675292|no-fow|AA Goswami (VCC U11 1) is out \"c A Chopra b AW Waqas\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:25:56.241Z",
+   "updated": "2026-12-05T18:25:56.241Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675292",
+   "date": "2026-06-07",
+   "team": "VCC U11 1",
+   "opponent": "VOC U11",
+   "round": "6",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "AA Goswami (VCC U11 1) is out \"c A Chopra b AW Waqas\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 50, 2nd 137",
+   "comment": "Guessed fall of wickets, do not use for partnership calculations",
+   "steps": "Fix for Sun 7 Jun, VCC U11 1 v VOC U11 (round 6, U11 HB, match ID 7675292)\nAA Goswami (VCC U11 1) is out \"c A Chopra b AW Waqas\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VOC U11, match ID 7675292.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Goswami, Anav A, enter 50 under FOW and 1 in the Num box just before it.\n4. In the row of Williams, James, enter 137 under FOW and 2 in the Num box just before it.\n5. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675292",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 1,
+     "v": 50,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 137,
+     "no": 2
+    }
+   ]
+  },
+  {
+   "key": "7675292|no-fow|J Williams (VCC U11 1) is out \"b A Chopra\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:25:56.241Z",
+   "updated": "2026-12-05T18:25:56.241Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675292",
+   "date": "2026-06-07",
+   "team": "VCC U11 1",
+   "opponent": "VOC U11",
+   "round": "6",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "J Williams (VCC U11 1) is out \"b A Chopra\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 50, 2nd 137",
+   "comment": "Guessed fall of wickets, do not use for partnership calculations",
+   "steps": "Fix for Sun 7 Jun, VCC U11 1 v VOC U11 (round 6, U11 HB, match ID 7675292)\nAA Goswami (VCC U11 1) is out \"c A Chopra b AW Waqas\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VOC U11, match ID 7675292.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Goswami, Anav A, enter 50 under FOW and 1 in the Num box just before it.\n4. In the row of Williams, James, enter 137 under FOW and 2 in the Num box just before it.\n5. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675292",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 1,
+     "v": 50,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 137,
+     "no": 2
+    }
+   ]
   }
  ]
 }
