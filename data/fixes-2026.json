@@ -3949,6 +3949,35 @@
    "comment": "",
    "steps": "Fix for Sat 9 May, VCC Women v Kampong (round 3, Inspire Women's T20 Topklasse, match ID 7659578)\nKampong 133/1: bowlers have 0 wickets, but 1 batters were out bowled, caught, lbw, stumped or hit wicket.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n2. At Enter player scores for, pick Kampong.\n3. Check the Bowler of every batter who was bowled, caught, lbw, stumped or hit wicket against the scorebook.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659578",
    "edits": []
+  },
+  {
+   "key": "7659578|bowl-overs|Kampong 133/1: bowlers' overs add up to 13, the innings lasted 15 overs.",
+   "saved": "2026-12-05T19:46:08.102Z",
+   "updated": "2026-12-05T19:46:08.102Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659578",
+   "date": "2026-05-09",
+   "team": "VCC Women",
+   "opponent": "Kampong",
+   "round": "3",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Bowling overs",
+   "issue": "Kampong 133/1: bowlers' overs add up to 13, the innings lasted 15 overs.",
+   "fix": "Innings overs 15 → 13",
+   "comment": "",
+   "steps": "Fix for Sat 9 May, VCC Women v Kampong (round 3, Inspire Women's T20 Topklasse, match ID 7659578)\nKampong 133/1: bowlers' overs add up to 13, the innings lasted 15 overs.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n2. Go to the innings of Kampong.\n3. Set the overs of the innings to 13.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7659578%26saveok%3D0%26redirect%3D0",
+   "edits": [
+    {
+     "op": "overs",
+     "inn": [
+      "o",
+      1
+     ],
+     "v": 13
+    }
+   ]
   }
  ]
 }
