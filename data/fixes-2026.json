@@ -2683,6 +2683,36 @@
      "pid": 12388117
     }
    ]
+  },
+  {
+   "key": "7677526|cqb|J Mees (HCC U13 1) \"c  ?  b O Ganguly\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T18:54:20.058Z",
+   "updated": "2026-12-05T18:54:20.058Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677526",
+   "date": "2026-07-10",
+   "team": "VCC U13 1",
+   "opponent": "HCC U13 1",
+   "round": "9",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "J Mees (HCC U13 1) \"c  ?  b O Ganguly\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Oliver Ganguly",
+   "comment": "",
+   "steps": "Fix for Fri 10 Jul, VCC U13 1 v HCC U13 1 (round 9, U13, match ID 7677526)\nJ Mees (HCC U13 1) \"c  ?  b O Ganguly\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U13 1 v HCC U13 1, match ID 7677526.\n2. At Enter player scores for, pick HCC U13 1.\n3. In the row of Mees, Jack, set Fielder to Ganguly, Oliver.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677526",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 7,
+     "pid": 12105744
+    }
+   ]
   }
  ]
 }
