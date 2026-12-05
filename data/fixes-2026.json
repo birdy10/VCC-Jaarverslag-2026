@@ -3778,6 +3778,26 @@
    "comment": "",
    "steps": "Fix for Sun 21 Jun, VCC U13 1 v ACC U13 2 (round 8, U13, match ID 7677520)\nACC U13 2 179/8: the bowlers' wides add up to 0, the wides in the total are 59.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on ACC U13 2 v VCC U13 1, match ID 7677520.\n2. At Enter player scores for, pick ACC U13 2.\n3. Compare every batter's runs and the extras with the scorebook and correct them.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on ACC U13 2 v VCC U13 1, match ID 7677520.\n6. At Enter player scores for, pick VCC U13 1.\n7. Compare every bowler's figures (R, Wd, Nb) with the scorebook and correct them.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677520",
    "edits": []
+  },
+  {
+   "key": "7677520|bowl-sum|ACC U13 2 179/8: bowlers' runs (160) + byes, leg byes and penalties (8) = 168, not 179.",
+   "saved": "2026-12-05T19:41:37.195Z",
+   "updated": "2026-12-05T19:41:37.195Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677520",
+   "date": "2026-06-21",
+   "team": "VCC U13 1",
+   "opponent": "ACC U13 2",
+   "round": "8",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Bowling runs",
+   "issue": "ACC U13 2 179/8: bowlers' runs (160) + byes, leg byes and penalties (8) = 168, not 179.",
+   "fix": "Correct the card from the scorebook",
+   "comment": "",
+   "steps": "Fix for Sun 21 Jun, VCC U13 1 v ACC U13 2 (round 8, U13, match ID 7677520)\nACC U13 2 179/8: bowlers' runs (160) + byes, leg byes and penalties (8) = 168, not 179.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on ACC U13 2 v VCC U13 1, match ID 7677520.\n2. At Enter player scores for, pick ACC U13 2.\n3. Compare every batter's runs and the extras with the scorebook and correct them.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on ACC U13 2 v VCC U13 1, match ID 7677520.\n6. At Enter player scores for, pick VCC U13 1.\n7. Compare every bowler's figures (R, Wd, Nb) with the scorebook and correct them.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677520",
+   "edits": []
   }
  ]
 }
