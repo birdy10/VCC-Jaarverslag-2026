@@ -3869,6 +3869,46 @@
    "comment": "",
    "steps": "Fix for Sat 9 May, VCC Women v Kampong (round 3, Inspire Women's T20 Topklasse, match ID 7659578)\nKampong 133/1: the bowlers' wides add up to 5, the wides in the total are 6.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n2. At Enter player scores for, pick Kampong.\n3. Compare every batter's runs and the extras with the scorebook and correct them.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n6. At Enter player scores for, pick VCC.\n7. Compare every bowler's figures (R, Wd, Nb) with the scorebook and correct them.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659578",
    "edits": []
+  },
+  {
+   "key": "7659578|bat-sum|VCC Women 132/8: batters' runs (103) + extras (22) = 125, not 132.",
+   "saved": "2026-12-05T19:43:21.654Z",
+   "updated": "2026-12-05T19:43:21.654Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659578",
+   "date": "2026-05-09",
+   "team": "VCC Women",
+   "opponent": "Kampong",
+   "round": "3",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Batting runs",
+   "issue": "VCC Women 132/8: batters' runs (103) + extras (22) = 125, not 132.",
+   "fix": "Extras: extras total 22 → 29, byes 1 → 8 · One bowler −7 runs conceded: Navyah Rajesh",
+   "comment": "",
+   "steps": "Fix for Sat 9 May, VCC Women v Kampong (round 3, Inspire Women's T20 Topklasse, match ID 7659578)\nVCC Women 132/8: batters' runs (103) + extras (22) = 125, not 132.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n2. Go to the innings of VCC.\n3. Set Extras to 29, Byes to 8.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n6. At Enter player scores for, pick Kampong.\n7. In the bowling row of Rajesh, Navyah, set R to 8.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7659578%26saveok%3D0%26redirect%3D0\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659578",
+   "edits": [
+    {
+     "op": "extras",
+     "inn": [
+      "v",
+      1
+     ],
+     "E": 29,
+     "b": 8
+    },
+    {
+     "op": "bowl",
+     "inn": [
+      "v",
+      1
+     ],
+     "pid": 11390376,
+     "field": "runs",
+     "v": 8
+    }
+   ]
   }
  ]
 }
