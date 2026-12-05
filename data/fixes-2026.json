@@ -3367,6 +3367,35 @@
      "v": 29
     }
    ]
+  },
+  {
+   "key": "7677480|wkts|VCC U13 1 156/6: 5 batters are out, but the total says 6 wickets.",
+   "saved": "2026-12-05T19:35:53.627Z",
+   "updated": "2026-12-05T19:35:53.627Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677480",
+   "date": "2026-05-10",
+   "team": "VCC U13 1",
+   "opponent": "Qui Vive U13 2",
+   "round": "2",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Wickets",
+   "issue": "VCC U13 1 156/6: 5 batters are out, but the total says 6 wickets.",
+   "fix": "Total wickets 6 → 5",
+   "comment": "",
+   "steps": "Fix for Sun 10 May, VCC U13 1 v Qui Vive U13 2 (round 2, U13, match ID 7677480)\nVCC U13 1 156/6: 5 batters are out, but the total says 6 wickets.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on Qui Vive U13 2 v VCC U13 1, match ID 7677480.\n2. Go to the innings of VCC U13 1.\n3. Set the wickets to 5.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7677480%26saveok%3D0%26redirect%3D0",
+   "edits": [
+    {
+     "op": "wkts",
+     "inn": [
+      "v",
+      1
+     ],
+     "v": 5
+    }
+   ]
   }
  ]
 }
