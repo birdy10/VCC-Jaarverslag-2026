@@ -2806,8 +2806,8 @@
   },
   {
    "key": "7659517|no-bowler|R Schmidt (The Hague All Stars) caught \"c\", bowler is a player id without a name.",
-   "saved": "2026-12-05T18:58:30.313Z",
-   "updated": "2026-12-05T18:58:30.313Z",
+   "saved": "2026-12-05T18:59:42.436Z",
+   "updated": "2026-12-05T18:59:42.436Z",
    "captain": "Harold",
    "status": "saved",
    "matchId": "7659517",
@@ -2819,9 +2819,9 @@
    "side": "VCC",
    "type": "Bowler missing",
    "issue": "R Schmidt (The Hague All Stars) caught \"c\", bowler is a player id without a name.",
-   "fix": "Pick the bowler from the team list: Frederique C Overdijk",
+   "fix": "Pick the bowler from the team list: Laoise Neuman Jones",
    "comment": "",
-   "steps": "Fix for Sat 11 Jul, HCC-VCC Combinatie v The Hague All Stars (round 1, Inspire Women's Topklasse, match ID 7659517)\nR Schmidt (The Hague All Stars) caught \"c\", bowler is a player id without a name.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC-VCC Combinatie v The Hague All Stars, match ID 7659517.\n2. At Enter player scores for, pick The Hague All Stars.\n3. In the row of Schmidt, Robin, set Bowler to Overdijk, Frederique C.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659517",
+   "steps": "Fix for Sat 11 Jul, HCC-VCC Combinatie v The Hague All Stars (round 1, Inspire Women's Topklasse, match ID 7659517)\nR Schmidt (The Hague All Stars) caught \"c\", bowler is a player id without a name.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC-VCC Combinatie v The Hague All Stars, match ID 7659517.\n2. At Enter player scores for, pick The Hague All Stars.\n3. In the row of Schmidt, Robin, set Bowler to Neuman Jones, Laoise.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659517",
    "edits": [
     {
      "op": "bowler",
@@ -2830,7 +2830,7 @@
       1
      ],
      "bat": 1,
-     "pid": 11194416
+     "pid": 12313340
     }
    ]
   }
