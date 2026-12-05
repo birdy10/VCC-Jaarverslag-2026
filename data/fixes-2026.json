@@ -4183,6 +4183,35 @@
      "bat": 7
     }
    ]
+  },
+  {
+   "key": "7659522|cqb|A Mol (Quick) \"c  ?  b A Kaur\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T19:59:31.208Z",
+   "updated": "2026-12-05T19:59:31.208Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659522",
+   "date": "2026-07-18",
+   "team": "HCC-VCC Combinatie",
+   "opponent": "Quick",
+   "round": "2",
+   "grade": "Inspire Women's Topklasse",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "A Mol (Quick) \"c  ?  b A Kaur\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Catcher unknown",
+   "comment": "",
+   "steps": "Fix for Sat 18 Jul, HCC-VCC Combinatie v Quick (round 2, Inspire Women's Topklasse, match ID 7659522)\nA Mol (Quick) \"c  ?  b A Kaur\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Nothing to change in ResultsVault: the catcher stays unknown. Tick \"Fixed\" below so it does not come back on your list.\n",
+   "edits": [
+    {
+     "op": "nofielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 2
+    }
+   ]
   }
  ]
 }
