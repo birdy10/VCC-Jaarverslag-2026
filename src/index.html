@@ -285,6 +285,17 @@ table.po tbody tr:first-child td { font-weight: 400; }
 .fact p { margin: 5px 0 0; font-size: 14px; color: var(--fg); }
 .fact p small { color: var(--muted); font-size: 12.5px; }
 .pf { display: grid; gap: 18px; margin-top: 16px; }
+.rk { padding: 8px 0 10px; border-top: 1px solid var(--line); } .rk:first-of-type { border-top: 0; }
+.rk-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; font-size: 13px; } .rk-h > b { font-family: var(--font-display); }
+.rk-r { display: grid; grid-template-columns: 96px 1fr 62px; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); min-height: 24px; }
+.rk-r > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk-n { text-align: right; } .rk-n b { color: var(--fg); font-size: 14px; }
+.rk-t { position: relative; height: 18px; } .rk-t::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--grid); }
+.rk-d { position: absolute; top: 5px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--s0); opacity: .85; }
+.rk-me { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--fg); z-index: 1; }
+.mixtbl table { table-layout: fixed; width: 100%; }
+.mixtbl th:nth-child(1) { width: 19%; } .mixtbl th:nth-child(2) { width: 9%; } .mixtbl th:nth-child(3) { width: 8%; }
+.mixtbl td.n, .mixtbl th.n { text-align: right; }
+.mbv { display: block; } .mbb { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: var(--grid); overflow: hidden; } .mbb i { display: block; height: 100%; border-radius: 3px; }
 .ti { display: inline-block; width: 1em; height: 1em; margin-left: .4em; vertical-align: -.12em; font-size: 1em; line-height: 1; font-style: normal; text-transform: none; }
 .pf-t.span2 { grid-column: span 2; } .pf-t.span2 b { font-size: 16px; line-height: 1.35; margin-top: 4px; }
 .pf-tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
@@ -1072,7 +1083,7 @@ footer p { margin: 0; max-width: 90ch; }
   // ---- state ---------------------------------------------------------------
   const DEFAULT = {
     tab: 'highlights', mode: 'basic', teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null,
-    side: 'v', names: 'full', top: 5, mixMin: 100, ms: { runs: 50, pship: 75, catches: 3, wkts: 5, total: 200, econ: 3, sruns: 250, swkts: 15 }, squadCounts: 'no', issueGroup: 'type', issueOpp: false, issueOff: ['no-runout-fielder'], issueFilterOpen: true, issueMatches: [], issueSaved: 'all',
+    side: 'v', names: 'full', top: 10, mixMin: 100, ms: { runs: 50, pship: 75, catches: 3, wkts: 5, total: 200, econ: 3, sruns: 250, swkts: 15 }, squadCounts: 'no', issueGroup: 'type', issueOpp: false, issueOff: ['no-runout-fielder'], issueFilterOpen: true, issueMatches: [], issueSaved: 'all',
     finder: { ds: 'innings', cond: {}, chips: {} }, sorts: {}, limits: {},
   };
   let state = JSON.parse(JSON.stringify(DEFAULT));
@@ -1419,7 +1430,8 @@ footer p { margin: 0; max-width: 90ch; }
     if (state.months.length) parts.push(state.months.slice().sort((a, b) => a - b).map(i => MONTHS[i]).join(', '));
     if (state.opps.length) parts.push('v ' + (state.opps.length <= 3 ? state.opps.join(', ') : plural(state.opps.length, 'opponent')));
     if (state.player) parts.push(`${S.fullName(state.player)}'s matches`);
-    const changed = JSON.stringify([state.teams, state.result, state.venue, state.toss, state.months, state.opps, state.player]) !== JSON.stringify([[], 'all', 'all', 'all', [], [], null]);
+    if (state.side !== 'v') parts.push(state.side === 'o' ? 'opponents only' : 'both teams');
+    const changed = JSON.stringify([state.teams, state.result, state.venue, state.toss, state.months, state.opps, state.player, state.side]) !== JSON.stringify([[], 'all', 'all', 'all', [], [], null, 'v']);
     $('#scope').innerHTML = `<span><strong>${plural(r.matches.length, 'match', 'matches')}</strong> · ${esc(teamTxt)}${parts.length ? ' · ' + esc(parts.join(' · ')) : ''}</span>${changed ? '<button class="link" data-reset>Clear all filters</button>' : ''}`;
     $('#filters-count').textContent = plural(r.matches.length, 'match', 'matches');
   }
@@ -1633,22 +1645,38 @@ footer p { margin: 0; max-width: 90ch; }
     if (me.runs < min) return pfCard('Where this player ranks', `Rankings compare players with ${min}+ runs. ${S.fullName(pid)} has ${me.runs}.`, '<p class="note">Pick a lower minimum (50+ runs) in the Run mix section below to include this player.</p>');
     const club = all.filter(e => e.runs >= min), team = club.filter(e => e.team === me.team);
     const rk = (list, k) => 1 + list.filter(e => e[k] > me[k] + 1e-9).length;
-    const rows = MIX.map(([k, label]) => `<tr><td>${esc(label)}</td><td class="n"><b>${n1(me[k])}%</b></td><td class="n">${rk(team, k)} <small>of ${team.length}</small></td><td class="n">${rk(club, k)} <small>of ${club.length}</small></td></tr>`).join('');
-    return pfCard('Where this player ranks', `Share of runs, ranked from highest share down, among players with ${min}+ runs. Team = ${me.team} (most innings).`,
-      `<div class="tablewrap"><table class="pf-tb"><thead><tr><th>Runs from</th><th class="n">Share</th><th class="n">Rank in ${esc(me.team)}</th><th class="n">Rank in club</th></tr></thead><tbody>${rows}</tbody></table></div>`) + '';
+    const MCLS = { pR: 's1', pF: 's3', pS: 's2' };
+    const track = (list, k, cls) => {
+      const mx = Math.max(1, ...club.map(e => e[k]));
+      const dots = list.filter(e => e.pid !== pid).map(e => `<i class="rk-d" style="left:${(e[k] / mx * 100).toFixed(1)}%"></i>`).join('');
+      return `<div class="rk-t">${dots}<i class="rk-me ${cls}" style="left:${(me[k] / mx * 100).toFixed(1)}%" title="${esc(S.fullName(pid))}: ${n1(me[k])}%"></i></div>`;
+    };
+    const rows = MIX.map(([k, label]) => {
+      const rt = rk(team, k), rc = rk(club, k);
+      return `<div class="rk"><div class="rk-h"><b>${esc(label)}</b><span><b>${n1(me[k])}%</b> of runs</span></div>
+        <div class="rk-r"><span>${esc(me.team)}</span>${track(team, k, MCLS[k])}<span class="rk-n"><b>${rt}</b> of ${team.length}</span></div>
+        <div class="rk-r"><span>Club</span>${track(club, k, MCLS[k])}<span class="rk-n"><b>${rc}</b> of ${club.length}</span></div></div>`;
+    }).join('');
+    return pfCard('Where this player ranks', `Each dot is a player with ${min}+ runs; the big dot is ${S.fullName(pid)}. Further right = a bigger share of runs from that source. Rank 1 = highest share. Team = ${me.team} (most innings).`,
+      `${rows}<p class="note"><button class="link" data-scroll="runmix">See all players in Run mix</button></p>`);
   }
   function runMixCard(r) {
     const lim = topOpts(), rows = runMix(r).filter(e => e.runs >= state.mixMin);
     const pc = x => `${n1(x)}%`;
+    const mxs = { pR: Math.max(1, ...rows.map(e => e.pR)), pF: Math.max(1, ...rows.map(e => e.pF)), pS: Math.max(1, ...rows.map(e => e.pS)) };
+    const pcell = (k, cls) => x => `<span class="mbv">${pc(x[k])}</span><span class="mbb"><i class="${cls}" style="width:${(x[k] / mxs[k] * 100).toFixed(1)}%"></i></span>`;
     const t = table('runmix', [
       C.player('Batter'), { k: 'team', label: 'Team', get: x => x.team, html: x => `<span class="ctx" style="margin:0">${esc(x.team)}</span>` },
-      C.num('runs', 'R', x => x.runs, { title: 'Runs' }),
-      C.num('pR', '1s-3s %', x => x.pR, { title: 'Share of runs from ones, twos and threes', html: x => pc(x.pR), text: x => pc(x.pR), bar: true }),
-      C.num('pF', '4s %', x => x.pF, { title: 'Share of runs from fours', html: x => pc(x.pF), text: x => pc(x.pF), bar: true }),
-      C.num('pS', '6s %', x => x.pS, { title: 'Share of runs from sixes', html: x => pc(x.pS), text: x => pc(x.pS), bar: true }),
-    ], rows, { sort: { k: 'pF', dir: -1 }, limit: lim, title: 'Run mix', what: 'the run mix per batter', empty: `No batter has ${state.mixMin} runs yet.` });
-    return `<section class="card"><div class="card-head"><h2>Run mix${IC.bat}</h2><div class="head-tools">${seg('mixMin', [[50, '50+ runs'], [100, '100+ runs'], [200, '200+ runs']], state.mixMin, 'Minimum runs', 'sm')}${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('runmix', 'Copy section')}</div></div>
-      <p class="sub">How each batter's runs were made: ones, twos and threes together (the scorecard does not split them), fours and sixes. Click a column to rank by it.</p>${t}</section>`;
+      C.num('runs', 'Runs', x => x.runs, { title: 'Total runs' }),
+      C.num('pS', '6s %', x => x.pS, { title: 'Share of runs from sixes', html: pcell('pS', 's2'), text: x => pc(x.pS) }),
+      C.num('rS', '6s runs', x => x.s, { title: 'Runs from sixes' }),
+      C.num('pF', '4s %', x => x.pF, { title: 'Share of runs from fours', html: pcell('pF', 's3'), text: x => pc(x.pF) }),
+      C.num('rF', '4s runs', x => x.f, { title: 'Runs from fours' }),
+      C.num('pR', '1s-3s %', x => x.pR, { title: 'Share of runs from ones, twos and threes', html: pcell('pR', 's1'), text: x => pc(x.pR) }),
+      C.num('rR', '1s-3s runs', x => x.runs - x.f - x.s, { title: 'Runs from ones, twos and threes' }),
+    ], rows, { sort: { k: 'pS', dir: -1, tie: (a, b) => b.pF - a.pF }, limit: lim, title: 'Run mix', what: 'the run mix per batter', empty: `No batter has ${state.mixMin} runs yet.` });
+    return `<section class="card" id="runmix"><div class="card-head"><h2>Run mix${IC.bat}</h2><div class="head-tools">${seg('mixMin', [[50, '50+ runs'], [100, '100+ runs'], [200, '200+ runs']], state.mixMin, 'Minimum runs', 'sm')}${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('runmix', 'Copy section')}</div></div>
+      <p class="sub">How each batter's runs were made: ones, twos and threes together (the scorecard does not split them), fours and sixes. Click a column to rank by it. Sorted on sixes first, then fours.</p><div class="mixtbl">${t}</div></section>`;
   }
 
   function playerProfile(r, pid) {
@@ -1847,44 +1875,44 @@ footer p { margin: 0; max-width: 90ch; }
       C.num('balls', 'B', x => x.balls, { title: 'Balls' }), C.num('fours', '4s', x => x.fours, { title: 'Fours', opt: true }),
       C.num('sixes', '6s', x => x.sixes, { title: 'Sixes', opt: true }),
       C.num('sr', 'SR', x => x.sr, { title: 'Strike rate', html: x => n1(x.sr), text: x => n1(x.sr) }),
-    ], r.bat.filter(b => b.runs >= ms.runs), { sort: { k: 'runs', dir: -1 }, title: `Innings of ${ms.runs} or more`, what: `innings of ${ms.runs}+`, empty: `No innings of ${ms.runs} or more.` });
+    ], r.bat.filter(b => b.runs >= ms.runs), { paged: true, limit: 25, sort: { k: 'runs', dir: -1 }, title: `Innings of ${ms.runs} or more`, what: `innings of ${ms.runs}+`, empty: `No innings of ${ms.runs} or more.` });
     const ps = table('ms-ps', [
       C.num('wkt', 'Wkt', x => x.wkt, { title: 'Wicket', html: x => ord(x.wkt), text: x => ord(x.wkt) }),
       { k: 'pair', label: 'Batters', get: pairText, html: pairCell }, C.match(),
       C.num('runs', 'R', x => x.runs, { html: pshipRuns, text: pshipRuns, bar: true }),
-    ], r.pship.filter(p => p.runs >= ms.pship), { sort: { k: 'runs', dir: -1 }, title: `Partnerships of ${ms.pship} or more`, what: `partnerships of ${ms.pship}+`, empty: `No partnerships of ${ms.pship} or more.` });
+    ], r.pship.filter(p => p.runs >= ms.pship), { paged: true, limit: 25, sort: { k: 'runs', dir: -1 }, title: `Partnerships of ${ms.pship} or more`, what: `partnerships of ${ms.pship}+`, empty: `No partnerships of ${ms.pship} or more.` });
     const ct = table('ms-ct', [
       C.playerCtx('Fielder'), C.match(), C.num('ct', 'Ct', x => x.ct, { title: 'Catches' }),
-    ], V.fieldingByMatch(r.field).filter(f => f.ct >= ms.catches), { sort: { k: 'ct', dir: -1, tie: (a, b) => a.m.date - b.m.date }, title: `${ms.catches} or more catches in a match`, what: `${ms.catches}+ catches in a match`, empty: `Nobody took ${ms.catches} or more catches in a match.` });
+    ], V.fieldingByMatch(r.field).filter(f => f.ct >= ms.catches), { paged: true, limit: 25, sort: { k: 'ct', dir: -1, tie: (a, b) => a.m.date - b.m.date }, title: `${ms.catches} or more catches in a match`, what: `${ms.catches}+ catches in a match`, empty: `Nobody took ${ms.catches} or more catches in a match.` });
     const wk = table('ms-wk', [
       C.playerCtx('Bowler'), C.match(),
       C.num('overs', 'O', x => x.balls, { title: 'Overs', html: x => x.overs, text: x => String(x.overs) }),
       C.num('maidens', 'M', x => x.maidens, { title: 'Maidens' }),
       C.num('fig', 'Fig', x => x.wkts * 1000 - x.runs, { title: 'Figures', html: x => `${x.wkts}-${x.runs}`, text: x => `${x.wkts}-${x.runs}` }),
       C.num('econ', 'Econ', x => x.econ, { title: 'Runs per over', asc: true, html: x => n2(x.econ), text: x => n2(x.econ) }),
-    ], r.bowl.filter(b => b.wkts >= ms.wkts), { sort: { k: 'fig', dir: -1 }, title: `${ms.wkts} or more wickets in an innings`, what: `${ms.wkts}+ wicket hauls`, empty: `Nobody took ${ms.wkts} or more wickets in an innings.` });
+    ], r.bowl.filter(b => b.wkts >= ms.wkts), { paged: true, limit: 25, sort: { k: 'fig', dir: -1 }, title: `${ms.wkts} or more wickets in an innings`, what: `${ms.wkts}+ wicket hauls`, empty: `Nobody took ${ms.wkts} or more wickets in an innings.` });
     const tot = table('ms-tot', [
       { k: 'team', label: 'Team', get: x => teamOf(x.m).label, html: x => `${esc(teamOf(x.m).label)}${ctxHtml(x.m, 'v')}` }, C.match(),
       C.num('runs', 'Total', x => x.runs, { bar: true, html: x => `${x.runs}${x.allOut ? '' : '/' + x.wkts}`, text: x => `${x.runs}${x.allOut ? '' : '/' + x.wkts}` }),
       C.num('balls', 'Overs', x => x.balls, { html: x => String(x.overs ?? '–'), text: x => String(x.overs ?? '') }),
       { k: 'res', label: 'Result', get: x => x.m.result, html: x => `<span class="res ${x.m.result}" title="${esc(x.m.leader)}">${x.m.result}</span>` },
-    ], r.teamAll.filter(t => t.side === 'v' && t.runs >= ms.total), { sort: { k: 'runs', dir: -1 }, title: `VCC totals of ${ms.total} or more`, what: `totals of ${ms.total}+`, empty: `No VCC totals of ${ms.total} or more.` });
+    ], r.teamAll.filter(t => t.side === 'v' && t.runs >= ms.total), { paged: true, limit: 25, sort: { k: 'runs', dir: -1 }, title: `VCC totals of ${ms.total} or more`, what: `totals of ${ms.total}+`, empty: `No VCC totals of ${ms.total} or more.` });
     const eco = table('ms-eco', [
       C.playerCtx('Bowler'), C.match(),
       C.num('overs', 'O', x => x.balls, { title: 'Overs', html: x => x.overs, text: x => String(x.overs) }),
       C.num('maidens', 'M', x => x.maidens, { title: 'Maidens' }),
       C.num('fig', 'Fig', x => x.wkts * 1000 - x.runs, { title: 'Figures', html: x => `${x.wkts}-${x.runs}`, text: x => `${x.wkts}-${x.runs}` }),
       C.num('econ', 'Econ', x => x.econ, { title: 'Runs per over', asc: true, html: x => n2(x.econ), text: x => n2(x.econ) }),
-    ], r.bowl.filter(b => b.balls >= 24 && b.econ < ms.econ), { sort: { k: 'econ', dir: 1 }, title: `Spells of 4+ overs under ${ms.econ} an over`, what: 'economical spells', empty: `No spell of 4 or more overs went for under ${ms.econ} an over.` });
+    ], r.bowl.filter(b => b.balls >= 24 && b.econ < ms.econ), { paged: true, limit: 25, sort: { k: 'econ', dir: 1 }, title: `Spells of 4+ overs under ${ms.econ} an over`, what: 'economical spells', empty: `No spell of 4 or more overs went for under ${ms.econ} an over.` });
     const bat = V.batting(r.bat, r.apps), bowl = V.bowling(r.bowl);
     const sr = table('ms-sruns', [
       C.player('Batter'), C.num('runs', 'R', x => x.runs, { bar: true }), C.num('inns', 'Inn', x => x.inns, { title: 'Innings' }),
       C.num('avg', 'Avg', x => x.avg, { html: x => n1(x.avg), text: x => n1(x.avg) }),
-    ], bat.filter(b => b.runs >= ms.sruns), { sort: { k: 'runs', dir: -1 }, title: `${ms.sruns}+ runs in the season`, what: `${ms.sruns}+ season runs`, empty: `Nobody reached ${ms.sruns} runs.` });
+    ], bat.filter(b => b.runs >= ms.sruns), { paged: true, limit: 25, sort: { k: 'runs', dir: -1 }, title: `${ms.sruns}+ runs in the season`, what: `${ms.sruns}+ season runs`, empty: `Nobody reached ${ms.sruns} runs.` });
     const sw = table('ms-swkts', [
       C.player('Bowler'), C.num('wkts', 'W', x => x.wkts, { bar: true }), C.num('balls', 'O', x => x.balls, { title: 'Overs', html: x => x.overs, text: x => x.overs }),
       C.num('avg', 'Avg', x => x.avg, { asc: true, html: x => n1(x.avg), text: x => n1(x.avg) }),
-    ], bowl.filter(b => b.wkts >= ms.swkts), { sort: { k: 'wkts', dir: -1, tie: (a, b) => cmp(a.avg, b.avg) }, title: `${ms.swkts}+ wickets in the season`, what: `${ms.swkts}+ season wickets`, empty: `Nobody reached ${ms.swkts} wickets.` });
+    ], bowl.filter(b => b.wkts >= ms.swkts), { paged: true, limit: 25, sort: { k: 'wkts', dir: -1, tie: (a, b) => cmp(a.avg, b.avg) }, title: `${ms.swkts}+ wickets in the season`, what: `${ms.swkts}+ season wickets`, empty: `Nobody reached ${ms.swkts} wickets.` });
     copyReg.milestones = { what: 'the milestones', tables: ['ms-runs', 'ms-ps', 'ms-ct', 'ms-wk', 'ms-tot', 'ms-eco', 'ms-sruns', 'ms-swkts'].map(k => copyReg[k].tables[0]) };
     const h = (txt, ctl) => `<div class="card-head" style="margin-bottom:8px"><h3 style="margin:0"><span class="u">${txt}${icoFor(txt)}</span></h3>${ctl}</div>`;
     return `<section class="card"><div class="card-head"><h2>Milestones</h2>${copyBtn('milestones', 'Copy section')}</div>
@@ -4039,13 +4067,14 @@ footer p { margin: 0; max-width: 90ch; }
       if (sec) sec.scrollIntoView({ block: 'start' });
       return;
     }
+    if (t.dataset.scroll) { const el = document.getElementById(t.dataset.scroll); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     if (t.dataset.pid) return pickPlayer(+t.dataset.pid);
     if (t.dataset.pick) { state.tab = 'highlights'; return pickPlayer(+t.dataset.pick); } // the profile is on Highlights
     if (t.dataset.team) { state.teams = [t.dataset.team]; resetPaging(); return render({ filters: true }); }
     if (t.dataset.opp) { state.opps = [t.dataset.opp]; resetPaging(); render({ filters: true }); return $('#scope').scrollIntoView({ block: 'start' }); }
     if (t.hasAttribute('data-clear-player')) { state.player = null; return render({ filters: true }); }
     if (t.hasAttribute('data-reset')) {
-      Object.assign(state, { teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null, limits: {} });
+      Object.assign(state, { teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null, side: 'v', limits: {} });
       return render({ filters: true });
     }
     if (t.hasAttribute('data-clear-cond')) { state.finder.cond[state.finder.ds] = {}; state.finder.chips[state.finder.ds] = {}; return render(); }
