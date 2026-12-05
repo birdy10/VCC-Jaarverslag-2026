@@ -284,18 +284,39 @@ table.po tbody tr:first-child td { font-weight: 400; }
 .fact b { display: block; font: 800 12.5px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: var(--brand-ink); text-wrap: balance; }
 .fact p { margin: 5px 0 0; font-size: 14px; color: var(--fg); }
 .fact p small { color: var(--muted); font-size: 12.5px; }
-.pbars { margin-top: 18px; }
-.pbars h3 { margin: 0 0 8px; }
+.pf { display: grid; gap: 18px; margin-top: 16px; }
+.pf-tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+.pf-t { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; background: var(--surface-2); min-width: 0; }
+.pf-t span { display: block; font: 800 11px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.pf-t b { display: block; font: 800 26px/1.15 var(--font-display); color: var(--brand-ink); margin-top: 2px; }
+.pf-t small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+.pf-cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.pf-c { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+.pf-c.wide { grid-column: 1 / -1; }
+.pf-c h3 { margin: 0; font: 800 14px/1.3 var(--font-display); color: var(--brand-ink); }
+.pf-sub { margin: 2px 0 10px; font-size: 12.5px; color: var(--muted); }
 .pb-wrap { overflow-x: auto; padding-bottom: 4px; }
-.pb { display: flex; align-items: flex-end; gap: 6px; height: 190px; min-width: min-content; }
-.pb-c { flex: 0 0 44px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; font-size: 11px; color: var(--muted); }
-.pb-v { font: 700 12px/1.2 var(--font-display); color: var(--fg); }
-.pb-b { width: 26px; background: var(--s1); border-radius: 3px 3px 0 0; min-height: 2px; margin-top: 2px; }
-.pb-c.no .pb-b { background: var(--s3); }
-.pb-c.dnb .pb-b { background: var(--s0); height: 2px !important; }
-.pb-x { margin-top: 4px; line-height: 1.2; white-space: nowrap; }
-.pb-w { color: var(--s2); font-weight: 700; }
-.pb-key { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.pb { display: flex; align-items: flex-end; gap: 6px; min-width: min-content; }
+.pf-c.wide .pb { justify-content: space-between; }
+.pb-c { flex: 1 0 44px; max-width: 90px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; font-size: 11px; color: var(--muted); }
+.pb-v { font: 700 12px/1.2 var(--font-display); color: var(--fg); min-height: 15px; }
+.pb-p { display: flex; flex-direction: column-reverse; justify-content: flex-start; align-items: center; width: 100%; }
+.pb-b { display: block; width: 62%; max-width: 34px; border-radius: 3px 3px 0 0; background: var(--s1); }
+.pb-b.s2 { background: var(--s2); } .pb-b.s3 { background: var(--s3); } .pb-b.s4 { background: var(--s4); } .pb-b.s0, .pb-b.dnb { background: var(--s0); }
+.pb-x { margin-top: 4px; line-height: 1.25; white-space: nowrap; }
+.lc { width: 100%; height: 190px; display: block; }
+.lc-g { stroke: var(--line); stroke-width: 1; }
+.lc-t { fill: var(--muted); font-size: 11px; }
+.sb { display: flex; height: 30px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.sb-p { display: flex; align-items: center; justify-content: center; color: #fff; font: 700 12px var(--font-display); min-width: 2px; }
+.sb-p.s1, .sb-k i.s1 { background: var(--s1); } .sb-p.s2, .sb-k i.s2 { background: var(--s2); } .sb-p.s3, .sb-k i.s3 { background: var(--s3); color: #1a1c3a; } .sb-p.s4, .sb-k i.s4 { background: var(--s4); }
+.sb-k { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.sb-k i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.sb-k b { color: var(--fg); }
+.rs { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-c { display: flex; flex-direction: column; align-items: center; width: 62px; padding: 6px 4px; border-radius: 8px; text-decoration: none; color: #fff; line-height: 1.2; }
+.rs-c b { font: 800 16px var(--font-display); } .rs-c small { font-size: 10.5px; opacity: .9; white-space: nowrap; }
+.rs-c.W { background: var(--win); } .rs-c.L { background: var(--red); } .rs-c.T { background: var(--draw); }
 
 /* ---- fact finder ---- */
 .finder-controls { display: grid; gap: 14px; }
@@ -827,6 +848,10 @@ footer p { margin: 0; max-width: 90ch; }
   <section class="card filters" id="filters" aria-label="Filters">
     <button class="btn filters-toggle" id="filters-toggle" aria-expanded="true" aria-controls="filters"><span>Filters</span><span id="filters-count"></span></button>
     <div class="frow">
+      <div class="flabel">Player</div>
+      <div id="f-player"></div>
+    </div>
+    <div class="frow">
       <div class="flabel">Teams<em>Pick one team, or several to combine them.</em></div>
       <div class="tgroups" id="f-teams"></div>
     </div>
@@ -841,10 +866,6 @@ footer p { margin: 0; max-width: 90ch; }
     <div class="frow">
       <div class="flabel">Opponent</div>
       <div id="f-opps"></div>
-    </div>
-    <div class="frow">
-      <div class="flabel">Player</div>
-      <div id="f-player"></div>
     </div>
     <div class="frow">
       <div class="flabel">Show</div>
@@ -1044,7 +1065,7 @@ footer p { margin: 0; max-width: 90ch; }
   // ---- state ---------------------------------------------------------------
   const DEFAULT = {
     tab: 'highlights', mode: 'basic', teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null,
-    side: 'v', names: 'short', top: 5, ms: { runs: 50, pship: 75, catches: 3, wkts: 5, total: 200, econ: 3, sruns: 250, swkts: 15 }, squadCounts: 'no', issueGroup: 'type', issueOpp: false, issueOff: ['no-runout-fielder'], issueFilterOpen: true, issueMatches: [], issueSaved: 'all',
+    side: 'v', names: 'full', top: 5, ms: { runs: 50, pship: 75, catches: 3, wkts: 5, total: 200, econ: 3, sruns: 250, swkts: 15 }, squadCounts: 'no', issueGroup: 'type', issueOpp: false, issueOff: ['no-runout-fielder'], issueFilterOpen: true, issueMatches: [], issueSaved: 'all',
     finder: { ds: 'innings', cond: {}, chips: {} }, sorts: {}, limits: {},
   };
   let state = JSON.parse(JSON.stringify(DEFAULT));
@@ -1052,6 +1073,8 @@ footer p { margin: 0; max-width: 90ch; }
     const saved = JSON.parse(localStorage.getItem('vcc-facts-' + D.season) || 'null');
     if (saved) state = Object.assign(state, saved, { ms: Object.assign({}, DEFAULT.ms, saved.ms), finder: Object.assign({}, DEFAULT.finder, saved.finder) });
   } catch (e) {}
+  // Full names became the default: once, replace a remembered 'short' choice.
+  try { if (!localStorage.getItem('vcc-names-full')) { state.names = 'full'; localStorage.setItem('vcc-names-full', '1'); } } catch (e) {}
   // The issue filter starts open on every visit, also for captains who closed it last time.
   state.issueFilterOpen = true;
   const save = () => { try { localStorage.setItem('vcc-facts-' + D.season, JSON.stringify(state)); } catch (e) {} };
@@ -1327,7 +1350,7 @@ footer p { margin: 0; max-width: 90ch; }
       `<div><span class="mini">VCC batted</span>${seg('toss', [['all', 'Either'], ['first', 'First'], ['chase', 'Second']], state.toss, 'VCC batted')}</div>`;
     $('#f-show').innerHTML =
       `<div><span class="mini">Performances by</span>${seg('side', [['v', 'VCC players'], ['o', 'Opponents'], ['both', 'Both teams']], state.side, 'Performances by')}</div>` +
-      `<div><span class="mini">Names</span>${seg('names', [['short', 'K Marthi'], ['full', 'Full names']], state.names, 'Names')}</div>`;
+      `<div><span class="mini">Names</span>${seg('names', [['full', 'Full names'], ['short', 'Short names']], state.names, 'Names')}</div>`;
   }
   function baseMatches() {
     // Matches for the chosen teams only, so month and opponent chips only offer what exists.
@@ -1531,22 +1554,113 @@ footer p { margin: 0; max-width: 90ch; }
       </div></section>`;
   }
 
-  // Vertical bars: the player's runs in every match of the current selection, oldest first.
-  function playerBars(r, pid) {
-    const ms = [...new Set(r.apps.filter(a => a.pid === pid).map(a => a.m))].sort((a, b) => a.date - b.date);
-    if (!ms.length) return '';
-    const per = ms.map(m => {
-      const bats = r.bat.filter(b => b.pid === pid && b.m === m), bowls = r.bowl.filter(b => b.pid === pid && b.m === m);
-      return { m, did: bats.length > 0, runs: bats.reduce((s, b) => s + b.runs, 0), out: bats.every(b => b.out), wkts: bowls.reduce((s, b) => s + b.wkts, 0), balls: bats.reduce((s, b) => s + b.balls, 0) };
-    });
-    const max = Math.max(10, ...per.map(x => x.runs));
-    const d = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    const cols = per.map(x => {
-      const label = x.did ? `${x.runs}${x.out ? '' : '*'}` : 'dnb';
-      const tip = `${d(x.m.date)} v ${x.m.opp}: ${x.did ? `${x.runs}${x.out ? '' : ' not out'} (${x.balls} balls)` : 'did not bat'}${x.wkts ? `, ${plural(x.wkts, 'wicket')}` : ''}`;
-      return `<div class="pb-c${x.did ? (x.out ? '' : ' no') : ' dnb'}" tabindex="0" data-tip="${esc(tip)}"><span class="pb-v">${label}</span><i class="pb-b" style="height:${x.did ? Math.max(1, pct(x.runs, max)) * 0.78 : 0}%"></i><span class="pb-x">${esc(d(x.m.date))}<br>${esc(x.m.opp.length > 9 ? x.m.opp.slice(0, 8) + '…' : x.m.opp)}${x.wkts ? `<br><span class="pb-w">${x.wkts} wkt${x.wkts === 1 ? '' : 's'}</span>` : ''}</span></div>`;
+  // ---- player profile ----------------------------------------------------------
+  // Everything about one player in the current selection, as charts. Plain HTML/SVG, no library.
+  const HOW_OUT = { 2: 'Caught', 3: 'LBW', 4: 'Bowled', 5: 'Stumped', 6: 'Run out', 7: 'Hit wicket', 13: 'Retired out' };
+  const shortDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const oppShort = s => (s.length > 9 ? s.slice(0, 8) + '…' : s);
+  const pfCard = (title, sub, body, wide) => `<div class="pf-c${wide ? ' wide' : ''}"><h3>${esc(title)}</h3>${sub ? `<p class="pf-sub">${esc(sub)}</p>` : ''}${body}</div>`;
+  // Vertical bars. items: { v, top, x (html), tip, cls } or { stack: [[value, cls], ...], top, x, tip }.
+  function vbars(items, { max, plot = 150 } = {}) {
+    const mx = max || Math.max(1, ...items.map(i => (i.stack ? i.stack.reduce((s, p) => s + p[0], 0) : i.v)));
+    const cols = items.map(i => {
+      const parts = i.stack || [[i.v, i.cls || 's1']];
+      const bars = parts.filter(p => p[0] > 0).map(p => `<i class="pb-b ${p[1]}" style="height:${Math.max(2, (p[0] / mx) * plot)}px"></i>`).join('') || '<i class="pb-b dnb" style="height:2px"></i>';
+      return `<div class="pb-c" tabindex="0" data-tip="${esc(i.tip || '')}"><span class="pb-v">${esc(i.top ?? '')}</span><div class="pb-p" style="height:${plot}px">${bars}</div><span class="pb-x">${i.x}</span></div>`;
     }).join('');
-    return `<div class="pbars"><h3><span class="u">Personal scores per match</span></h3><div class="pb-wrap"><div class="pb" role="img" aria-label="Runs per match">${cols}</div></div><p class="pb-key">Runs per match, oldest first. Lighter bar = not out. Wickets taken are shown under the date.</p></div>`;
+    return `<div class="pb-wrap"><div class="pb">${cols}</div></div>`;
+  }
+  // Line chart over innings or matches. pts: { y, tip }. Fills the width of its card.
+  function lineChart(pts, { fmt = n0, color = 'var(--s1)', min = 0 } = {}) {
+    const W = 600, H = 170, L = 34, R = 12, T = 12, B = 22;
+    const ys = pts.map(p => p.y).filter(y => y != null);
+    if (!ys.length) return '<p class="note">Not enough data.</p>';
+    const hi = Math.max(...ys, min + 1), lo = Math.min(min, ...ys);
+    const X = i => L + (pts.length === 1 ? (W - L - R) / 2 : (i / (pts.length - 1)) * (W - L - R));
+    const Y = y => T + (1 - (y - lo) / (hi - lo)) * (H - T - B);
+    const real = pts.map((p, i) => [i, p]).filter(([, p]) => p.y != null);
+    const line = real.map(([i, p]) => `${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+    const area = `${X(real[0][0]).toFixed(1)},${H - B} ${line} ${X(real[real.length - 1][0]).toFixed(1)},${H - B}`;
+    const grid = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="lc-g"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" class="lc-t" text-anchor="end">${esc(fmt === n0 ? n0(Math.round(v)) : fmt(v))}</text>`).join('');
+    const dots = real.map(([i, p]) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${pts.length > 25 ? 2.5 : 4}" fill="${color}" tabindex="0" data-tip="${esc(p.tip || fmt(p.y))}"/>`).join('');
+    return `<svg class="lc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">${grid}<polygon points="${area}" fill="${color}" opacity=".12"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>${dots}</svg>`;
+  }
+  // One bar cut into parts. parts: { label, value, cls }.
+  function stackBar(parts) {
+    const tot = parts.reduce((s, p) => s + p.value, 0);
+    if (!tot) return '';
+    return `<div class="sb">${parts.filter(p => p.value > 0).map(p => `<span class="sb-p ${p.cls}" style="flex:${p.value}" tabindex="0" data-tip="${esc(`${p.label}: ${n0(p.value)} (${Math.round((p.value / tot) * 100)}%)`)}">${p.value / tot > 0.08 ? Math.round((p.value / tot) * 100) + '%' : ''}</span>`).join('')}</div>
+      <div class="sb-k">${parts.filter(p => p.value > 0).map(p => `<span><i class="${p.cls}"></i>${esc(p.label)} <b>${n0(p.value)}</b></span>`).join('')}</div>`;
+  }
+  const tile = (label, val, sub) => `<div class="pf-t"><span>${esc(label)}</span><b>${esc(String(val))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const tally = (rows, key) => { const m = new Map(); rows.forEach(x => { const k = key(x); m.set(k, (m.get(k) || 0) + 1); }); return m; };
+
+  function playerProfile(r, pid) {
+    const apps = r.apps.filter(a => a.pid === pid);
+    const ms = [...new Map(apps.map(a => [a.m.id, a])).values()].sort((a, b) => a.m.date - b.m.date);
+    if (!ms.length) return '';
+    const bats = r.bat.filter(b => b.pid === pid).sort((a, b) => a.m.date - b.m.date || a.inn.order - b.inn.order);
+    const bowls = r.bowl.filter(b => b.pid === pid).sort((a, b) => a.m.date - b.m.date || a.inn.order - b.inn.order);
+    const flds = r.field.filter(f => f.pid === pid);
+    const bt = V.batting(bats, apps)[0], bw = V.bowling(bowls)[0], fl = V.fielding(flds)[0];
+    const tiles = [tile('Matches', ms.length)];
+    if (bt) tiles.push(tile('Runs', n0(bt.runs), `${plural(bt.inns, 'innings', 'innings')}, ${bt.no} not out`), tile('Highest', bt.hs + (bt.hsNo ? '*' : '')), tile('Average', n1(bt.avg)), tile('Strike rate', n1(bt.sr)),
+      tile('50 / 100', `${bt.fifties} / ${bt.hundreds}`), tile('Fours · Sixes', `${bt.fours} · ${bt.sixes}`), tile('Ducks', bt.ducks));
+    if (bw) tiles.push(tile('Wickets', bw.wkts, `${bw.overs} overs`), tile('Best bowling', bw.best), tile('Economy', n2(bw.econ)), tile('Bowling avg', n1(bw.avg)), tile('Maidens', bw.maidens), tile('4+ wickets', bw.fourW));
+    if (fl && fl.tot) tiles.push(tile('Dismissals', fl.tot, `${fl.ct} ct, ${fl.st} st, ${fl.ro} ro`));
+    const cards = [];
+    const lbl = (m, extra) => `${esc(shortDate(m.date))}<br>${esc(oppShort(m.opp))}${extra ? `<br>${extra}` : ''}`;
+    const tipOf = (m, t) => `${shortDate(m.date)} v ${m.opp}: ${t}`;
+
+    // ---- batting
+    if (bats.length) {
+      cards.push(pfCard('Runs per innings', `${bats.length} innings, oldest first. Darker bar = out, lighter = not out, red = fifty or more.`,
+        vbars(bats.map(b => ({ v: b.runs, top: b.runs + (b.out ? '' : '*'), cls: b.runs >= 50 ? 's2' : b.out ? 's1' : 's3', x: lbl(b.m), tip: tipOf(b.m, `${b.runs}${b.out ? '' : ' not out'} off ${b.balls ?? '?'} balls, ${b.fours} fours, ${b.sixes} sixes${b.out ? ` (${b.text || HOW_OUT[b.did] || 'out'})` : ''}`) })), { max: Math.max(10, ...bats.map(b => b.runs)) }), true));
+      let cum = 0, outs = 0;
+      const cumPts = [], avgPts = [];
+      bats.forEach(b => { cum += b.runs; if (b.out) outs++; cumPts.push({ y: cum, tip: tipOf(b.m, `${cum} runs in total`) }); avgPts.push({ y: outs ? cum / outs : null, tip: tipOf(b.m, `average ${outs ? n1(cum / outs) : '–'}`) }); });
+      cards.push(pfCard('Runs building up', 'Total runs after each innings.', lineChart(cumPts)));
+      cards.push(pfCard('Batting average over the season', 'Runs per dismissal after each innings.', lineChart(avgPts, { fmt: n1, color: 'var(--s2)' })));
+      const srPts = bats.map(b => ({ y: b.sr, tip: tipOf(b.m, `strike rate ${n1(b.sr)} (${b.runs} off ${b.balls ?? '?'})`) }));
+      if (srPts.some(p => p.y != null)) cards.push(pfCard('Strike rate per innings', 'Runs per 100 balls.', lineChart(srPts, { fmt: n0, color: 'var(--s4)' })));
+      const bands = [['0', 0, 0], ['1-9', 1, 9], ['10-19', 10, 19], ['20-29', 20, 29], ['30-49', 30, 49], ['50+', 50, 9999]];
+      cards.push(pfCard('How the scores are spread', 'Innings per score band.', vbars(bands.map(([n, lo, hi]) => { const c = bats.filter(b => b.runs >= lo && b.runs <= hi).length; return { v: c, top: c, cls: n === '50+' ? 's2' : n === '0' ? 's0' : 's1', x: esc(n), tip: `${n} runs: ${plural(c, 'innings', 'innings')}` }; }), { plot: 110 })));
+      const rs = bats.reduce((a, b) => (a[0] += b.fours * 4, a[1] += b.sixes * 6, a[2] += b.runs, a), [0, 0, 0]);
+      cards.push(pfCard('Where the runs come from', 'Boundaries against runs run.', stackBar([{ label: 'Fours', value: rs[0], cls: 's1' }, { label: 'Sixes', value: rs[1], cls: 's2' }, { label: 'Run between the wickets', value: Math.max(0, rs[2] - rs[0] - rs[1]), cls: 's3' }])));
+      const how = tally(bats, b => (b.out ? HOW_OUT[b.did] || 'Out' : 'Not out'));
+      cards.push(pfCard('How out', 'Every innings, by how it ended.', hbars([...how].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, cls: k === 'Not out' ? 's3' : 's1' })))));
+      const byPos = [...tally(bats, b => b.pos || 0)].filter(([p]) => p).sort((a, b) => a[0] - b[0]);
+      if (byPos.length) cards.push(pfCard('Batting position', 'Innings at each place in the order, with the runs scored there.', hbars(byPos.map(([p, c]) => ({ label: `No. ${p}`, value: c, valueText: `${plural(c, 'inns', 'inns')} · ${n0(bats.filter(b => b.pos === p).reduce((s, b) => s + b.runs, 0))} runs` })))));
+      const byOpp = [...bats.reduce((m, b) => m.set(b.m.opp, (m.get(b.m.opp) || 0) + b.runs), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (byOpp.length > 1) cards.push(pfCard('Runs against each opponent', 'Top 8.', hbars(byOpp.map(([k, v]) => ({ label: k, value: v })))));
+      const byBowler = [...tally(bats.filter(b => b.out && b.bowler && [2, 3, 4, 5, 7].includes(b.did)), b => b.bowler)].sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (byBowler.length) cards.push(pfCard('Dismissed by', 'Bowlers who got this player out most.', hbars(byBowler.map(([p, c]) => ({ label: name(p), value: c, cls: 's2' })), { fmt: n0 })));
+    }
+    // ---- bowling
+    if (bowls.length) {
+      cards.push(pfCard('Wickets per spell', 'Bars are wickets; under each bar the figures (wickets-runs) and overs.',
+        vbars(bowls.map(w => ({ v: w.wkts, top: w.wkts, cls: w.wkts >= 4 ? 's2' : 's1', x: lbl(w.m, `${w.wkts}-${w.runs}<br>${esc(String(w.overs))} ov`), tip: tipOf(w.m, `${w.wkts}-${w.runs} in ${w.overs} overs, ${w.maidens} maidens, economy ${n2(w.econ)}`) })), { max: Math.max(3, ...bowls.map(w => w.wkts)), plot: 110 }), true));
+      cards.push(pfCard('Economy per spell', 'Runs conceded per over.', lineChart(bowls.map(w => ({ y: w.econ, tip: tipOf(w.m, `economy ${n2(w.econ)} (${w.runs} off ${w.overs})`) })), { fmt: n1, color: 'var(--s2)' })));
+      const kinds = tally(r.bat.filter(b => b.out && b.bowler === pid && [2, 3, 4, 5, 7].includes(b.did)), b => HOW_OUT[b.did]);
+      if (kinds.size) cards.push(pfCard('How the wickets fell', 'Dismissals credited to this bowler.', hbars([...kinds].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, cls: 's2' })))));
+      const wOpp = [...bowls.reduce((m, w) => m.set(w.m.opp, (m.get(w.m.opp) || 0) + w.wkts), new Map())].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (wOpp.length > 1) cards.push(pfCard('Wickets against each opponent', 'Top 8.', hbars(wOpp.map(([k, v]) => ({ label: k, value: v, cls: 's2' })))));
+      const ex = [['Wides', bw.wides, 's4'], ['No-balls', bw.nb, 's2']];
+      if (bw.wides + bw.nb) cards.push(pfCard('Extras given away', 'Wides and no-balls bowled.', stackBar(ex.map(([label, value, cls]) => ({ label, value, cls })))));
+    }
+    // ---- fielding
+    const fbm = V.fieldingByMatch(flds).filter(f => f.tot > 0).sort((a, b) => a.m.date - b.m.date);
+    if (fbm.length) cards.push(pfCard('Catches, stumpings and run outs', 'Per match.', vbars(fbm.map(f => ({ stack: [[f.ct, 's1'], [f.st, 's2'], [f.ro, 's4']], top: f.tot, x: lbl(f.m), tip: tipOf(f.m, `${f.ct} catches, ${f.st} stumpings, ${f.ro} run outs`) })), { max: Math.max(2, ...fbm.map(f => f.tot)), plot: 90 }) +
+      `<div class="sb-k"><span><i class="s1"></i>Catches</span><span><i class="s2"></i>Stumpings</span><span><i class="s4"></i>Run outs</span></div>`, true));
+    // ---- the team's results
+    const outcome = a => { const res = a.m.result; return res === 'W' ? (a.side === 'o' ? 'L' : 'W') : res === 'L' ? (a.side === 'o' ? 'W' : 'L') : 'T'; };
+    const rec = { W: 0, L: 0, T: 0 };
+    ms.forEach(a => { rec[outcome(a)]++; });
+    cards.push(pfCard('Team results when playing', `${rec.W} won, ${rec.L} lost${rec.T ? `, ${rec.T} tied, drawn or abandoned` : ''}.`,
+      `<div class="rs">${ms.map(a => { const o = outcome(a); return `<a class="rs-c ${o}" href="${scorecard(a.m)}" target="_blank" rel="noopener" data-tip="${esc(`${shortDate(a.m.date)} v ${a.m.opp}: ${a.m.leader || a.m.score || ''}`)}"><b>${o === 'T' ? '–' : o}</b><small>${esc(shortDate(a.m.date))}</small><small>${esc(oppShort(a.m.opp))}</small></a>`; }).join('')}</div>`, true));
+    const byMonth = [...bats.reduce((m, b) => m.set(b.m.month, (m.get(b.m.month) || 0) + b.runs), new Map())].sort((a, b) => a[0] - b[0]);
+    if (byMonth.length > 1) cards.push(pfCard('Runs per month', '', hbars(byMonth.map(([mo, v]) => ({ label: new Date(2026, mo, 1).toLocaleDateString('en-GB', { month: 'long' }), value: v })))));
+    return `<div class="pf"><div class="pf-tiles">${tiles.join('')}</div><div class="pf-cards">${cards.join('')}</div></div>`;
   }
 
   function playerCard(r) {
@@ -1562,7 +1676,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (fld) facts.push(['Fielding', `${plural(fld.ct, 'catch', 'catches')}${fld.st ? `, ${plural(fld.st, 'stumping')}` : ''}${fld.ro ? `, ${plural(fld.ro, 'run out')}` : ''}`]);
     copyReg.player = { what: 'the player summary', lines: [S.fullName(pid), ...facts.map(f => `${f[0]}: ${f[1]}`)] };
     return `<section class="card"><div class="card-head"><h2>${esc(S.fullName(pid))}</h2><div class="head-tools">${copyBtn('player')}<button class="btn" data-clear-player>Show everyone</button></div></div>
-      <div class="facts">${facts.map(([b, l]) => `<div class="fact"><b>${b}</b><p>${esc(l)}</p></div>`).join('')}</div>${playerBars(r, pid)}</section>`;
+      ${playerProfile(r, pid)}</section>`;
   }
 
   function leadersCard(r) {
