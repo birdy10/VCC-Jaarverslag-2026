@@ -4096,6 +4096,35 @@
      "bat": 4
     }
    ]
+  },
+  {
+   "key": "7659577|cqb|P Voogd (Rood en Wit) \"c  ?  b G Atkinson\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T19:57:48.002Z",
+   "updated": "2026-12-05T19:57:48.002Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659577",
+   "date": "2026-05-14",
+   "team": "VCC Women",
+   "opponent": "Rood en Wit",
+   "round": "4",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "P Voogd (Rood en Wit) \"c  ?  b G Atkinson\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Catcher unknown",
+   "comment": "",
+   "steps": "Fix for Thu 14 May, VCC Women v Rood en Wit (round 4, Inspire Women's T20 Topklasse, match ID 7659577)\nP Voogd (Rood en Wit) \"c  ?  b G Atkinson\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Nothing to change in ResultsVault: the catcher stays unknown. Tick \"Fixed\" below so it does not come back on your list.\n",
+   "edits": [
+    {
+     "op": "nofielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 5
+    }
+   ]
   }
  ]
 }
