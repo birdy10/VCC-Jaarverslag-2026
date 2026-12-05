@@ -4009,6 +4009,35 @@
      "v": 18
     }
    ]
+  },
+  {
+   "key": "7659530|bowl-overs|Kampong 130/7: bowlers' overs add up to 34.5, the innings lasted 35 overs.",
+   "saved": "2026-12-05T19:46:41.852Z",
+   "updated": "2026-12-05T19:46:41.852Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659530",
+   "date": "2026-08-22",
+   "team": "HCC-VCC Combinatie",
+   "opponent": "Kampong",
+   "round": "6",
+   "grade": "Inspire Women's Topklasse",
+   "side": "VCC",
+   "type": "Bowling overs",
+   "issue": "Kampong 130/7: bowlers' overs add up to 34.5, the innings lasted 35 overs.",
+   "fix": "Innings overs 35 → 34.5",
+   "comment": "",
+   "steps": "Fix for Sat 22 Aug, HCC-VCC Combinatie v Kampong (round 6, Inspire Women's Topklasse, match ID 7659530)\nKampong 130/7: bowlers' overs add up to 34.5, the innings lasted 35 overs.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on HCC-VCC Combinatie v Kampong, match ID 7659530.\n2. Go to the innings of Kampong.\n3. Set the overs of the innings to 34.5.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7659530%26saveok%3D0%26redirect%3D0",
+   "edits": [
+    {
+     "op": "overs",
+     "inn": [
+      "o",
+      1
+     ],
+     "v": 34.5
+    }
+   ]
   }
  ]
 }
