@@ -3698,6 +3698,37 @@
      "v": 37
     }
    ]
+  },
+  {
+   "key": "7677491|bowl-overs|HCC U13 1 181/9: bowlers' overs add up to 24.1, the innings lasted 25 overs.",
+   "saved": "2026-12-05T19:40:24.031Z",
+   "updated": "2026-12-05T19:40:24.031Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677491",
+   "date": "2026-05-24",
+   "team": "VCC U13 1",
+   "opponent": "HCC U13 1",
+   "round": "4",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Bowling overs",
+   "issue": "HCC U13 1 181/9: bowlers' overs add up to 24.1, the innings lasted 25 overs.",
+   "fix": "One bowler +0.5 overs: Muhammad Bin Imran G Gill",
+   "comment": "",
+   "steps": "Fix for Sun 24 May, VCC U13 1 v HCC U13 1 (round 4, U13, match ID 7677491)\nHCC U13 1 181/9: bowlers' overs add up to 24.1, the innings lasted 25 overs.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC U13 1 v VCC U13 1, match ID 7677491.\n2. At Enter player scores for, pick VCC U13 1.\n3. In the row of Gill, Muhammad Bin Imran G, set bowling O to 1.5.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677491",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11850807,
+     "field": "overs",
+     "v": 1.5
+    }
+   ]
   }
  ]
 }
