@@ -962,6 +962,26 @@
      "to": 11866028
     }
    ]
+  },
+  {
+   "key": "7659590|guest|Akshaya Sripatnala (VCC) has no Matchcentre profile.",
+   "saved": "2026-12-05T16:05:36.792Z",
+   "updated": "2026-12-05T16:05:36.792Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659590",
+   "date": "2026-06-13",
+   "team": "VCC Women",
+   "opponent": "Kampong",
+   "round": "8",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Players without a Matchcentre profile",
+   "issue": "Akshaya Sripatnala (VCC) has no Matchcentre profile.",
+   "fix": "Akshaya Sripatnala has no Matchcentre profile yet",
+   "comment": "unknown player. Substitute from ACC\nNaem this player as Substitute in the stats.",
+   "steps": "Fix for Sat 13 Jun, VCC Women v Kampong (round 8, Inspire Women's T20 Topklasse, match ID 7659590)\nAkshaya Sripatnala (VCC) has no Matchcentre profile.\n\n1. Ask the member administration to register Akshaya Sripatnala with the KNCB. When the profile exists, open this helper again and pick the player.\n",
+   "edits": []
   }
  ]
 }
