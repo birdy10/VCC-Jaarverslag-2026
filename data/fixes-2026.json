@@ -2773,6 +2773,36 @@
      "pid": 12388118
     }
    ]
+  },
+  {
+   "key": "7676652|cqb|D Divyam (Qui Vive U13 1) \"c  ?  b D Mangon\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "saved": "2026-12-05T18:55:05.055Z",
+   "updated": "2026-12-05T18:55:05.055Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7676652",
+   "date": "2026-05-17",
+   "team": "VCC U13 2",
+   "opponent": "Qui Vive U13 1",
+   "round": "3",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Caught \"c ? b\"",
+   "issue": "D Divyam (Qui Vive U13 1) \"c  ?  b D Mangon\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.",
+   "fix": "Daniyal Mangon",
+   "comment": "",
+   "steps": "Fix for Sun 17 May, VCC U13 2 v Qui Vive U13 1 (round 3, U13, match ID 7676652)\nD Divyam (Qui Vive U13 1) \"c  ?  b D Mangon\": Catcher unknown. \"c ? b\" doesn't necessarily mean caught and bowled.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on Qui Vive U13 1 v VCC U13 2, match ID 7676652.\n2. At Enter player scores for, pick Qui Vive U13 1.\n3. In the row of Divyam, Deswal, set Fielder to Mangon, Daniyal.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7676652",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 1,
+     "pid": 11850806
+    }
+   ]
   }
  ]
 }
