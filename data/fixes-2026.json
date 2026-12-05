@@ -3305,6 +3305,37 @@
      "no": 2
     }
    ]
+  },
+  {
+   "key": "7676658|bowl-nb|VRA U13 1 215/0: the bowlers' no-balls add up to 20, the no-balls in the total are 18.",
+   "saved": "2026-12-05T19:34:34.210Z",
+   "updated": "2026-12-05T19:34:34.210Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7676658",
+   "date": "2026-05-24",
+   "team": "VCC U13 2",
+   "opponent": "VRA U13 1",
+   "round": "4",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Bowlers' no-balls",
+   "issue": "VRA U13 1 215/0: the bowlers' no-balls add up to 20, the no-balls in the total are 18.",
+   "fix": "One bowler's no-balls −2: Srisreshta M Maddali",
+   "comment": "",
+   "steps": "Fix for Sun 24 May, VCC U13 2 v VRA U13 1 (round 4, U13, match ID 7676658)\nVRA U13 1 215/0: the bowlers' no-balls add up to 20, the no-balls in the total are 18.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U13 2 v VRA U13 1, match ID 7676658.\n2. At Enter player scores for, pick VCC U13 2.\n3. In the bowling row of Maddali, Srisreshta M, set Nb to 3.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7676658",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11756558,
+     "field": "nb",
+     "v": 3
+    }
+   ]
   }
  ]
 }
