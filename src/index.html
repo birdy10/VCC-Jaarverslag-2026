@@ -284,6 +284,18 @@ table.po tbody tr:first-child td { font-weight: 400; }
 .fact b { display: block; font: 800 12.5px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: var(--brand-ink); text-wrap: balance; }
 .fact p { margin: 5px 0 0; font-size: 14px; color: var(--fg); }
 .fact p small { color: var(--muted); font-size: 12.5px; }
+.pbars { margin-top: 18px; }
+.pbars h3 { margin: 0 0 8px; }
+.pb-wrap { overflow-x: auto; padding-bottom: 4px; }
+.pb { display: flex; align-items: flex-end; gap: 6px; height: 190px; min-width: min-content; }
+.pb-c { flex: 0 0 44px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; font-size: 11px; color: var(--muted); }
+.pb-v { font: 700 12px/1.2 var(--font-display); color: var(--fg); }
+.pb-b { width: 26px; background: var(--s1); border-radius: 3px 3px 0 0; min-height: 2px; margin-top: 2px; }
+.pb-c.no .pb-b { background: var(--s3); }
+.pb-c.dnb .pb-b { background: var(--s0); height: 2px !important; }
+.pb-x { margin-top: 4px; line-height: 1.2; white-space: nowrap; }
+.pb-w { color: var(--s2); font-weight: 700; }
+.pb-key { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 
 /* ---- fact finder ---- */
 .finder-controls { display: grid; gap: 14px; }
@@ -1043,8 +1055,43 @@ footer p { margin: 0; max-width: 90ch; }
   // The issue filter starts open on every visit, also for captains who closed it last time.
   state.issueFilterOpen = true;
   const save = () => { try { localStorage.setItem('vcc-facts-' + D.season, JSON.stringify(state)); } catch (e) {} };
-  const hashTab = location.hash.replace('#', '');
-  if (['highlights', 'finder', 'matches', 'standings', 'jv', 'doc', 'data', 'help'].includes(hashTab)) state.tab = hashTab;
+  // ---- shareable link ----------------------------------------------------------
+  // The address holds the tab and every filter that differs from the default: #matches?teams=71378-1&player=123.
+  // Lists are comma separated; the rest (milestone limits, fact finder, sort orders) travels as one JSON blob, x=.
+  const TABS = ['highlights', 'finder', 'matches', 'standings', 'jv', 'doc', 'data', 'help'];
+  const URL_SCALAR = ['mode', 'result', 'venue', 'toss', 'side', 'names', 'top', 'squadCounts', 'issueGroup', 'issueOpp', 'issueSaved'];
+  const URL_LIST = ['teams', 'months', 'opps', 'issueOff', 'issueMatches'];
+  const URL_JSON = ['ms', 'finder', 'sorts', 'limits'];
+  const urlHash = () => {
+    const q = new URLSearchParams();
+    for (const k of URL_SCALAR) if (state[k] !== DEFAULT[k]) q.set(k, String(state[k]));
+    for (const k of URL_LIST) if (JSON.stringify(state[k]) !== JSON.stringify(DEFAULT[k])) q.set(k, state[k].join(',') || '-');
+    if (state.player != null) q.set('player', state.player);
+    const x = {};
+    for (const k of URL_JSON) if (JSON.stringify(state[k]) !== JSON.stringify(DEFAULT[k])) x[k] = state[k];
+    if (Object.keys(x).length) q.set('x', JSON.stringify(x));
+    const s = q.toString().replace(/%2C/g, ',');
+    return '#' + state.tab + (s ? '?' + s : '');
+  };
+  // Reads a shared address into the state. Without any filters in it, the visitor's own saved filters stay.
+  function readHash() {
+    const [tab, qs] = location.hash.replace(/^#/, '').split('?');
+    if (TABS.includes(tab)) state.tab = tab;
+    if (qs == null) return false;
+    const q = new URLSearchParams(qs);
+    const keep = state.tab;
+    URL_SCALAR.concat(URL_LIST, URL_JSON, ['player']).forEach(k => { state[k] = JSON.parse(JSON.stringify(DEFAULT[k])); });
+    state.tab = keep;
+    for (const k of URL_SCALAR) if (q.has(k)) {
+      const v = q.get(k), d = DEFAULT[k];
+      state[k] = typeof d === 'boolean' ? v === 'true' : typeof d === 'number' && v !== '' && !isNaN(v) ? Number(v) : v;
+    }
+    for (const k of URL_LIST) if (q.has(k)) state[k] = q.get(k) === '-' ? [] : q.get(k).split(',').filter(Boolean);
+    if (q.has('player') && +q.get('player')) state.player = +q.get('player');
+    try { const x = JSON.parse(q.get('x') || '{}'); for (const k of URL_JSON) if (x[k]) state[k] = Object.assign({}, DEFAULT[k], x[k]); } catch (e) {}
+    return true;
+  }
+  readHash();
 
   const playedTeams = D.teams.filter(t => S.matches.some(m => m.team === t.id && m.played));
   state.teams = state.teams.filter(id => playedTeams.some(t => t.id === id));
@@ -1484,6 +1531,24 @@ footer p { margin: 0; max-width: 90ch; }
       </div></section>`;
   }
 
+  // Vertical bars: the player's runs in every match of the current selection, oldest first.
+  function playerBars(r, pid) {
+    const ms = [...new Set(r.apps.filter(a => a.pid === pid).map(a => a.m))].sort((a, b) => a.date - b.date);
+    if (!ms.length) return '';
+    const per = ms.map(m => {
+      const bats = r.bat.filter(b => b.pid === pid && b.m === m), bowls = r.bowl.filter(b => b.pid === pid && b.m === m);
+      return { m, did: bats.length > 0, runs: bats.reduce((s, b) => s + b.runs, 0), out: bats.every(b => b.out), wkts: bowls.reduce((s, b) => s + b.wkts, 0), balls: bats.reduce((s, b) => s + b.balls, 0) };
+    });
+    const max = Math.max(10, ...per.map(x => x.runs));
+    const d = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const cols = per.map(x => {
+      const label = x.did ? `${x.runs}${x.out ? '' : '*'}` : 'dnb';
+      const tip = `${d(x.m.date)} v ${x.m.opp}: ${x.did ? `${x.runs}${x.out ? '' : ' not out'} (${x.balls} balls)` : 'did not bat'}${x.wkts ? `, ${plural(x.wkts, 'wicket')}` : ''}`;
+      return `<div class="pb-c${x.did ? (x.out ? '' : ' no') : ' dnb'}" tabindex="0" data-tip="${esc(tip)}"><span class="pb-v">${label}</span><i class="pb-b" style="height:${x.did ? Math.max(1, pct(x.runs, max)) * 0.78 : 0}%"></i><span class="pb-x">${esc(d(x.m.date))}<br>${esc(x.m.opp.length > 9 ? x.m.opp.slice(0, 8) + '…' : x.m.opp)}${x.wkts ? `<br><span class="pb-w">${x.wkts} wkt${x.wkts === 1 ? '' : 's'}</span>` : ''}</span></div>`;
+    }).join('');
+    return `<div class="pbars"><h3><span class="u">Personal scores per match</span></h3><div class="pb-wrap"><div class="pb" role="img" aria-label="Runs per match">${cols}</div></div><p class="pb-key">Runs per match, oldest first. Lighter bar = not out. Wickets taken are shown under the date.</p></div>`;
+  }
+
   function playerCard(r) {
     if (!state.player) return '';
     const pid = state.player;
@@ -1497,7 +1562,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (fld) facts.push(['Fielding', `${plural(fld.ct, 'catch', 'catches')}${fld.st ? `, ${plural(fld.st, 'stumping')}` : ''}${fld.ro ? `, ${plural(fld.ro, 'run out')}` : ''}`]);
     copyReg.player = { what: 'the player summary', lines: [S.fullName(pid), ...facts.map(f => `${f[0]}: ${f[1]}`)] };
     return `<section class="card"><div class="card-head"><h2>${esc(S.fullName(pid))}</h2><div class="head-tools">${copyBtn('player')}<button class="btn" data-clear-player>Show everyone</button></div></div>
-      <div class="facts">${facts.map(([b, l]) => `<div class="fact"><b>${b}</b><p>${esc(l)}</p></div>`).join('')}</div></section>`;
+      <div class="facts">${facts.map(([b, l]) => `<div class="fact"><b>${b}</b><p>${esc(l)}</p></div>`).join('')}</div>${playerBars(r, pid)}</section>`;
   }
 
   function leadersCard(r) {
@@ -1522,7 +1587,7 @@ footer p { margin: 0; max-width: 90ch; }
       C.num('overs', 'O', x => x.balls, { title: 'Overs', html: x => x.overs, text: x => x.overs }),
       C.num('maidens', 'M', x => x.maidens, { title: 'Maidens', opt: true }),
       C.num('runs', 'R', x => x.runs, { title: 'Runs conceded' }), C.num('wkts', 'W', x => x.wkts, { title: 'Wickets', bar: true }),
-      C.num('best', 'Best', x => x.bestRow.wkts * 1000 - x.bestRow.runs, { title: 'Best bowling', html: x => x.best, text: x => x.best }),
+      C.num('best', 'Best', x => x.bestRow.wkts * 1000 - x.bestRow.runs, { title: 'Best personal bowling', html: x => x.best, text: x => x.best }),
       C.num('avg', 'Avg', x => x.avg, { title: 'Average', asc: true, html: x => n1(x.avg), text: x => n1(x.avg) }),
       C.num('econ', 'Econ', x => x.econ, { title: 'Runs per over', asc: true, html: x => n2(x.econ), text: x => n2(x.econ) }),
     ], bowl.filter(b => b.wkts > 0 || state.player), { sort: { k: 'wkts', dir: -1, tie: (a, b) => cmp(a.avg, b.avg) }, limit: lim, title: 'Most wickets', what: 'most wickets' });
@@ -1535,8 +1600,8 @@ footer p { margin: 0; max-width: 90ch; }
       C.player('Batter'), C.num('sixes', '6s', x => x.sixes, { title: 'Sixes', bar: true }), C.num('fours', '4s', x => x.fours, { title: 'Fours' }),
       C.num('inns', 'Inn', x => x.inns, { title: 'Innings' }),
     ], bat.filter(b => b.sixes + b.fours > 0), { sort: { k: 'sixes', dir: -1, tie: (a, b) => b.fours - a.fours }, limit: lim, title: 'Most sixes', what: 'most sixes' });
-    copyReg.leaders = { what: 'the season leaders', tables: ['lead-runs', 'lead-wkts', 'lead-fld', 'lead-six'].map(k => copyReg[k].tables[0]) };
-    return `<section class="card"><div class="card-head"><h2>Season leaders</h2><div class="head-tools">${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('leaders', 'Copy section')}</div></div>
+    copyReg.leaders = { what: 'the personal season leaders', tables: ['lead-runs', 'lead-wkts', 'lead-fld', 'lead-six'].map(k => copyReg[k].tables[0]) };
+    return `<section class="card"><div class="card-head"><h2>Personal season leaders</h2><div class="head-tools">${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('leaders', 'Copy section')}</div></div>
       <div class="grid2"><div><h3><span class="u">Most runs</span></h3>${runsT}</div><div><h3><span class="u">Most wickets</span></h3>${wktsT}</div>
       <div><h3><span class="u">Most dismissals in the field</span></h3>${fldT}</div><div><h3><span class="u">Most sixes</span></h3>${sixT}</div></div></section>`;
   }
@@ -1548,14 +1613,14 @@ footer p { margin: 0; max-width: 90ch; }
       C.num('runs', 'R', x => x.runs + (x.out ? 0 : 0.5), { html: batScore, text: batScore, bar: true }),
       C.num('balls', 'B', x => x.balls, { title: 'Balls' }), C.num('sixes', '6s', x => x.sixes, { title: 'Sixes', opt: true }),
       C.num('sr', 'SR', x => x.sr, { title: 'Strike rate', html: x => n1(x.sr), text: x => n1(x.sr) }),
-    ], r.bat.filter(b => b.runs > 0), { sort: { k: 'runs', dir: -1, tie: (a, b) => cmp(a.balls, b.balls) }, limit: lim, title: 'Highest scores', what: 'highest scores' });
+    ], r.bat.filter(b => b.runs > 0), { sort: { k: 'runs', dir: -1, tie: (a, b) => cmp(a.balls, b.balls) }, limit: lim, title: 'Highest personal scores', what: 'highest personal scores' });
     const bb = table('best-bb', [
       C.playerCtx('Bowler'), C.match(),
       C.num('overs', 'O', x => x.balls, { title: 'Overs', html: x => x.overs, text: x => String(x.overs) }),
       C.num('maidens', 'M', x => x.maidens, { title: 'Maidens', opt: true }),
       C.num('fig', 'Fig', x => x.wkts * 1000 - x.runs, { title: 'Figures', html: x => `${x.wkts}-${x.runs}`, text: x => `${x.wkts}-${x.runs}` }),
       C.num('econ', 'Econ', x => x.econ, { title: 'Runs per over', asc: true, html: x => n2(x.econ), text: x => n2(x.econ) }),
-    ], r.bowl.filter(b => b.wkts > 0), { sort: { k: 'fig', dir: -1 }, limit: lim, title: 'Best bowling', what: 'best bowling' });
+    ], r.bowl.filter(b => b.wkts > 0), { sort: { k: 'fig', dir: -1 }, limit: lim, title: 'Best personal bowling', what: 'best personal bowling' });
     const ps = table('best-ps', [
       C.num('wkt', 'Wkt', x => x.wkt, { title: 'Wicket', html: x => ord(x.wkt), text: x => ord(x.wkt) }),
       { k: 'pair', label: 'Batters', get: pairText, html: pairCell }, C.match(),
@@ -1568,9 +1633,9 @@ footer p { margin: 0; max-width: 90ch; }
       C.num('ro', 'RO', x => x.ro, { title: 'Run outs' }), C.num('tot', 'Tot', x => x.tot, { title: 'Total' }),
     ], byMatch, { sort: { k: 'tot', dir: -1, tie: (a, b) => b.ct - a.ct || a.m.date - b.m.date }, limit: lim, title: 'Most dismissals in a match', what: 'most dismissals in a match', empty: 'Nobody made two or more dismissals in a match.' });
     const approx = r.pship.some(p => p.approx);
-    copyReg.best = { what: 'best in a match', tables: ['best-hs', 'best-bb', 'best-ps', 'best-fm'].map(k => copyReg[k].tables[0]) };
-    return `<section class="card"><div class="card-head"><h2>Best in a match</h2><div class="head-tools">${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('best', 'Copy section')}</div></div>
-      <div class="grid3"><div><h3><span class="u">Highest scores</span></h3>${hs}</div><div><h3><span class="u">Best bowling</span></h3>${bb}</div>
+    copyReg.best = { what: 'personal scores', tables: ['best-hs', 'best-bb', 'best-ps', 'best-fm'].map(k => copyReg[k].tables[0]) };
+    return `<section class="card"><div class="card-head"><h2>Personal scores</h2><div class="head-tools">${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('best', 'Copy section')}</div></div>
+      <div class="grid3"><div><h3><span class="u">Highest personal scores</span></h3>${hs}</div><div><h3><span class="u">Best personal bowling</span></h3>${bb}</div>
       <div><h3><span class="u">Biggest partnerships</span></h3>${ps}${approx ? '<p class="note">~ A batter retired during the stand; the scorecard doesn’t say at what score. * Unbroken.</p>' : ''}</div></div>
       <div class="grid2" style="margin-top:24px"><div><h3><span class="u">Most dismissals in a match</span></h3>${fm}</div></div></section>`;
   }
@@ -3656,7 +3721,19 @@ footer p { margin: 0; max-width: 90ch; }
     applyMode();
     renderToc();
     save();
+    syncUrl();
   }
+  function syncUrl() {
+    const h = urlHash();
+    if (h !== location.hash) history.replaceState(null, '', location.pathname + location.search + h);
+  }
+  // A link pasted into a tab that is already open.
+  addEventListener('hashchange', () => {
+    if (location.hash === urlHash()) return;
+    readHash();
+    if (state.player != null && !D.players[state.player]) state.player = null;
+    render({ filters: true, dynamic: true });
+  });
 
   // ---- events --------------------------------------------------------------
   document.addEventListener('change', e => {
@@ -3755,9 +3832,9 @@ footer p { margin: 0; max-width: 90ch; }
     const mrow = !t && !e.target.closest('a') && e.target.closest('tr[data-row]');
     if (mrow) return toggleMatch(+mrow.dataset.row);
     if (!t) { const l = $('#player-suggest'); if (l) l.hidden = true; return; }
-    if (t.dataset.mode) { state.mode = t.dataset.mode; applyMode(); renderToc(); save(); return; }
+    if (t.dataset.mode) { state.mode = t.dataset.mode; applyMode(); renderToc(); save(); syncUrl(); return; }
     if (t.dataset.tab) {
-      state.tab = t.dataset.tab; history.replaceState(null, '', '#' + state.tab); render();
+      state.tab = t.dataset.tab; render();
       // A button can also point at a section of that tab (the masthead's writing button).
       const sec = t.dataset.goto && document.getElementById(t.dataset.goto);
       if (sec) sec.scrollIntoView({ block: 'start' });
