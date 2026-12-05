@@ -23,7 +23,7 @@
   --mc: #f07c20;         /* KNCB Matchcentre orange */
   --mc-ink: #b4530c;
   /* chart series, validated for colour-blind separation on both surfaces */
-  --s1: #4a51b8; --s2: #d0654a; --s3: #8f95e3; --s4: #b08a12; --s0: #c3c6d8;
+  --s1: #4a51b8; --s2: #9c0f2f; --s5: #1d7447; --s3: #8f95e3; --s4: #b08a12; --s0: #c3c6d8;
   --barfill: rgba(74, 81, 184, .13);
   --grid: #e7e8f1;
   --font-display: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
@@ -35,14 +35,14 @@
     --brand: #2f337d; --brand-ink: #b4b8ff; --red: #b8203f; --red-ink: #f08ba0; --win: #2f9e66; --draw: #8a8eab;
     --bg: #0f1126; --surface: #181b38; --surface-2: #1e2244; --line: #2d3260; --fg: #e9eaf6; --muted: #a3a6c8;
     --chip: #181b38; --focus: #9aa0ff; --mc-ink: #f6a35e; color-scheme: dark;
-    --s1: #7a80e6; --s2: #d36a4f; --s3: #5a61d0; --s4: #a8850f; --s0: #4a4f78; --barfill: rgba(122, 128, 230, .2); --grid: #262a52;
+    --s1: #7a80e6; --s2: #b8203f; --s5: #2f9e66; --s3: #5a61d0; --s4: #a8850f; --s0: #4a4f78; --barfill: rgba(122, 128, 230, .2); --grid: #262a52;
   }
 }
 :root[data-theme="dark"] {
   --brand: #2f337d; --brand-ink: #b4b8ff; --red: #b8203f; --red-ink: #f08ba0; --win: #2f9e66; --draw: #8a8eab;
   --bg: #0f1126; --surface: #181b38; --surface-2: #1e2244; --line: #2d3260; --fg: #e9eaf6; --muted: #a3a6c8;
   --chip: #181b38; --focus: #9aa0ff; --mc-ink: #f6a35e; color-scheme: dark;
-  --s1: #7a80e6; --s2: #d36a4f; --s3: #5a61d0; --s4: #a8850f; --s0: #4a4f78; --barfill: rgba(122, 128, 230, .2); --grid: #262a52;
+  --s1: #7a80e6; --s2: #b8203f; --s5: #2f9e66; --s3: #5a61d0; --s4: #a8850f; --s0: #4a4f78; --barfill: rgba(122, 128, 230, .2); --grid: #262a52;
 }
 
 * { box-sizing: border-box; }
@@ -285,6 +285,7 @@ table.po tbody tr:first-child td { font-weight: 400; }
 .fact p { margin: 5px 0 0; font-size: 14px; color: var(--fg); }
 .fact p small { color: var(--muted); font-size: 12.5px; }
 .pf { display: grid; gap: 18px; margin-top: 16px; }
+.pf-t.span2 { grid-column: span 2; } .pf-t.span2 b { font-size: 16px; line-height: 1.35; margin-top: 4px; }
 .pf-tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
 .pf-t { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; background: var(--surface-2); min-width: 0; }
 .pf-t span { display: block; font: 800 11px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
@@ -299,10 +300,11 @@ table.po tbody tr:first-child td { font-weight: 400; }
 .pb { display: flex; align-items: flex-end; gap: 6px; min-width: min-content; }
 .pf-c.wide .pb { justify-content: space-between; }
 .pb-c { flex: 1 0 44px; max-width: 90px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; font-size: 11px; color: var(--muted); }
+.pb-v.g { color: var(--s5); }
 .pb-v { font: 700 12px/1.2 var(--font-display); color: var(--fg); min-height: 15px; }
 .pb-p { display: flex; flex-direction: column-reverse; justify-content: flex-start; align-items: center; width: 100%; }
 .pb-b { display: block; width: 62%; max-width: 34px; border-radius: 3px 3px 0 0; background: var(--s1); }
-.pb-b.s2 { background: var(--s2); } .pb-b.s3 { background: var(--s3); } .pb-b.s4 { background: var(--s4); } .pb-b.s0, .pb-b.dnb { background: var(--s0); }
+.pb-b.s2 { background: var(--s2); } .pb-b.s5 { background: var(--s5); } .pb-b.s3 { background: var(--s3); } .pb-b.s4 { background: var(--s4); } .pb-b.s0, .pb-b.dnb { background: var(--s0); }
 .pb-x { margin-top: 4px; line-height: 1.25; white-space: nowrap; }
 .lc { width: 100%; height: 190px; display: block; }
 .lc-g { stroke: var(--line); stroke-width: 1; }
@@ -331,7 +333,7 @@ table.po tbody tr:first-child td { font-weight: 400; }
 .count { font: 800 15px/1.2 var(--font-display); color: var(--brand-ink); }
 
 /* ---- charts ---- */
-.s1 { background: var(--s1); } .s2 { background: var(--s2); } .s3 { background: var(--s3); } .s4 { background: var(--s4); } .s0 { background: var(--s0); }
+.s1 { background: var(--s1); } .s5 { background: var(--s5); } .s2 { background: var(--s2); } .s3 { background: var(--s3); } .s4 { background: var(--s4); } .s0 { background: var(--s0); }
 .chart-title { margin: 0 0 4px; font: 700 13px/1.3 var(--font-body); color: var(--fg); }
 .chart-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
 td.bar { min-width: 72px; background-image: linear-gradient(var(--barfill), var(--barfill)); background-repeat: no-repeat; background-position: right center; background-size: var(--w) 64%; }
@@ -1392,12 +1394,12 @@ footer p { margin: 0; max-width: 90ch; }
     q = q.trim().toLowerCase();
     const list = $('#player-suggest');
     if (q.length < 2) { list.hidden = true; return; }
-    const hits = playerIndex.filter(p => (state.side === 'both' || p.side === state.side) &&
+    const hits = playerIndex.filter(p => p.side === 'v' && S.name(p.pid) !== 'Substitute player' &&
       (S.fullName(p.pid).toLowerCase().includes(q) || S.name(p.pid).toLowerCase().includes(q)))
       .sort((a, b) => b.n - a.n).slice(0, 8);
     list.innerHTML = hits.length
       ? hits.map((p, i) => `<li><button role="option" data-pick="${p.pid}"${i === 0 ? ' aria-selected="true"' : ''}><span>${esc(S.fullName(p.pid))}</span><small>${esc([...p.clubs].slice(0, 2).join(', '))}</small></button></li>`).join('')
-      : `<li><span class="empty" style="display:block;padding:6px 10px">No ${state.side === 'o' ? 'opponent' : state.side === 'v' ? 'VCC' : ''} player called “${esc(q)}”.</span></li>`;
+      : `<li><span class="empty" style="display:block;padding:6px 10px">No VCC player called “${esc(q)}”.</span></li>`;
     list.hidden = false;
   }
 
@@ -1570,7 +1572,7 @@ footer p { margin: 0; max-width: 90ch; }
     const cols = items.map(i => {
       const parts = i.stack || [[i.v, i.cls || 's1']];
       const bars = parts.filter(p => p[0] > 0).map(p => `<i class="pb-b ${p[1]}" style="height:${Math.max(2, (p[0] / mx) * plot)}px"></i>`).join('') || '<i class="pb-b dnb" style="height:2px"></i>';
-      return `<div class="pb-c" tabindex="0" data-tip="${esc(i.tip || '')}"><span class="pb-v">${esc(i.top ?? '')}</span><div class="pb-p" style="height:${plot}px">${bars}</div><span class="pb-x">${i.x}</span></div>`;
+      return `<div class="pb-c" tabindex="0" data-tip="${esc(i.tip || '')}"><span class="pb-v${i.topCls ? ' ' + i.topCls : ''}">${esc(i.top ?? '')}</span><div class="pb-p" style="height:${plot}px">${bars}</div><span class="pb-x">${i.x}</span></div>`;
     }).join('');
     return `<div class="pb-wrap"><div class="pb">${cols}</div></div>`;
   }
@@ -1607,7 +1609,9 @@ footer p { margin: 0; max-width: 90ch; }
     const bowls = r.bowl.filter(b => b.pid === pid).sort((a, b) => a.m.date - b.m.date || a.inn.order - b.inn.order);
     const flds = r.field.filter(f => f.pid === pid);
     const bt = V.batting(bats, apps)[0], bw = V.bowling(bowls)[0], fl = V.fielding(flds)[0];
+    const tms = [...new Set(apps.filter(a => a.side === 'v').map(a => a.m.teamObj.label))];
     const tiles = [tile('Matches', ms.length)];
+    if (tms.length) tiles.push(`<div class="pf-t span2"><span>${tms.length > 1 ? 'Teams' : 'Team'}</span><b>${esc(tms.join(' · '))}</b></div>`);
     if (bt) tiles.push(tile('Runs', n0(bt.runs), `${plural(bt.inns, 'innings', 'innings')}, ${bt.no} not out`), tile('Highest', bt.hs + (bt.hsNo ? '*' : '')), tile('Average', n1(bt.avg)), tile('Strike rate', n1(bt.sr)),
       tile('50 / 100', `${bt.fifties} / ${bt.hundreds}`), tile('Fours · Sixes', `${bt.fours} · ${bt.sixes}`), tile('Ducks', bt.ducks));
     if (bw) tiles.push(tile('Wickets', bw.wkts, `${bw.overs} overs`), tile('Best bowling', bw.best), tile('Economy', n2(bw.econ)), tile('Bowling avg', n1(bw.avg)), tile('Maidens', bw.maidens), tile('4+ wickets', bw.fourW), tile('Spells', bw.spells), tile('Strike rate', n1(bw.sr), 'balls per wicket'), tile('Wides · No-balls', `${bw.wides} · ${bw.nb}`));
@@ -1618,8 +1622,9 @@ footer p { margin: 0; max-width: 90ch; }
 
     // ---- batting
     if (bats.length) {
-      cards.push(pfCard('Runs per innings', `${bats.length} innings, oldest first. Darker bar = out, lighter = not out, red = fifty or more.`,
-        vbars(bats.map(b => ({ v: b.runs, top: b.runs + (b.out ? '' : '*'), cls: b.runs >= 50 ? 's2' : b.out ? 's1' : 's3', x: lbl(b.m), tip: tipOf(b.m, `${b.runs}${b.out ? '' : ' not out'} off ${b.balls ?? '?'} balls, ${b.fours} fours, ${b.sixes} sixes${b.out ? ` (${b.text || HOW_OUT[b.did] || 'out'})` : ''}`) })), { max: Math.max(10, ...bats.map(b => b.runs)) }), true));
+      cards.push(pfCard('Runs per innings', `${bats.length} innings, oldest first. Each bar is built from fours, sixes and the rest (ones, twos, threes). * = not out, green number = fifty or more.`,
+        vbars(bats.map(b => { const f = b.fours * 4, x6 = b.sixes * 6, rest = Math.max(0, b.runs - f - x6); return { stack: [[rest, 's1'], [f, 's3'], [x6, 's2']], top: b.runs + (b.out ? '' : '*'), topCls: b.runs >= 50 ? 'g' : '', x: lbl(b.m), tip: tipOf(b.m, `${b.runs}${b.out ? '' : ' not out'} off ${b.balls ?? '?'} balls: ${rest} running, ${b.fours} fours (${f}), ${b.sixes} sixes (${x6})${b.out ? ` (${b.text || HOW_OUT[b.did] || 'out'})` : ''}`) }; }), { max: Math.max(10, ...bats.map(b => b.runs)) })
+        + `<div class="sb-k"><span><i class="s1"></i>Ones, twos, threes</span><span><i class="s3"></i>Fours</span><span><i class="s2"></i>Sixes</span></div>`, true));
       let cum = 0, outs = 0;
       const cumPts = [], avgPts = [];
       bats.forEach(b => { cum += b.runs; if (b.out) outs++; cumPts.push({ y: cum, tip: tipOf(b.m, `${cum} runs in total`) }); avgPts.push({ y: outs ? cum / outs : null, tip: tipOf(b.m, `average ${outs ? n1(cum / outs) : '–'}`) }); });
@@ -1628,9 +1633,9 @@ footer p { margin: 0; max-width: 90ch; }
       const srPts = bats.map(b => ({ y: b.sr, tip: tipOf(b.m, `strike rate ${n1(b.sr)} (${b.runs} off ${b.balls ?? '?'})`) }));
       if (srPts.some(p => p.y != null)) cards.push(pfCard('Strike rate per innings', 'Runs per 100 balls.', lineChart(srPts, { fmt: n0, color: 'var(--s4)' })));
       const bands = [['0', 0, 0], ['1-9', 1, 9], ['10-19', 10, 19], ['20-29', 20, 29], ['30-49', 30, 49], ['50+', 50, 9999]];
-      cards.push(pfCard('How the scores are spread', 'Innings per score band.', vbars(bands.map(([n, lo, hi]) => { const c = bats.filter(b => b.runs >= lo && b.runs <= hi).length; return { v: c, top: c, cls: n === '50+' ? 's2' : n === '0' ? 's0' : 's1', x: esc(n), tip: `${n} runs: ${plural(c, 'innings', 'innings')}` }; }), { plot: 110 })));
+      cards.push(pfCard('How the scores are spread', 'Innings per score band.', vbars(bands.map(([n, lo, hi]) => { const c = bats.filter(b => b.runs >= lo && b.runs <= hi).length; return { v: c, top: c, cls: n === '50+' ? 's5' : n === '0' ? 's0' : 's1', x: esc(n), tip: `${n} runs: ${plural(c, 'innings', 'innings')}` }; }), { plot: 110 })));
       const rs = bats.reduce((a, b) => (a[0] += b.fours * 4, a[1] += b.sixes * 6, a[2] += b.runs, a), [0, 0, 0]);
-      cards.push(pfCard('Where the runs come from', 'Boundaries against runs run.', stackBar([{ label: 'Fours', value: rs[0], cls: 's1' }, { label: 'Sixes', value: rs[1], cls: 's2' }, { label: 'Run between the wickets', value: Math.max(0, rs[2] - rs[0] - rs[1]), cls: 's3' }])));
+      cards.push(pfCard('Where the runs come from', 'Boundaries against runs run.', stackBar([{ label: 'Ones, twos, threes', value: Math.max(0, rs[2] - rs[0] - rs[1]), cls: 's1' }, { label: 'Fours', value: rs[0], cls: 's3' }, { label: 'Sixes', value: rs[1], cls: 's2' }])));
       const how = tally(bats, b => (b.out ? HOW_OUT[b.did] || 'Out' : 'Not out'));
       cards.push(pfCard('How out', 'Every innings, by how it ended.', hbars([...how].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, cls: k === 'Not out' ? 's3' : 's1' })))));
       const byPos = [...tally(bats, b => b.pos || 0)].filter(([p]) => p).sort((a, b) => a[0] - b[0]);
@@ -1668,7 +1673,7 @@ footer p { margin: 0; max-width: 90ch; }
       cards.push(pfCard('Partnerships', `${plural(ps.length, 'stand')} at the crease with ${plural(new Set(ps.map(other)).size, 'partner')}. * = unbroken, ~ = approximate (a batter retired).`,
         `<div class="pf-tiles">${tile('Stands', ps.length)}${tile('Runs added', n0(tr))}${tile('Average stand', n1(tr / ps.length))}${tile('Best stand', pshipRuns(bestP), `with ${name(other(bestP))}`)}${tile('50+ stands', ps.filter(x => x.runs >= 50).length)}${tile('Unbroken', ps.filter(x => x.unbroken).length)}</div>`, true));
       cards.push(pfCard('Runs added in every partnership', 'Oldest first. Under each bar: the partner.',
-        vbars(ps.map(x => ({ v: x.runs, top: pshipRuns(x), cls: x.runs >= 50 ? 's2' : 's1', x: lbl(x.m, esc(S.name(other(x)))), tip: tipOf(x.m, `${pshipRuns(x)} runs for the ${ord(x.wkt)} wicket with ${S.fullName(other(x))}`) })), { max: Math.max(10, ...ps.map(x => x.runs)) }), true));
+        vbars(ps.map(x => ({ v: x.runs, top: pshipRuns(x), cls: x.runs >= 50 ? 's5' : 's1', x: lbl(x.m, esc(S.name(other(x)))), tip: tipOf(x.m, `${pshipRuns(x)} runs for the ${ord(x.wkt)} wicket with ${S.fullName(other(x))}`) })), { max: Math.max(10, ...ps.map(x => x.runs)) }), true));
       const byP = [...ps.reduce((m, x) => { const o = other(x), e = m.get(o) || { runs: 0, n: 0, best: 0 }; e.runs += x.runs; e.n++; e.best = Math.max(e.best, x.runs); return m.set(o, e); }, new Map())].sort((a, b) => b[1].runs - a[1].runs).slice(0, 8);
       cards.push(pfCard('Best partners', 'Runs added together, top 8.', hbars(byP.map(([o, e]) => ({ labelHtml: playerBtn(o), label: name(o), value: e.runs, valueText: `${e.runs} · ${plural(e.n, 'stand')}`, note: `best ${e.best}`, cls: 's3' })))));
       const byW = [...ps.reduce((m, x) => { const e = m.get(x.wkt) || { runs: 0, n: 0 }; e.runs += x.runs; e.n++; return m.set(x.wkt, e); }, new Map())].sort((a, b) => a[0] - b[0]);
@@ -1751,13 +1756,13 @@ footer p { margin: 0; max-width: 90ch; }
   function bestCard(r) {
     const lim = topOpts();
     const hs = table('best-hs', [
-      C.playerCtx('Batter'), C.match(),
+      C.playerCtx('Batter'), C.match(), C.num('date', 'Date', x => x.m.date, { title: 'Match date', html: x => shortDate(x.m.date), text: x => shortDate(x.m.date) }),
       C.num('runs', 'R', x => x.runs + (x.out ? 0 : 0.5), { html: batScore, text: batScore, bar: true }),
       C.num('balls', 'B', x => x.balls, { title: 'Balls' }), C.num('sixes', '6s', x => x.sixes, { title: 'Sixes', opt: true }),
       C.num('sr', 'SR', x => x.sr, { title: 'Strike rate', html: x => n1(x.sr), text: x => n1(x.sr) }),
     ], r.bat.filter(b => b.runs > 0), { sort: { k: 'runs', dir: -1, tie: (a, b) => cmp(a.balls, b.balls) }, limit: lim, title: 'Highest personal scores', what: 'highest personal scores' });
     const bb = table('best-bb', [
-      C.playerCtx('Bowler'), C.match(),
+      C.playerCtx('Bowler'), C.match(), C.num('date', 'Date', x => x.m.date, { title: 'Match date', html: x => shortDate(x.m.date), text: x => shortDate(x.m.date) }),
       C.num('overs', 'O', x => x.balls, { title: 'Overs', html: x => x.overs, text: x => String(x.overs) }),
       C.num('maidens', 'M', x => x.maidens, { title: 'Maidens', opt: true }),
       C.num('fig', 'Fig', x => x.wkts * 1000 - x.runs, { title: 'Figures', html: x => `${x.wkts}-${x.runs}`, text: x => `${x.wkts}-${x.runs}` }),
