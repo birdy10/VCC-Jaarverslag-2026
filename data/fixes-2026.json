@@ -1188,6 +1188,47 @@
      "pid": 12338487
     }
    ]
+  },
+  {
+   "key": "7615997|bowl-wkts|VRA 151/9: bowlers have 8 wickets, but 6 batters were out bowled, caught, lbw, stumped or hit wicket.",
+   "saved": "2026-12-05T16:36:27.304Z",
+   "updated": "2026-12-05T16:36:27.304Z",
+   "captain": "Harold",
+   "status": "rv",
+   "matchId": "7615997",
+   "date": "2026-08-15",
+   "team": "VCC 1",
+   "opponent": "VRA",
+   "round": "9",
+   "grade": "Topklasse T20 Men",
+   "side": "VCC",
+   "type": "Bowling wickets",
+   "issue": "VRA 151/9: bowlers have 8 wickets, but 6 batters were out bowled, caught, lbw, stumped or hit wicket.",
+   "fix": "Tom de Leede 3 → 2 · Don Glover 1 → 0",
+   "comment": "",
+   "steps": "Fix for Sat 15 Aug, VCC 1 v VRA (round 9, Topklasse T20 Men, match ID 7615997)\nVRA 151/9: bowlers have 8 wickets, but 6 batters were out bowled, caught, lbw, stumped or hit wicket.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VRA v VCC, match ID 7615997.\n2. At Enter player scores for, pick VCC.\n3. In the row of Leede de, Tom, set bowling W to 2.\n4. In the row of Glover, Don, set bowling W to 0.\n5. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7615997",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11193417,
+     "field": "wkts",
+     "v": 2
+    },
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 12366654,
+     "field": "wkts",
+     "v": 0
+    }
+   ]
   }
  ]
 }
