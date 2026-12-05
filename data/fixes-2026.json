@@ -3567,6 +3567,37 @@
      "v": 27
     }
    ]
+  },
+  {
+   "key": "7684924|bowl-sum|ACC-Bloemendaal-Hilversum Combinatie U15 167/4: bowlers' runs (164) + byes, leg byes and penalties (4) = 168, not 167.",
+   "saved": "2026-12-05T19:38:31.461Z",
+   "updated": "2026-12-05T19:38:31.461Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7684924",
+   "date": "2026-05-31",
+   "team": "VCC U15 2",
+   "opponent": "ACC-Bloemendaal-Hilversum Combinatie U15",
+   "round": "5",
+   "grade": "U15",
+   "side": "VCC",
+   "type": "Bowling runs",
+   "issue": "ACC-Bloemendaal-Hilversum Combinatie U15 167/4: bowlers' runs (164) + byes, leg byes and penalties (4) = 168, not 167.",
+   "fix": "One bowler −1 run conceded: Branko van Schijndel",
+   "comment": "",
+   "steps": "Fix for Sun 31 May, VCC U15 2 v ACC-Bloemendaal-Hilversum Combinatie U15 (round 5, U15, match ID 7684924)\nACC-Bloemendaal-Hilversum Combinatie U15 167/4: bowlers' runs (164) + byes, leg byes and penalties (4) = 168, not 167.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U15 2 v ACC-Bloemendaal-Hilversum Combinatie U15, match ID 7684924.\n2. At Enter player scores for, pick VCC U15 2.\n3. In the bowling row of Schijndel van, Branko, set R to 20.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7684924",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11193478,
+     "field": "runs",
+     "v": 20
+    }
+   ]
   }
  ]
 }
