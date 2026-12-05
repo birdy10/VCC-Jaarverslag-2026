@@ -2354,6 +2354,37 @@
      "no": 1
     }
    ]
+  },
+  {
+   "key": "7716281|bowl-nb|DLS 146/2: the bowlers' no-balls add up to 9, the no-balls in the total are 8.",
+   "saved": "2026-12-05T18:28:54.651Z",
+   "updated": "2026-12-05T18:28:54.651Z",
+   "captain": "Harold",
+   "status": "rv",
+   "matchId": "7716281",
+   "date": "2026-07-10",
+   "team": "VCC U13",
+   "opponent": "DLS",
+   "round": "2",
+   "grade": "Dutch Lionesses Friendlies",
+   "side": "VCC",
+   "type": "Bowlers' no-balls",
+   "issue": "DLS 146/2: the bowlers' no-balls add up to 9, the no-balls in the total are 8.",
+   "fix": "One bowler's no-balls −1: Mitansh Sharma",
+   "comment": "",
+   "steps": "Fix for Fri 10 Jul, VCC U13 v DLS (round 2, Dutch Lionesses Friendlies, match ID 7716281)\nDLS 146/2: the bowlers' no-balls add up to 9, the no-balls in the total are 8.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on DLS v VCC U13, match ID 7716281.\n2. At Enter player scores for, pick VCC U13.\n3. In the bowling row of Sharma, Mitansh, set Nb to 1.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7716281",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11381942,
+     "field": "nb",
+     "v": 1
+    }
+   ]
   }
  ]
 }
