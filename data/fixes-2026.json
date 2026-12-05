@@ -3667,6 +3667,37 @@
      "v": 6
     }
    ]
+  },
+  {
+   "key": "7677491|bowl-sum|HCC U13 1 181/9: bowlers' runs (184) + byes, leg byes and penalties (0) = 184, not 181.",
+   "saved": "2026-12-05T19:39:15.274Z",
+   "updated": "2026-12-05T19:39:15.274Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677491",
+   "date": "2026-05-24",
+   "team": "VCC U13 1",
+   "opponent": "HCC U13 1",
+   "round": "4",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Bowling runs",
+   "issue": "HCC U13 1 181/9: bowlers' runs (184) + byes, leg byes and penalties (0) = 184, not 181.",
+   "fix": "One bowler −3 runs conceded: Tom Oosterheert",
+   "comment": "",
+   "steps": "Fix for Sun 24 May, VCC U13 1 v HCC U13 1 (round 4, U13, match ID 7677491)\nHCC U13 1 181/9: bowlers' runs (184) + byes, leg byes and penalties (0) = 184, not 181.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC U13 1 v VCC U13 1, match ID 7677491.\n2. At Enter player scores for, pick VCC U13 1.\n3. In the bowling row of Oosterheert, Tom, set R to 37.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677491",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11855816,
+     "field": "runs",
+     "v": 37
+    }
+   ]
   }
  ]
 }
