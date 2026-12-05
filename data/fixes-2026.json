@@ -2986,8 +2986,8 @@
   },
   {
    "key": "7659585|no-bowler|M van de Raad (The Hague All Stars) bowled \"b\", bowler is a player id without a name.",
-   "saved": "2026-12-05T19:02:37.086Z",
-   "updated": "2026-12-05T19:02:37.086Z",
+   "saved": "2026-12-05T19:03:22.886Z",
+   "updated": "2026-12-05T19:03:22.886Z",
    "captain": "Harold",
    "status": "saved",
    "matchId": "7659585",
@@ -2999,9 +2999,9 @@
    "side": "VCC",
    "type": "Bowler missing",
    "issue": "M van de Raad (The Hague All Stars) bowled \"b\", bowler is a player id without a name.",
-   "fix": "Pick the bowler from the team list: Carlijn H van Koolwijk",
+   "fix": "Pick the bowler from the team list: Caroline de Fouw",
    "comment": "",
-   "steps": "Fix for Sat 23 May, VCC Women v The Hague All Stars (round 6, Inspire Women's T20 Topklasse, match ID 7659585)\nM van de Raad (The Hague All Stars) bowled \"b\", bowler is a player id without a name.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on The Hague All Stars v VCC, match ID 7659585.\n2. At Enter player scores for, pick The Hague All Stars.\n3. In the row of Raad van de, Myrthe I W, set Bowler to Koolwijk van, Carlijn H.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659585",
+   "steps": "Fix for Sat 23 May, VCC Women v The Hague All Stars (round 6, Inspire Women's T20 Topklasse, match ID 7659585)\nM van de Raad (The Hague All Stars) bowled \"b\", bowler is a player id without a name.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on The Hague All Stars v VCC, match ID 7659585.\n2. At Enter player scores for, pick The Hague All Stars.\n3. In the row of Raad van de, Myrthe I W, set Bowler to Fouw de, Caroline.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659585",
    "edits": [
     {
      "op": "bowler",
@@ -3010,7 +3010,7 @@
       1
      ],
      "bat": 5,
-     "pid": 11193408
+     "pid": 11193377
     }
    ]
   },
