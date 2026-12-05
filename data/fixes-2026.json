@@ -1068,6 +1068,36 @@
    "comment": "Rachel is HCC player, mention her name with between brackets:\n(HCC player)",
    "steps": "Fix for Sat 15 Aug, HCC-VCC Combinatie v Quick (round 5, Inspire Women's Topklasse, match ID 7659528)\nRachel Mountain (HCC-VCC Combinatie) has no Matchcentre profile.\n\n1. Ask the member administration to register Rachel Mountain with the KNCB. When the profile exists, open this helper again and pick the player.\n",
    "edits": []
+  },
+  {
+   "key": "7676652|no-bowler|D Divyam (Qui Vive U13 1) caught \"c\", bowler not recorded.",
+   "saved": "2026-12-05T16:20:34.305Z",
+   "updated": "2026-12-05T16:20:34.305Z",
+   "captain": "Harold",
+   "status": "rv",
+   "matchId": "7676652",
+   "date": "2026-05-17",
+   "team": "VCC U13 2",
+   "opponent": "Qui Vive U13 1",
+   "round": "3",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Bowler missing",
+   "issue": "D Divyam (Qui Vive U13 1) caught \"c\", bowler not recorded.",
+   "fix": "Daniyal Mangon",
+   "comment": "Only bowler with a wicket",
+   "steps": "Fix for Sun 17 May, VCC U13 2 v Qui Vive U13 1 (round 3, U13, match ID 7676652)\nD Divyam (Qui Vive U13 1) caught \"c\", bowler not recorded.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on Qui Vive U13 1 v VCC U13 2, match ID 7676652.\n2. At Enter player scores for, pick Qui Vive U13 1.\n3. In the row of Divyam, Deswal, set Bowler to Mangon, Daniyal.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7676652",
+   "edits": [
+    {
+     "op": "bowler",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 1,
+     "pid": 11850806
+    }
+   ]
   }
  ]
 }
