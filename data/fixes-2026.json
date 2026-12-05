@@ -3849,6 +3849,26 @@
      "v": 1
     }
    ]
+  },
+  {
+   "key": "7659578|bowl-wides|Kampong 133/1: the bowlers' wides add up to 5, the wides in the total are 6.",
+   "saved": "2026-12-05T19:42:34.932Z",
+   "updated": "2026-12-05T19:42:34.932Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659578",
+   "date": "2026-05-09",
+   "team": "VCC Women",
+   "opponent": "Kampong",
+   "round": "3",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Bowlers' wides",
+   "issue": "Kampong 133/1: the bowlers' wides add up to 5, the wides in the total are 6.",
+   "fix": "Correct the card from the scorebook",
+   "comment": "",
+   "steps": "Fix for Sat 9 May, VCC Women v Kampong (round 3, Inspire Women's T20 Topklasse, match ID 7659578)\nKampong 133/1: the bowlers' wides add up to 5, the wides in the total are 6.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n2. At Enter player scores for, pick Kampong.\n3. Compare every batter's runs and the extras with the scorebook and correct them.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n6. At Enter player scores for, pick VCC.\n7. Compare every bowler's figures (R, Wd, Nb) with the scorebook and correct them.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659578",
+   "edits": []
   }
  ]
 }
