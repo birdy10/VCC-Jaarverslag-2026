@@ -875,6 +875,36 @@
      "v": 4
     }
    ]
+  },
+  {
+   "key": "7671513|bat-sum|VCC 3 70/1: batters' runs (60) + extras (15) = 75, not 70.",
+   "saved": "2026-12-05T15:52:57.319Z",
+   "updated": "2026-12-05T15:52:57.319Z",
+   "captain": "Harold",
+   "status": "rv",
+   "matchId": "7671513",
+   "date": "2026-06-27",
+   "team": "VCC 3",
+   "opponent": "VRA 3",
+   "round": "9",
+   "grade": "Tweede Klasse",
+   "side": "VCC",
+   "type": "Batting runs",
+   "issue": "VCC 3 70/1: batters' runs (60) + extras (15) = 75, not 70.",
+   "fix": "One batter −5 runs: Nissar Ali",
+   "comment": "",
+   "steps": "Fix for Sat 27 Jun, VCC 3 v VRA 3 (round 9, Tweede Klasse, match ID 7671513)\nVCC 3 70/1: batters' runs (60) + extras (15) = 75, not 70.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VRA 3 v VCC 3, match ID 7671513.\n2. At Enter player scores for, pick VCC 3.\n3. In the row of Ali, Nissar, set Runs to 34.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7671513",
+   "edits": [
+    {
+     "op": "batRuns",
+     "inn": [
+      "v",
+      1
+     ],
+     "pid": 11756563,
+     "v": 34
+    }
+   ]
   }
  ]
 }
