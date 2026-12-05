@@ -2923,6 +2923,36 @@
      "pid": 11455039
     }
    ]
+  },
+  {
+   "key": "7659578|no-bowler|HD Siegers (Kampong) bowled \"b\", bowler is a player id without a name.",
+   "saved": "2026-12-05T19:01:25.596Z",
+   "updated": "2026-12-05T19:01:25.596Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659578",
+   "date": "2026-05-09",
+   "team": "VCC Women",
+   "opponent": "Kampong",
+   "round": "3",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Bowler missing",
+   "issue": "HD Siegers (Kampong) bowled \"b\", bowler is a player id without a name.",
+   "fix": "Pick the bowler from the team list: Carlijn H van Koolwijk",
+   "comment": "",
+   "steps": "Fix for Sat 9 May, VCC Women v Kampong (round 3, Inspire Women's T20 Topklasse, match ID 7659578)\nHD Siegers (Kampong) bowled \"b\", bowler is a player id without a name.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC v Kampong, match ID 7659578.\n2. At Enter player scores for, pick Kampong.\n3. In the row of Siegers, Heather Diantha D, set Bowler to Koolwijk van, Carlijn H.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659578",
+   "edits": [
+    {
+     "op": "bowler",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 1,
+     "pid": 11193408
+    }
+   ]
   }
  ]
 }
