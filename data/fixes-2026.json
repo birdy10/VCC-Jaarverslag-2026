@@ -3396,6 +3396,35 @@
      "v": 5
     }
    ]
+  },
+  {
+   "key": "7678926|wkts|VCC U15 2 221/7: 6 batters are out, but the total says 7 wickets.",
+   "saved": "2026-12-05T19:36:05.900Z",
+   "updated": "2026-12-05T19:36:05.900Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7678926",
+   "date": "2026-05-17",
+   "team": "VCC U15 2",
+   "opponent": "United CCE -MOP Combinatie U15",
+   "round": "3",
+   "grade": "U15",
+   "side": "VCC",
+   "type": "Wickets",
+   "issue": "VCC U15 2 221/7: 6 batters are out, but the total says 7 wickets.",
+   "fix": "Total wickets 7 → 6",
+   "comment": "",
+   "steps": "Fix for Sun 17 May, VCC U15 2 v United CCE -MOP Combinatie U15 (round 3, U15, match ID 7678926)\nVCC U15 2 221/7: 6 batters are out, but the total says 7 wickets.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on VCC U15 2 v United CCE -MOP Combinatie U15, match ID 7678926.\n2. Go to the innings of VCC U15 2.\n3. Set the wickets to 6.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7678926%26saveok%3D0%26redirect%3D0",
+   "edits": [
+    {
+     "op": "wkts",
+     "inn": [
+      "v",
+      1
+     ],
+     "v": 6
+    }
+   ]
   }
  ]
 }
