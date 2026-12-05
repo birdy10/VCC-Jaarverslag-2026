@@ -3978,6 +3978,37 @@
      "v": 13
     }
    ]
+  },
+  {
+   "key": "7659522|bowl-sum|Quick 345/5: bowlers' runs (337) + byes, leg byes and penalties (7) = 344, not 345.",
+   "saved": "2026-12-05T19:46:25.829Z",
+   "updated": "2026-12-05T19:46:25.829Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659522",
+   "date": "2026-07-18",
+   "team": "HCC-VCC Combinatie",
+   "opponent": "Quick",
+   "round": "2",
+   "grade": "Inspire Women's Topklasse",
+   "side": "VCC",
+   "type": "Bowling runs",
+   "issue": "Quick 345/5: bowlers' runs (337) + byes, leg byes and penalties (7) = 344, not 345.",
+   "fix": "One bowler +1 run conceded: Rachel Mountain",
+   "comment": "",
+   "steps": "Fix for Sat 18 Jul, HCC-VCC Combinatie v Quick (round 2, Inspire Women's Topklasse, match ID 7659522)\nQuick 345/5: bowlers' runs (337) + byes, leg byes and penalties (7) = 344, not 345.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on Quick v HCC-VCC Combinatie, match ID 7659522.\n2. At Enter player scores for, pick HCC-VCC Combinatie.\n3. In the bowling row of Mountain, Rachel, set R to 18.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659522",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": -480354642,
+     "field": "runs",
+     "v": 18
+    }
+   ]
   }
  ]
 }
