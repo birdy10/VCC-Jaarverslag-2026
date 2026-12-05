@@ -3598,6 +3598,46 @@
      "v": 20
     }
    ]
+  },
+  {
+   "key": "7677491|bat-sum|VCC U13 1 183/7: batters' runs (129) + extras (64) = 193, not 183.",
+   "saved": "2026-12-05T19:38:44.803Z",
+   "updated": "2026-12-05T19:38:44.803Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677491",
+   "date": "2026-05-24",
+   "team": "VCC U13 1",
+   "opponent": "HCC U13 1",
+   "round": "4",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Batting runs",
+   "issue": "VCC U13 1 183/7: batters' runs (129) + extras (64) = 193, not 183.",
+   "fix": "Extras: extras total 64 → 54, wides 50 → 40 · One bowler's wides −10: Oscar Ackermans-Jones",
+   "comment": "",
+   "steps": "Fix for Sun 24 May, VCC U13 1 v HCC U13 1 (round 4, U13, match ID 7677491)\nVCC U13 1 183/7: batters' runs (129) + extras (64) = 193, not 183.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on HCC U13 1 v VCC U13 1, match ID 7677491.\n2. Go to the innings of VCC U13 1.\n3. Set Extras to 54, Wides to 40.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on HCC U13 1 v VCC U13 1, match ID 7677491.\n6. At Enter player scores for, pick HCC U13 1.\n7. In the bowling row of Ackermans-Jones, Oscar, set Wd to 11.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7677491%26saveok%3D0%26redirect%3D0\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677491",
+   "edits": [
+    {
+     "op": "extras",
+     "inn": [
+      "v",
+      1
+     ],
+     "E": 54,
+     "w": 40
+    },
+    {
+     "op": "bowl",
+     "inn": [
+      "v",
+      1
+     ],
+     "pid": 11293910,
+     "field": "wides",
+     "v": 11
+    }
+   ]
   }
  ]
 }
