@@ -3729,6 +3729,35 @@
      "v": 1.5
     }
    ]
+  },
+  {
+   "key": "7677526|wkts|VCC U13 1 147/6: 5 batters are out, but the total says 6 wickets.",
+   "saved": "2026-12-05T19:41:15.070Z",
+   "updated": "2026-12-05T19:41:15.070Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677526",
+   "date": "2026-07-10",
+   "team": "VCC U13 1",
+   "opponent": "HCC U13 1",
+   "round": "9",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Wickets",
+   "issue": "VCC U13 1 147/6: 5 batters are out, but the total says 6 wickets.",
+   "fix": "Total wickets 6 → 5",
+   "comment": "",
+   "steps": "Fix for Fri 10 Jul, VCC U13 1 v HCC U13 1 (round 9, U13, match ID 7677526)\nVCC U13 1 147/6: 5 batters are out, but the total says 6 wickets.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on VCC U13 1 v HCC U13 1, match ID 7677526.\n2. Go to the innings of VCC U13 1.\n3. Set the wickets to 5.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7677526%26saveok%3D0%26redirect%3D0",
+   "edits": [
+    {
+     "op": "wkts",
+     "inn": [
+      "v",
+      1
+     ],
+     "v": 5
+    }
+   ]
   }
  ]
 }
