@@ -1098,6 +1098,36 @@
      "pid": 11850806
     }
    ]
+  },
+  {
+   "key": "7677526|no-keeper|O Ackermans-Jones (HCC U13 1) stumped \"st  b O Ganguly\", wicketkeeper not recorded.",
+   "saved": "2026-12-05T16:26:40.420Z",
+   "updated": "2026-12-05T16:26:40.420Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7677526",
+   "date": "2026-07-10",
+   "team": "VCC U13 1",
+   "opponent": "HCC U13 1",
+   "round": "9",
+   "grade": "U13",
+   "side": "VCC",
+   "type": "Wicketkeeper missing",
+   "issue": "O Ackermans-Jones (HCC U13 1) stumped \"st  b O Ganguly\", wicketkeeper not recorded.",
+   "fix": "Pick the wicketkeeper from the team list: Alex Oosterheert",
+   "comment": "Use Substitue as player name ResultsVault would not save the match: please help. No scorebook: this is a best guess.",
+   "steps": "Fix for Fri 10 Jul, VCC U13 1 v HCC U13 1 (round 9, U13, match ID 7677526)\nO Ackermans-Jones (HCC U13 1) stumped \"st  b O Ganguly\", wicketkeeper not recorded.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U13 1 v HCC U13 1, match ID 7677526.\n2. At Enter player scores for, pick HCC U13 1.\n3. In the row of Ackermans-Jones, Oscar, set Fielder to Oosterheert, Alex.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7677526",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 5,
+     "pid": 11756567
+    }
+   ]
   }
  ]
 }
