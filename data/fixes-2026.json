@@ -1028,6 +1028,26 @@
    "comment": "Can't find Resultsvault.\nName it Substitute player",
    "steps": "Fix for Sun 7 Jun, VCC U11 1 v VOC U11 (round 6, U11 HB, match ID 7675292)\nLuca Nicholson (VCC U11 1) has no Matchcentre profile.\n\n1. Ask the member administration to register Luca Nicholson with the KNCB. When the profile exists, open this helper again and pick the player.\n",
    "edits": []
+  },
+  {
+   "key": "7659522|guest|Rachel Mountain (HCC-VCC Combinatie) has no Matchcentre profile.",
+   "saved": "2026-12-05T16:16:39.276Z",
+   "updated": "2026-12-05T16:16:39.276Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659522",
+   "date": "2026-07-18",
+   "team": "HCC-VCC Combinatie",
+   "opponent": "Quick",
+   "round": "2",
+   "grade": "Inspire Women's Topklasse",
+   "side": "VCC",
+   "type": "Players without a Matchcentre profile",
+   "issue": "Rachel Mountain (HCC-VCC Combinatie) has no Matchcentre profile.",
+   "fix": "Rachel Mountain has no Matchcentre profile yet",
+   "comment": "Rachel is HCC player, mention her name with between brackets:\n(HCC player)",
+   "steps": "Fix for Sat 18 Jul, HCC-VCC Combinatie v Quick (round 2, Inspire Women's Topklasse, match ID 7659522)\nRachel Mountain (HCC-VCC Combinatie) has no Matchcentre profile.\n\n1. Ask the member administration to register Rachel Mountain with the KNCB. When the profile exists, open this helper again and pick the player.\n",
+   "edits": []
   }
  ]
 }
