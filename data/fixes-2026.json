@@ -3043,6 +3043,36 @@
      "pid": 11193377
     }
    ]
+  },
+  {
+   "key": "7659590|no-catcher|P Groenewald (Kampong) \"c\": the scorecard text has no catcher.",
+   "saved": "2026-12-05T19:04:10.853Z",
+   "updated": "2026-12-05T19:04:10.853Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7659590",
+   "date": "2026-06-13",
+   "team": "VCC Women",
+   "opponent": "Kampong",
+   "round": "8",
+   "grade": "Inspire Women's T20 Topklasse",
+   "side": "VCC",
+   "type": "Catcher missing",
+   "issue": "P Groenewald (Kampong) \"c\": the scorecard text has no catcher.",
+   "fix": "Pick the catcher from the team list: Leela Meghana Kotha",
+   "comment": "",
+   "steps": "Fix for Sat 13 Jun, VCC Women v Kampong (round 8, Inspire Women's T20 Topklasse, match ID 7659590)\nP Groenewald (Kampong) \"c\": the scorecard text has no catcher.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on Kampong v VCC, match ID 7659590.\n2. At Enter player scores for, pick Kampong.\n3. In the row of Groenewald, Pierette, set Fielder to Kotha, Leela Meghana.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7659590",
+   "edits": [
+    {
+     "op": "fielder",
+     "inn": [
+      "o",
+      1
+     ],
+     "bat": 1,
+     "pid": 12107075
+    }
+   ]
   }
  ]
 }
