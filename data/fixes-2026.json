@@ -2323,6 +2323,37 @@
      "no": 5
     }
    ]
+  },
+  {
+   "key": "7684926|no-fow|M Van Thuijl (VCC U15 2) is out \"ro (U Periyakaruppan)\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:26:55.343Z",
+   "updated": "2026-12-05T18:26:55.343Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7684926",
+   "date": "2026-07-11",
+   "team": "VCC U15 2",
+   "opponent": "Arnhem U15",
+   "round": "6",
+   "grade": "U15",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "M Van Thuijl (VCC U15 2) is out \"ro (U Periyakaruppan)\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 77",
+   "comment": "Guessed fall of wickets, do not use for partnership calculations",
+   "steps": "Fix for Sat 11 Jul, VCC U15 2 v Arnhem U15 (round 6, U15, match ID 7684926)\nM Van Thuijl (VCC U15 2) is out \"ro (U Periyakaruppan)\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U15 2 v Arnhem U15, match ID 7684926.\n2. At Enter player scores for, pick VCC U15 2.\n3. In the row of Van Thuijl, Melle, enter 77 under FOW and 1 in the Num box just before it.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7684926",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 77,
+     "no": 1
+    }
+   ]
   }
  ]
 }
