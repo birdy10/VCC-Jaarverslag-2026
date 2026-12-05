@@ -936,6 +936,32 @@
      "v": 0
     }
    ]
+  },
+  {
+   "key": "7676243|guest-noname|VCC U11 2 has a player entered as \", Apsingekar\", without a real name.",
+   "saved": "2026-12-05T15:54:37.614Z",
+   "updated": "2026-12-05T15:54:37.614Z",
+   "captain": "Harold",
+   "status": "rv",
+   "matchId": "7676243",
+   "date": "2026-06-21",
+   "team": "VCC U11 2",
+   "opponent": "HCC U11 2",
+   "round": "8",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Players without a proper name",
+   "issue": "VCC U11 2 has a player entered as \", Apsingekar\", without a real name.",
+   "fix": "Pick the right player: Shaurya Apsingekar",
+   "comment": "",
+   "steps": "Fix for Sun 21 Jun, VCC U11 2 v HCC U11 2 (round 8, U11 HB, match ID 7676243)\nVCC U11 2 has a player entered as \", Apsingekar\", without a real name.\n\n1. Open Select Teams in ResultsVault and log in if asked. It opens on HCC U11 2 v VCC U11 2, match ID 7676243.\n2. Make sure the team is VCC U11 2.\n3. Under Selected Players, find the guest entry , Apsingekar (it may show as \"Last, First\").\n4. Find Apsingekar, Shaurya under Available Players (type the first name in the search box) and drag it onto that guest's slot.\n5. A Confirm score replacement box opens. On the row , Apsingekar → Apsingekar, Shaurya, choose Move scores, so the runs and wickets go along. Press Confirm.\n6. Press Save.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/rv/selectteam.aspx?matchid=7676243&teamnum=2",
+   "edits": [
+    {
+     "op": "swap",
+     "from": -98496728,
+     "to": 11866028
+    }
+   ]
   }
  ]
 }
