@@ -1229,6 +1229,46 @@
      "v": 0
     }
    ]
+  },
+  {
+   "key": "7695726|bat-sum|VCC LK T20 1 151/4: batters' runs (108) + extras (44) = 152, not 151.",
+   "saved": "2026-12-05T16:48:10.020Z",
+   "updated": "2026-12-05T16:48:10.020Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7695726",
+   "date": "2026-07-01",
+   "team": "VCC LK T20 1",
+   "opponent": "Sparta LK T20 2",
+   "round": "5",
+   "grade": "Lagere Klassen T20",
+   "side": "VCC",
+   "type": "Batting runs",
+   "issue": "VCC LK T20 1 151/4: batters' runs (108) + extras (44) = 152, not 151.",
+   "fix": "Extras: extras total 44 → 43, wides 32 → 31 · One bowler's wides −1: Nidhin C Regi",
+   "comment": "fixed",
+   "steps": "Fix for Wed 1 Jul, VCC LK T20 1 v Sparta LK T20 2 (round 5, Lagere Klassen T20, match ID 7695726)\nVCC LK T20 1 151/4: batters' runs (108) + extras (44) = 152, not 151.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on VCC LK T20 1 v Sparta LK T20 2, match ID 7695726.\n2. Go to the innings of VCC LK T20 1.\n3. Set Extras to 43, Wides to 31.\n4. Press SAVE.\n5. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC LK T20 1 v Sparta LK T20 2, match ID 7695726.\n6. At Enter player scores for, pick Sparta LK T20 2.\n7. In the bowling row of Regi, Nidhin C, set Wd to 8.\n8. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7695726%26saveok%3D0%26redirect%3D0\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7695726",
+   "edits": [
+    {
+     "op": "extras",
+     "inn": [
+      "v",
+      1
+     ],
+     "E": 43,
+     "w": 31
+    },
+    {
+     "op": "bowl",
+     "inn": [
+      "v",
+      1
+     ],
+     "pid": 11692452,
+     "field": "wides",
+     "v": 8
+    }
+   ]
   }
  ]
 }
