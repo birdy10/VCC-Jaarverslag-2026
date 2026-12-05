@@ -3538,6 +3538,35 @@
      "v": 43
     }
    ]
+  },
+  {
+   "key": "7684924|bowl-overs|ACC-Bloemendaal-Hilversum Combinatie U15 167/4: bowlers' overs add up to 27, the innings lasted 25 overs.",
+   "saved": "2026-12-05T19:38:16.302Z",
+   "updated": "2026-12-05T19:38:16.302Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7684924",
+   "date": "2026-05-31",
+   "team": "VCC U15 2",
+   "opponent": "ACC-Bloemendaal-Hilversum Combinatie U15",
+   "round": "5",
+   "grade": "U15",
+   "side": "VCC",
+   "type": "Bowling overs",
+   "issue": "ACC-Bloemendaal-Hilversum Combinatie U15 167/4: bowlers' overs add up to 27, the innings lasted 25 overs.",
+   "fix": "Innings overs 25 → 27",
+   "comment": "",
+   "steps": "Fix for Sun 31 May, VCC U15 2 v ACC-Bloemendaal-Hilversum Combinatie U15 (round 5, U15, match ID 7684924)\nACC-Bloemendaal-Hilversum Combinatie U15 167/4: bowlers' overs add up to 27, the innings lasted 25 overs.\n\n1. Open Enter Match Results in ResultsVault and log in if asked. It opens on VCC U15 2 v ACC-Bloemendaal-Hilversum Combinatie U15, match ID 7684924.\n2. Go to the innings of ACC-Bloemendaal-Hilversum Combinatie U15.\n3. Set the overs of the innings to 27.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2Fmatchscores.aspx%3Fmatchid%3D7684924%26saveok%3D0%26redirect%3D0",
+   "edits": [
+    {
+     "op": "overs",
+     "inn": [
+      "o",
+      1
+     ],
+     "v": 27
+    }
+   ]
   }
  ]
 }
