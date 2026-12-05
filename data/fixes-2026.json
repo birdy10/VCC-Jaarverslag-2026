@@ -1011,8 +1011,8 @@
   },
   {
    "key": "7675292|guest|Luca Nicholson (VCC U11 1) has no Matchcentre profile.",
-   "saved": "2026-12-05T16:13:57.042Z",
-   "updated": "2026-12-05T16:13:57.042Z",
+   "saved": "2026-12-05T16:14:19.095Z",
+   "updated": "2026-12-05T16:14:19.095Z",
    "captain": "Harold",
    "status": "saved",
    "matchId": "7675292",
@@ -1025,7 +1025,7 @@
    "type": "Players without a Matchcentre profile",
    "issue": "Luca Nicholson (VCC U11 1) has no Matchcentre profile.",
    "fix": "Luca Nicholson has no Matchcentre profile yet",
-   "comment": "Can't find Resultsvault",
+   "comment": "Can't find Resultsvault.\nName it Substitute player",
    "steps": "Fix for Sun 7 Jun, VCC U11 1 v VOC U11 (round 6, U11 HB, match ID 7675292)\nLuca Nicholson (VCC U11 1) has no Matchcentre profile.\n\n1. Ask the member administration to register Luca Nicholson with the KNCB. When the profile exists, open this helper again and pick the player.\n",
    "edits": []
   }
