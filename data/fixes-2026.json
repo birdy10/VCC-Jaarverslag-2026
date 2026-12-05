@@ -1269,6 +1269,814 @@
      "v": 8
     }
    ]
+  },
+  {
+   "key": "7675245|no-fow|A Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.602Z",
+   "updated": "2026-12-05T18:24:50.602Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "A Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675245|no-fow|N Monga (VCC U11 1) is out \"ro\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.603Z",
+   "updated": "2026-12-05T18:24:50.603Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "N Monga (VCC U11 1) is out \"ro\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675245|no-fow|AM Gokul (VCC U11 1) is out \"b M Sharma\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.603Z",
+   "updated": "2026-12-05T18:24:50.603Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "AM Gokul (VCC U11 1) is out \"b M Sharma\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675245|no-fow|T Patil (VCC U11 1) is out \"b AA Goswami\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.603Z",
+   "updated": "2026-12-05T18:24:50.603Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "T Patil (VCC U11 1) is out \"b AA Goswami\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675245|no-fow|A Patil (VCC U11 1) is out \"b C Stemmet\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.603Z",
+   "updated": "2026-12-05T18:24:50.603Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "A Patil (VCC U11 1) is out \"b C Stemmet\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675245|no-fow|S Jeeva (VCC U11 1) is out \"b\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.603Z",
+   "updated": "2026-12-05T18:24:50.603Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "S Jeeva (VCC U11 1) is out \"b\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675245|no-fow|D Srinivas (VCC U11 1) is out \"b M Rajagopalan\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.603Z",
+   "updated": "2026-12-05T18:24:50.603Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "D Srinivas (VCC U11 1) is out \"b M Rajagopalan\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
+  },
+  {
+   "key": "7675245|no-fow|P Pathak (VCC U11 1) is out \"b P Chaudhari\", but has no fall-of-wicket score.",
+   "saved": "2026-12-05T18:24:50.603Z",
+   "updated": "2026-12-05T18:24:50.603Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7675245",
+   "date": "2026-05-17",
+   "team": "VCC U11 1",
+   "opponent": "VCC U11 1",
+   "round": "3",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Fall of wicket",
+   "issue": "P Pathak (VCC U11 1) is out \"b P Chaudhari\", but has no fall-of-wicket score.",
+   "fix": "From the scorebook: 1st 37, 2nd 50, 3rd 55, 4th 60, 5th 70, 6th 80, 7th 90, 8th 111",
+   "comment": "Guessed fall of wickets",
+   "steps": "Fix for Sun 17 May, VCC U11 1 v VCC U11 1 (round 3, U11 HB, match ID 7675245)\nA Apsingekar (VCC U11 1) is out \"b A Gupta\", but has no fall-of-wicket score.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VCC U11 1 v VCC U11 1, match ID 7675245.\n2. At Enter player scores for, pick VCC U11 1.\n3. In the row of Srinivas, Dev, enter 37 under FOW and 1 in the Num box just before it.\n4. In the row of Patil, Trisha, enter 50 under FOW and 2 in the Num box just before it.\n5. In the row of Apsingekar, Arya, enter 55 under FOW and 3 in the Num box just before it.\n6. In the row of Gokul, Atharva M, enter 60 under FOW and 4 in the Num box just before it.\n7. In the row of Pathak, Priyank, enter 70 under FOW and 5 in the Num box just before it.\n8. In the row of Jeeva, Sibelle, enter 80 under FOW and 6 in the Num box just before it.\n9. In the row of Patil, Aashay, enter 90 under FOW and 7 in the Num box just before it.\n10. In the row of Monga, Niswarth, enter 111 under FOW and 8 in the Num box just before it.\n11. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7675245",
+   "edits": [
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 10,
+     "v": 37,
+     "no": 1
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 5,
+     "v": 50,
+     "no": 2
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 0,
+     "v": 55,
+     "no": 3
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 4,
+     "v": 60,
+     "no": 4
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 11,
+     "v": 70,
+     "no": 5
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 9,
+     "v": 80,
+     "no": 6
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 6,
+     "v": 90,
+     "no": 7
+    },
+    {
+     "op": "fow",
+     "inn": [
+      "v",
+      1
+     ],
+     "bat": 3,
+     "v": 111,
+     "no": 8
+    }
+   ]
   }
  ]
 }
