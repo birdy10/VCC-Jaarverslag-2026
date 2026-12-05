@@ -2613,6 +2613,26 @@
    "comment": "Luca Nicholson has no Matchcentre profile yet. \nUse as player name: Substitute player",
    "steps": "Fix for Sun 21 Jun, VCC U11 1 v RCC U11 (round 8, U11 HB, match ID 7676246)\nLuca Nicholson (VCC U11 1) has no Matchcentre profile.\n\n1. Ask the member administration to register Luca Nicholson with the KNCB. When the profile exists, open this helper again and pick the player.\n",
    "edits": []
+  },
+  {
+   "key": "7687621|guest|Luca Nicholson (VCC U11 1) has no Matchcentre profile.",
+   "saved": "2026-12-05T18:38:40.014Z",
+   "updated": "2026-12-05T18:38:40.014Z",
+   "captain": "Harold",
+   "status": "saved",
+   "matchId": "7687621",
+   "date": "2026-06-28",
+   "team": "VCC U11 1",
+   "opponent": "Quick U11",
+   "round": "9",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Players without a Matchcentre profile",
+   "issue": "Luca Nicholson (VCC U11 1) has no Matchcentre profile.",
+   "fix": "Luca Nicholson has no Matchcentre profile yet",
+   "comment": "Luca Nicholson has no Matchcentre profile yet. \nUse as player name: Substitute player",
+   "steps": "Fix for Sun 28 Jun, VCC U11 1 v Quick U11 (round 9, U11 HB, match ID 7687621)\nLuca Nicholson (VCC U11 1) has no Matchcentre profile.\n\n1. Ask the member administration to register Luca Nicholson with the KNCB. When the profile exists, open this helper again and pick the player.\n",
+   "edits": []
   }
  ]
 }
