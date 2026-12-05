@@ -905,6 +905,37 @@
      "v": 34
     }
    ]
+  },
+  {
+   "key": "7671513|bowl-wides|VRA 3 68/10: the bowlers' wides add up to 8, the wides in the total are 1.",
+   "saved": "2026-12-05T15:53:09.243Z",
+   "updated": "2026-12-05T15:53:09.243Z",
+   "captain": "Harold",
+   "status": "rv",
+   "matchId": "7671513",
+   "date": "2026-06-27",
+   "team": "VCC 3",
+   "opponent": "VRA 3",
+   "round": "9",
+   "grade": "Tweede Klasse",
+   "side": "VCC",
+   "type": "Bowlers' wides",
+   "issue": "VRA 3 68/10: the bowlers' wides add up to 8, the wides in the total are 1.",
+   "fix": "One bowler's wides −7: Shujat Ali",
+   "comment": "",
+   "steps": "Fix for Sat 27 Jun, VCC 3 v VRA 3 (round 9, Tweede Klasse, match ID 7671513)\nVRA 3 68/10: the bowlers' wides add up to 8, the wides in the total are 1.\n\n1. Open Enter Player Scores in ResultsVault and log in if asked. It opens on VRA 3 v VCC 3, match ID 7671513.\n2. At Enter player scores for, pick VCC 3.\n3. In the bowling row of Ali, Shujat, set Wd to 0.\n4. Press SAVE.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/framehost.aspx?fhid=%2Fcommon%2Fpages%2Fadmin%2Frv%2Fcricket%2FEnterPlayerScores.aspx%3Fmatchid%3D7671513",
+   "edits": [
+    {
+     "op": "bowl",
+     "inn": [
+      "o",
+      1
+     ],
+     "pid": 11756564,
+     "field": "wides",
+     "v": 0
+    }
+   ]
   }
  ]
 }
