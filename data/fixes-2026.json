@@ -2567,6 +2567,32 @@
      "to": 11866028
     }
    ]
+  },
+  {
+   "key": "7687617|guest|Arya Apsingekar (VCC U11 2) has no Matchcentre profile.",
+   "saved": "2026-12-05T18:37:11.176Z",
+   "updated": "2026-12-05T18:37:11.176Z",
+   "captain": "Harold",
+   "status": "rv",
+   "matchId": "7687617",
+   "date": "2026-06-28",
+   "team": "VCC U11 2",
+   "opponent": "HCC U11 1",
+   "round": "9",
+   "grade": "U11 HB",
+   "side": "VCC",
+   "type": "Players without a Matchcentre profile",
+   "issue": "Arya Apsingekar (VCC U11 2) has no Matchcentre profile.",
+   "fix": "Pick the right player: Shaurya Apsingekar",
+   "comment": "",
+   "steps": "Fix for Sun 28 Jun, VCC U11 2 v HCC U11 1 (round 9, U11 HB, match ID 7687617)\nArya Apsingekar (VCC U11 2) has no Matchcentre profile.\n\n1. Open Select Teams in ResultsVault and log in if asked. It opens on VCC U11 2 v HCC U11 1, match ID 7687617.\n2. Make sure the team is VCC U11 2.\n3. Under Selected Players, find the guest entry Arya Apsingekar (it may show as \"Last, First\").\n4. Find Apsingekar, Shaurya under Available Players (type the first name in the search box) and drag it onto that guest's slot.\n5. A Confirm score replacement box opens. On the row Arya Apsingekar → Apsingekar, Shaurya, choose Move scores, so the runs and wickets go along. Press Confirm.\n6. Press Save.\n\nhttps://admin-cricket.resultsvault.co.uk/common/pages/admin/rv/selectteam.aspx?matchid=7687617&teamnum=1",
+   "edits": [
+    {
+     "op": "swap",
+     "from": -324803608,
+     "to": 11866028
+    }
+   ]
   }
  ]
 }
