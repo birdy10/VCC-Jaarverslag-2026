@@ -295,6 +295,7 @@ table.po tbody tr:first-child td { font-weight: 400; }
 .mixtbl table { table-layout: fixed; width: 100%; }
 .mixtbl th:nth-child(1) { width: 19%; } .mixtbl th:nth-child(2) { width: 9%; } .mixtbl th:nth-child(3) { width: 8%; }
 .mixtbl td.n, .mixtbl th.n { text-align: right; }
+.mixtbl td.bar { background-position: right 3px center; background-size: calc(var(--w) * .94) 22px; background-position: right 3px top 9px; }
 .mbv { display: block; } .mbb { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: var(--grid); overflow: hidden; } .mbb i { display: block; height: 100%; border-radius: 3px; }
 .ti { display: inline-block; width: 1em; height: 1em; margin-left: .4em; vertical-align: -.12em; font-size: 1em; line-height: 1; font-style: normal; text-transform: none; }
 .pf-t.span2 { grid-column: span 2; } .pf-t.span2 b { font-size: 16px; line-height: 1.35; margin-top: 4px; }
@@ -1628,8 +1629,8 @@ footer p { margin: 0; max-width: 90ch; }
     const rr = state.player ? V.apply(S, Object.assign(filter(), { player: null })) : r;
     const by = new Map();
     rr.bat.filter(b => b.side === 'v').forEach(b => {
-      const e = by.get(b.pid) || { pid: b.pid, runs: 0, f: 0, s: 0, teams: new Map() };
-      e.runs += b.runs; e.f += (b.fours || 0) * 4; e.s += (b.sixes || 0) * 6;
+      const e = by.get(b.pid) || { pid: b.pid, runs: 0, f: 0, s: 0, fc: 0, sc: 0, teams: new Map() };
+      e.runs += b.runs; e.f += (b.fours || 0) * 4; e.s += (b.sixes || 0) * 6; e.fc += b.fours || 0; e.sc += b.sixes || 0;
       const t = b.m.teamObj.label; e.teams.set(t, (e.teams.get(t) || 0) + 1);
       return by.set(b.pid, e);
     });
@@ -1663,17 +1664,15 @@ footer p { margin: 0; max-width: 90ch; }
   function runMixCard(r) {
     const lim = topOpts(), rows = runMix(r).filter(e => e.runs >= state.mixMin);
     const pc = x => `${n1(x)}%`;
-    const mxs = { pR: Math.max(1, ...rows.map(e => e.pR)), pF: Math.max(1, ...rows.map(e => e.pF)), pS: Math.max(1, ...rows.map(e => e.pS)) };
-    const pcell = (k, cls) => x => `<span class="mbv">${pc(x[k])}</span><span class="mbb"><i class="${cls}" style="width:${(x[k] / mxs[k] * 100).toFixed(1)}%"></i></span>`;
     const t = table('runmix', [
       C.player('Batter'), { k: 'team', label: 'Team', get: x => x.team, html: x => `<span class="ctx" style="margin:0">${esc(x.team)}</span>` },
       C.num('runs', 'Runs', x => x.runs, { title: 'Total runs' }),
-      C.num('pS', '6s %', x => x.pS, { title: 'Share of runs from sixes', html: pcell('pS', 's2'), text: x => pc(x.pS) }),
-      C.num('rS', '6s runs', x => x.s, { title: 'Runs from sixes' }),
-      C.num('pF', '4s %', x => x.pF, { title: 'Share of runs from fours', html: pcell('pF', 's3'), text: x => pc(x.pF) }),
-      C.num('rF', '4s runs', x => x.f, { title: 'Runs from fours' }),
-      C.num('pR', '1s-3s %', x => x.pR, { title: 'Share of runs from ones, twos and threes', html: pcell('pR', 's1'), text: x => pc(x.pR) }),
-      C.num('rR', '1s-3s runs', x => x.runs - x.f - x.s, { title: 'Runs from ones, twos and threes' }),
+      C.num('rR', '1s-3s runs', x => x.runs - x.f - x.s, { title: 'Runs from ones, twos and threes (the scorecard does not split them)' }),
+      C.num('cF', '4s', x => x.fc, { title: 'Number of fours' }),
+      C.num('cS', '6s', x => x.sc, { title: 'Number of sixes' }),
+      C.num('pR', '1s-3s %', x => x.pR, { title: 'Share of runs from ones, twos and threes', html: x => pc(x.pR), text: x => pc(x.pR), bar: true }),
+      C.num('pF', '4s %', x => x.pF, { title: 'Share of runs from fours', html: x => pc(x.pF), text: x => pc(x.pF), bar: true }),
+      C.num('pS', '6s %', x => x.pS, { title: 'Share of runs from sixes', html: x => pc(x.pS), text: x => pc(x.pS), bar: true }),
     ], rows, { sort: { k: 'pS', dir: -1, tie: (a, b) => b.pF - a.pF }, limit: lim, title: 'Run mix', what: 'the run mix per batter', empty: `No batter has ${state.mixMin} runs yet.` });
     return `<section class="card" id="runmix"><div class="card-head"><h2>Run mix${IC.bat}</h2><div class="head-tools">${seg('mixMin', [[50, '50+ runs'], [100, '100+ runs'], [200, '200+ runs']], state.mixMin, 'Minimum runs', 'sm')}${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('runmix', 'Copy section')}</div></div>
       <p class="sub">How each batter's runs were made: ones, twos and threes together (the scorecard does not split them), fours and sixes. Click a column to rank by it. Sorted on sixes first, then fours.</p><div class="mixtbl">${t}</div></section>`;
