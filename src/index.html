@@ -1694,11 +1694,13 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   }
 
   // Wagon wheel (test): shot_angle / shot_length of one 2024 match from the ball-by-ball endpoint.
-  // Orientation as in the usual wagon wheel: batter at the top end of the pitch, 0 degrees = behind the batter, 180 = straight down the pitch,
-  // clockwise; off side on the left for a right-hander. Length is measured from the centre of the field (60 m boundary).
-  // Handedness is not in the Matchcentre data, so every batter is drawn as a right-hander.
-  const WW = { on: { 1: true, 2: true, 3: true, 4: true, 6: true, 0: false, wkt: true }, k: null, pid: null, anim: null, timer: null, speed: 1 };
-  const WW_ZONES = 8;
+  // Orientation: batter at the top end of the pitch, 0 degrees = behind the batter, 180 = straight down the pitch, clockwise; for a right-hander
+  // the off side is on the left. Length is measured from the centre of the field (60 m boundary). Handedness is not in the Matchcentre data:
+  // the user switches it (the picture is mirrored for a left-hander).
+  const WW = { on: { 1: true, 2: true, 3: true, 4: true, 6: true, 0: false, wkt: true }, k: null, pid: null, anim: null, timer: null, speed: 1, hand: 'R', hz: null };
+  const WW_EV = { 1001: 'WICKET', 1002: 'FOUR', 1003: 'SIX', 1004: 'MILESTONE', 1005: 'FIFTY', 1006: 'WICKET' };
+  const wwAng = b => (WW.hand === 'L' ? (360 - b.a) % 360 : b.a);
+  const wwZone = b => Math.floor(wwAng(b) / 45);
   function wagonBalls(pid) { const W = (window.VCC_JV || {}).wagon; return W ? W.balls.filter(b => b.p === pid || b.d === pid) : []; }
   function wagonSvg(bs, k, big) {
     const S = 400, C = 200, R = 172, half = 26, O = [C, C - half], rad = a => a * Math.PI / 180;
@@ -1707,58 +1709,102 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const at = (a, r) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
     let lines = '', wk = '', n = 0;
     bs.slice(0, k).forEach((b, i) => {
-      if (b.d && b.d === WW.pid && WW.on.wkt) { const [x, y] = b.a != null ? at(b.a, b.r >= 4 ? R : Math.min(b.l, 60) / 60 * R) : [O[0], O[1] + 12]; wk += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#c0392b" stroke="#fff" stroke-width="2"><title>Wicket, over ${b.o}.${b.n}</title></circle>`; }
+      if (b.d && b.d === WW.pid && WW.on.wkt) { const [x, y] = b.a != null ? at(wwAng(b), b.r >= 4 ? R : Math.min(b.l, 60) / 60 * R) : [O[0], O[1] + 12]; wk += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#c0392b" stroke="#fff" stroke-width="2" data-i="${i}" style="cursor:pointer"><title>Wicket, over ${b.o}.${b.n}</title></circle>`; }
       if (b.p !== WW.pid || b.a == null || !WW.on[grp(b.r)]) return;
-      const g = grp(b.r), last = i === k - 1, len = g === 6 ? R + 14 : g === 4 ? R : Math.min(b.l, 60) / 60 * R, [x, y] = at(b.a, len);
-      let d = `M${O[0]} ${O[1]} L${x.toFixed(1)} ${y.toFixed(1)}`;
-      if (g === 6) { const mx = (O[0] + x) / 2, my = (O[1] + y) / 2, dx = x - O[0], dy = y - O[1], L = Math.hypot(dx, dy) || 1, off = L * .2; d = `M${O[0]} ${O[1]} Q${(mx - dy / L * off).toFixed(1)} ${(my + dx / L * off).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; }
+      const g = grp(b.r), last = i === k - 1, len = g === 6 ? R + 14 : g === 4 ? R : Math.min(b.l, 60) / 60 * R, [x, y] = at(wwAng(b), len);
+      const d = `M${O[0]} ${O[1]} L${x.toFixed(1)} ${y.toFixed(1)}`, dim = WW.hz != null && wwZone(b) !== WW.hz;
       const grow = WW.anim === 'all' || (WW.anim === 'last' && last);
-      lines += `<path d="${d}" pathLength="1" fill="none" stroke="${col(b.r)}" stroke-linecap="round" stroke-width="${last ? 3.4 : g >= 4 ? 2.2 : 1.4}" opacity="${last ? 1 : b.r > 0 ? .8 : .4}"${grow ? ` class="ww-grow" style="animation-delay:${WW.anim === 'all' ? Math.min(n * 14, 900) : 0}ms"` : ''}><title>${b.r} run(s), over ${b.o}.${b.n}</title></path>`; n++;
+      lines += `<path d="${d}" pathLength="1" fill="none" stroke="${col(b.r)}" stroke-linecap="round" stroke-width="${last ? 3.4 : g >= 4 ? 2.2 : 1.4}" opacity="${dim ? .1 : last ? 1 : b.r > 0 ? .8 : .4}" pointer-events="none"${grow ? ` class="ww-grow" style="animation-delay:${WW.anim === 'all' ? Math.min(n * 14, 900) : 0}ms"` : ''}/>` +
+        (big ? `<path d="${d}" fill="none" stroke="transparent" stroke-width="11" data-i="${i}" style="cursor:pointer"><title>${esc(b.t)} (over ${b.o}.${b.n}). Click to go to this ball.</title></path>` : '');
+      n++;
     });
-    const head = big ? `<text x="8" y="16" font-size="15" font-weight="700" fill="#6a7090">OFF SIDE</text>` : '';
-    return `<svg viewBox="0 0 ${S} ${S + (big ? 26 : 0)}" ${big ? 'style="height:100%;width:auto;max-width:48%;min-height:0"' : 'width="300" height="300"'} role="img" aria-label="Wagon wheel">${head}<g transform="translate(0,${big ? 26 : 0})"><circle cx="${C}" cy="${C}" r="${R}" fill="#eaf3e6" stroke="#7fa07f" stroke-width="${big ? 3 : 1}"/><circle cx="${C}" cy="${C}" r="${R / 2}" fill="none" stroke="#9ab59a" stroke-dasharray="3 3"/><rect x="${C - 5}" y="${C - half}" width="10" height="${half * 2}" rx="2" fill="#d9c7a0"/>${lines}${wk}</g></svg>`;
+    const L = WW.hand === 'L' ? 'LEG SIDE' : 'OFF SIDE';
+    const head = big ? `<text x="8" y="16" font-size="15" font-weight="700" fill="#6a7090">${L}</text>` : '';
+    return `<svg viewBox="0 0 ${S} ${S + (big ? 26 : 0)}" ${big ? 'style="height:100%;width:auto;max-width:100%;min-height:0"' : 'width="300" height="300"'} role="img" aria-label="Wagon wheel">${head}<g transform="translate(0,${big ? 26 : 0})"><circle cx="${C}" cy="${C}" r="${R}" fill="#eaf3e6" stroke="#7fa07f" stroke-width="${big ? 3 : 1}"/><circle cx="${C}" cy="${C}" r="${R / 2}" fill="none" stroke="#9ab59a" stroke-dasharray="3 3"/><rect x="${C - 5}" y="${C - half}" width="10" height="${half * 2}" rx="2" fill="#d9c7a0"/>${lines}${wk}</g></svg>`;
   }
-  // Scoring zones: runs per 45 degree sector up to ball k (same timeline as the wheel).
+  // Scoring zones: runs per 45 degree sector up to ball k (same timeline as the wheel). Hover a zone to light up its balls in the timeline.
   function zonesSvg(bs, k) {
-    const S = 400, C = 200, R = 172, rad = a => a * Math.PI / 180, z = Array(WW_ZONES).fill(0);
-    for (const b of bs.slice(0, k)) if (b.p === WW.pid && b.a != null && b.r > 0) z[Math.floor((b.a % 360) / 45)] += b.r;
+    const S = 400, C = 200, R = 172, rad = a => a * Math.PI / 180, z = Array(8).fill(0);
+    for (const b of bs.slice(0, k)) if (b.p === WW.pid && b.a != null && b.r > 0) z[wwZone(b)] += b.r;
     const mx = Math.max(1, ...z), tot = z.reduce((t, v) => t + v, 0);
     const mix = f => { const a = [230, 233, 242], c = [43, 58, 140]; return `rgb(${a.map((v, i) => Math.round(v + (c[i] - v) * f)).join(',')})`; };
     const pt = (a, r) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
     let out = '';
     z.forEach((v, i) => {
       const a0 = i * 45, [x0, y0] = pt(a0, R), [x1, y1] = pt(a0 + 45, R), f = v / mx, [lx, ly] = pt(a0 + 22.5, R * .64);
-      out += `<path d="M${C} ${C} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${mix(f)}" stroke="#fff" stroke-width="3"><title>${v} runs${tot ? ` (${Math.round(v / tot * 100)}%)` : ''}</title></path>` +
-        `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="700" fill="${f > .55 ? '#fff' : '#3a4060'}">${v}</text>` +
-        (tot && v ? `<text x="${lx.toFixed(1)}" y="${(ly + 22).toFixed(1)}" text-anchor="middle" font-size="14" fill="${f > .55 ? '#e6e9f2' : '#6a7090'}">${Math.round(v / tot * 100)}%</text>` : '');
+      out += `<path data-z="${i}" d="M${C} ${C} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${mix(f)}" stroke="${WW.hz === i ? '#c0392b' : '#fff'}" stroke-width="${WW.hz === i ? 5 : 3}" style="cursor:pointer"><title>${v} runs${tot ? ` (${Math.round(v / tot * 100)}%)` : ''}</title></path>` +
+        `<text pointer-events="none" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="700" fill="${f > .55 ? '#fff' : '#3a4060'}">${v}</text>` +
+        (tot && v ? `<text pointer-events="none" x="${lx.toFixed(1)}" y="${(ly + 22).toFixed(1)}" text-anchor="middle" font-size="14" fill="${f > .55 ? '#e6e9f2' : '#6a7090'}">${Math.round(v / tot * 100)}%</text>` : '');
     });
-    return `<svg viewBox="0 0 ${S} ${S + 26}" style="height:100%;width:auto;max-width:48%;min-height:0" role="img" aria-label="Scoring zones"><text x="${S - 8}" y="16" text-anchor="end" font-size="15" font-weight="700" fill="#6a7090">LEG SIDE</text><g transform="translate(0,26)">${out}<rect x="${C - 11}" y="${C - 26}" width="22" height="52" rx="3" fill="#fff"/></g></svg>`;
+    const L = WW.hand === 'L' ? 'OFF SIDE' : 'LEG SIDE';
+    return `<svg viewBox="0 0 ${S} ${S + 26}" style="height:100%;width:auto;max-width:100%;min-height:0" role="img" aria-label="Scoring zones"><text x="${S - 8}" y="16" text-anchor="end" font-size="15" font-weight="700" fill="#6a7090">${L}</text><g transform="translate(0,26)">${out}<rect pointer-events="none" x="${C - 11}" y="${C - 26}" width="22" height="52" rx="3" fill="#fff"/></g></svg>`;
   }
-  // Runs over the timeline: cumulative runs per ball, marker at ball k, red tick at a wicket.
+  // Timeline: bars = runs per ball, line = cumulative runs, marker = ball k, red tick = wicket. Hovering a zone lights up its balls.
   function wagonChart(bs, k) {
-    const n = bs.length, W = 1000, H = 64; let cum = 0; const ys = [0];
+    const n = bs.length, W = 1000, H = 92; let cum = 0; const ys = [0];
     for (const b of bs) { if (b.p === WW.pid) cum += b.r; ys.push(cum); }
-    const mx = Math.max(1, cum), X = i => i / n * W, Y = v => H - 4 - v / mx * (H - 10);
+    const mx = Math.max(1, cum), X = i => i / n * W, Y = v => H - 4 - v / mx * (H - 14), bw = Math.max(2, W / n * .72);
     const pts = ys.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    const wk = bs.map((b, i) => (b.d === WW.pid ? `<line x1="${X(i + 1)}" x2="${X(i + 1)}" y1="2" y2="${H}" stroke="#c0392b" stroke-width="3" vector-effect="non-scaling-stroke"/>` : '')).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block"><polygon points="0,${H} ${pts} ${W},${H}" fill="#2b3a8c" opacity=".10"/><polyline points="${pts}" fill="none" stroke="#2b3a8c" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".35"/><clipPath id="ww-cl"><rect x="0" y="0" width="${X(k)}" height="${H}"/></clipPath><polyline points="${pts}" fill="none" stroke="#2b3a8c" stroke-width="3" vector-effect="non-scaling-stroke" clip-path="url(#ww-cl)"/>${wk}<line x1="${X(k)}" x2="${X(k)}" y1="0" y2="${H}" stroke="#2b3a8c" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+    const col = r => r >= 6 ? '#c0392b' : r >= 4 ? '#2e8b57' : '#2b3a8c';
+    let bars = '', wk = '';
+    bs.forEach((b, i) => {
+      if (b.p === WW.pid && b.r > 0) {
+        const h = Math.min(b.r, 6) / 6 * (H - 10), hz = WW.hz != null, on = hz ? b.a != null && wwZone(b) === WW.hz : true;
+        bars += `<rect x="${(X(i) + (W / n - bw) / 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col(b.r)}" opacity="${hz ? (on ? 1 : .12) : i < k ? .85 : .3}"/>`;
+      }
+      if (b.d === WW.pid) wk += `<line x1="${X(i + 1)}" x2="${X(i + 1)}" y1="2" y2="${H}" stroke="#c0392b" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block;cursor:pointer" data-chart><polyline points="${pts}" fill="none" stroke="#2b3a8c" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".35"/>${bars}${wk}<line x1="${X(k)}" x2="${X(k)}" y1="0" y2="${H}" stroke="#2b3a8c" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function wagonFeed(bs, k, hasVideo) {
+    const rows = [];
+    for (let i = k - 1; i >= 0 && rows.length < 9; i--) {
+      const b = bs[i], ev = (b.e || []).filter(e => WW_EV[e]).map(e => WW_EV[e]), hl = hasVideo && (b.p === WW.pid || b.d === WW.pid) && ev.length;
+      const badge = b.d === WW.pid ? '<b style="color:#c0392b">W</b>' : `<b style="color:${b.r >= 6 ? '#c0392b' : b.r >= 4 ? '#2e8b57' : b.r ? '#2b3a8c' : '#9aa0b4'}">${b.r || '·'}</b>`;
+      rows.push(`<div data-i="${i}" style="display:grid;grid-template-columns:44px 1fr;gap:6px;padding:6px 8px;border-radius:10px;cursor:pointer;${i === k - 1 ? 'background:#eef0fa;' : 'opacity:.75;'}"><span class="sub">${b.o}.${b.n} ${badge}</span><span style="font-size:13px;line-height:1.3">${esc(b.t)}${ev.length ? ` <span class="rec-new" style="margin-left:2px">${[...new Set(ev)].join(' · ')}</span>` : ''}${hl ? ` <a href="#" data-hl="${i}" style="white-space:nowrap">▶ Highlight</a>` : ''}</span></div>`);
+    }
+    return `<div class="sub" style="font-weight:700;margin-bottom:4px">Ball by ball</div>${rows.join('') || '<div class="sub">Before the first ball.</div>'}`;
   }
   function wagonCard(pid) {
     const W = (window.VCC_JV || {}).wagon; if (!W) return '';
     const bs = wagonBalls(pid).filter(b => b.p === pid && b.a != null); if (!bs.length) return '';
-    WW.pid = pid; const an = WW.anim; WW.anim = null;
-    const svg = wagonSvg(wagonBalls(pid), 9999, false); WW.anim = an;
+    WW.pid = pid; const an = WW.anim, hz = WW.hz; WW.anim = null; WW.hz = null;
+    const svg = wagonSvg(wagonBalls(pid), 9999, false); WW.anim = an; WW.hz = hz;
     const when = new Date(W.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    return `<div class="pf-c wide" data-ww="${pid}" style="cursor:zoom-in" tabindex="0" role="button" aria-label="Open the wagon wheel full screen"><h3>Wagon wheel (test)${IC.bat}</h3><p class="pf-sub">${esc(W.home)} v ${esc(W.away)}, ${when}. ${bs.length} balls with shot data. Click to enlarge, with timeline, autoplay, scoring zones and filters.</p><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}</div></div>`;
+    return `<div class="pf-c wide" data-ww="${pid}" style="cursor:zoom-in" tabindex="0" role="button" aria-label="Open the wagon wheel full screen"><h3>Wagon wheel (test)${IC.bat}</h3><p class="pf-sub">${esc(W.home)} v ${esc(W.away)}, ${when}. ${bs.length} balls with shot data. Click to enlarge, with timeline, autoplay, scoring zones, ball by ball and highlights.</p><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}</div></div>`;
   }
   function wagonClose() {
-    clearInterval(WW.timer); WW.timer = null; const ov = document.getElementById('ww-pop');
-    if (ov) { document.removeEventListener('keydown', ov._esc); ov.remove(); }
+    clearTimeout(WW.timer); WW.timer = null; const hl = document.getElementById('ww-hl'); if (hl) hl.remove();
+    const ov = document.getElementById('ww-pop'); if (ov) { document.removeEventListener('keydown', ov._esc); ov.remove(); }
     document.documentElement.style.overflow = '';
+  }
+  // Highlight popup: the YouTube recording of the match at the time of the ball (ball_time minus recording start). Previous/next step through this batter's highlight balls.
+  function wagonHighlight(bs, i0) {
+    const W = (window.VCC_JV || {}).wagon, V0 = W.video; if (!V0) return;
+    const hls = bs.map((b, i) => [b, i]).filter(([b]) => (b.p === WW.pid || b.d === WW.pid) && (b.e || []).some(e => WW_EV[e])).map(([, i]) => i);
+    let pos = Math.max(0, hls.indexOf(i0)); let hl = document.getElementById('ww-hl'); if (hl) hl.remove();
+    hl = document.createElement('div'); hl.id = 'ww-hl';
+    hl.style.cssText = 'position:fixed;inset:0;z-index:1100;background:rgba(10,12,30,.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:6vh 6vw';
+    hl.innerHTML = '<div id="ww-hlbox" style="background:#fff;border-radius:22px;box-shadow:0 24px 80px rgba(10,12,30,.5);width:min(100%,1100px);padding:18px 22px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b id="ww-hlt" style="font-size:18px"></b><div class="sub" id="ww-hls"></div></div><button class="btn" data-hlclose>Close ✕</button></div><div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden" id="ww-hlv"></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" data-hlprev>← Previous</button><button class="btn" data-hlnext>Next →</button><button class="btn" data-hlfs>⛶ Full screen</button><span style="flex:1"></span><a id="ww-hly" target="_blank" rel="noopener">Open on YouTube</a></div></div>';
+    document.body.appendChild(hl);
+    const show = () => {
+      const b = bs[hls[pos]], t = Math.max(0, Math.round((b.tm - V0.rec) / 1000) - 8);
+      document.getElementById('ww-hlt').textContent = b.t;
+      document.getElementById('ww-hls').textContent = `Over ${b.o}.${b.n} · ${(b.e || []).filter(e => WW_EV[e]).map(e => WW_EV[e]).join(' · ')} · highlight ${pos + 1} of ${hls.length} · video position ${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+      document.getElementById('ww-hlv').innerHTML = `<iframe src="https://www.youtube.com/embed/${esc(V0.id)}?start=${t}&autoplay=1&rel=0" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Highlight"></iframe>`;
+      document.getElementById('ww-hly').href = `https://www.youtube.com/watch?v=${V0.id}&t=${t}s`;
+    };
+    hl.addEventListener('click', e => {
+      if (e.target === hl || e.target.closest('[data-hlclose]')) hl.remove();
+      else if (e.target.closest('[data-hlprev]')) { pos = (pos - 1 + hls.length) % hls.length; show(); }
+      else if (e.target.closest('[data-hlnext]')) { pos = (pos + 1) % hls.length; show(); }
+      else if (e.target.closest('[data-hlfs]')) { const box = document.getElementById('ww-hlbox'); (document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen()).catch(() => {}); }
+    });
+    show();
   }
   function wagonModal(pid) {
     const W = (window.VCC_JV || {}).wagon, bs = wagonBalls(pid); if (!W || !bs.length) return;
-    wagonClose(); WW.pid = pid; WW.k = bs.length; WW.anim = 'all';
+    wagonClose(); WW.pid = pid; WW.k = bs.length; WW.anim = 'all'; WW.hz = null;
     if (!document.getElementById('ww-css')) { const st = document.createElement('style'); st.id = 'ww-css'; st.textContent = '@keyframes wwg{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.ww-grow{stroke-dasharray:1;stroke-dashoffset:1;animation:wwg .55s ease-out forwards}#ww-pop *{scrollbar-width:none}#ww-pop *::-webkit-scrollbar{display:none}'; document.head.appendChild(st); }
     document.documentElement.style.overflow = 'hidden';
     const ov = document.createElement('div'); ov.id = 'ww-pop';
@@ -1767,31 +1813,35 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const tg = (key, label, color) => `<label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px;cursor:pointer"><input type="checkbox" data-wwf="${key}"><span style="color:${color};font-weight:700">●</span> ${label}</label>`;
     ov.innerHTML = `<div style="background:#fff;border-radius:22px;box-shadow:0 24px 80px rgba(20,24,50,.35);width:100%;height:100%;overflow:hidden;padding:20px 28px;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0;font-size:clamp(22px,3vw,36px)">${esc(S.fullName(pid))}</h2><p class="sub" style="margin:4px 0 0">Wagon wheel (test) · ${esc(W.home)} v ${esc(W.away)}, ${when} · <a href="https://matchcentre.kncb.nl/match/134453-${esc(W.id)}/" target="_blank" rel="noopener">scorecard</a></p></div><button class="btn" data-wwclose>Close ✕</button></div>
-      <div style="display:flex;flex-wrap:wrap;align-items:center">${tg('bnd', 'All fours &amp; sixes', '#2e8b57')}${tg(1, '1 run', '#2b3a8c')}${tg(2, '2 runs', '#2b3a8c')}${tg(3, '3 runs', '#2b3a8c')}${tg(4, 'Four', '#2e8b57')}${tg(6, 'Six', '#c0392b')}${tg(0, 'Dot balls', '#9aa0b4')}${tg('wkt', 'Wicket ball', '#c0392b')}</div>
-      <div id="ww-svg" style="flex:1;display:flex;gap:2vw;justify-content:center;align-items:center;min-height:0;overflow:hidden"></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 0"><span class="rec-seg" style="margin:0 18px 0 0"><button class="btn" data-wwhand="R">Right-handed</button><button class="btn" data-wwhand="L">Left-handed</button></span>${tg('bnd', 'All fours &amp; sixes', '#2e8b57')}${tg(1, '1 run', '#2b3a8c')}${tg(2, '2 runs', '#2b3a8c')}${tg(3, '3 runs', '#2b3a8c')}${tg(4, 'Four', '#2e8b57')}${tg(6, 'Six', '#c0392b')}${tg(0, 'Dot balls', '#9aa0b4')}${tg('wkt', 'Wicket ball', '#c0392b')}</div>
+      <div style="flex:1;display:flex;gap:1.6vw;min-height:0;overflow:hidden"><div id="ww-feed" style="flex:0 0 22%;overflow:hidden"></div><div style="flex:1;display:flex;gap:1.6vw;justify-content:center;align-items:center;min-height:0;min-width:0"><div id="ww-w" style="height:100%;display:flex;align-items:center;min-width:0"></div><div id="ww-z" style="height:100%;display:flex;align-items:center;min-width:0"></div></div></div>
       <div style="display:grid;grid-template-columns:1fr 300px;column-gap:14px;row-gap:6px;align-items:center">
         <div id="ww-chart"></div><div style="text-align:right"><span id="ww-runs" style="font-size:clamp(26px,3.4vw,44px);font-weight:800;color:#2b3a8c"></span> <span class="sub">runs</span></div>
         <input id="ww-range" type="range" min="0" max="${bs.length}" value="${bs.length}" style="width:100%"><div style="display:flex;gap:8px;justify-content:flex-end;align-items:center"><button class="btn" id="ww-play" aria-label="Play">▶ Play</button><select id="ww-speed" class="btn" aria-label="Pace"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
         <b id="ww-lbl"></b><span></span></div></div>`;
     document.body.appendChild(ov);
-    const sync = () => { ov.querySelectorAll('[data-wwf]').forEach(i => { const f = i.dataset.wwf; i.checked = f === 'bnd' ? WW.on[4] && WW.on[6] : WW.on[f]; }); };
-    const draw = () => {
-      const k = WW.k, seen = bs.slice(0, k).filter(b => b.p === pid), runs = seen.reduce((t, b) => t + b.r, 0), last = bs[k - 1];
-      const out = bs.slice(0, k).some(b => b.d === pid);
-      document.getElementById('ww-svg').innerHTML = wagonSvg(bs, k, true) + zonesSvg(bs, k);
-      document.getElementById('ww-chart').innerHTML = wagonChart(bs, k);
-      document.getElementById('ww-runs').textContent = runs;
-      document.getElementById('ww-range').value = k;
-      document.getElementById('ww-lbl').textContent = k === 0 ? 'Before the first ball' : `Ball ${seen.length} of ${bs.filter(b => b.p === pid).length} · over ${last.o}.${last.n}${out ? ' · out' : ''}`;
+    const $o = id => document.getElementById(id);
+    const sync = () => {
+      ov.querySelectorAll('[data-wwf]').forEach(i => { const f = i.dataset.wwf; i.checked = f === 'bnd' ? WW.on[4] && WW.on[6] : WW.on[f]; });
+      ov.querySelectorAll('[data-wwhand]').forEach(b => { const on = b.dataset.wwhand === WW.hand; b.setAttribute('aria-pressed', on); b.textContent = (on ? '● ' : '') + (b.dataset.wwhand === 'R' ? 'Right-handed' : 'Left-handed'); });
     };
-    const stop = () => { clearInterval(WW.timer); clearTimeout(WW.timer); WW.timer = null; document.getElementById('ww-play').textContent = '▶ Play'; };
+    const drawW = () => { $o('ww-w').innerHTML = wagonSvg(bs, WW.k, true); $o('ww-chart').innerHTML = wagonChart(bs, WW.k); };
+    const draw = () => {
+      const k = WW.k, seen = bs.slice(0, k).filter(b => b.p === pid), runs = seen.reduce((t, b) => t + b.r, 0), last = bs[k - 1], out = bs.slice(0, k).some(b => b.d === pid);
+      $o('ww-w').innerHTML = wagonSvg(bs, k, true); $o('ww-z').innerHTML = zonesSvg(bs, k); $o('ww-chart').innerHTML = wagonChart(bs, k);
+      $o('ww-feed').innerHTML = wagonFeed(bs, k, !!W.video);
+      $o('ww-runs').textContent = runs; $o('ww-range').value = k;
+      $o('ww-lbl').textContent = k === 0 ? 'Before the first ball' : `Ball ${seen.length} of ${bs.filter(b => b.p === pid).length} · over ${last.o}.${last.n}${out ? ' · out' : ''}`;
+    };
+    const stop = () => { clearTimeout(WW.timer); WW.timer = null; $o('ww-play').textContent = '▶ Play'; };
     const step = () => {
       if (WW.k >= bs.length) return stop();
       WW.k++; WW.anim = 'last'; draw();
       const b = bs[WW.k - 1], quiet = !(b.p === pid && b.a != null);
       WW.timer = setTimeout(step, (quiet ? 120 : 520) / WW.speed);
     };
-    const play = () => { if (WW.timer) return stop(); if (WW.k >= bs.length) WW.k = 0; document.getElementById('ww-play').textContent = '⏸ Pause'; step(); };
+    const play = () => { if (WW.timer) return stop(); if (WW.k >= bs.length) WW.k = 0; $o('ww-play').textContent = '⏸ Pause'; step(); };
+    const goto = i => { stop(); WW.k = i + 1; WW.anim = null; draw(); };
     ov.addEventListener('input', e => { if (e.target.id === 'ww-range') { WW.k = +e.target.value; WW.anim = null; draw(); } });
     ov.addEventListener('change', e => {
       if (e.target.id === 'ww-speed') { WW.speed = +e.target.value; return; }
@@ -1799,8 +1849,18 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       if (f === 'bnd') { WW.on[4] = WW.on[6] = e.target.checked; } else WW.on[f] = e.target.checked;
       WW.anim = null; sync(); draw();
     });
-    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-wwclose]')) wagonClose(); else if (e.target.id === 'ww-play') play(); });
-    ov._esc = ev => { if (ev.key === 'Escape') wagonClose(); };
+    ov.addEventListener('click', e => {
+      const t = e.target;
+      if (t === ov || t.closest('[data-wwclose]')) return wagonClose();
+      if (t.id === 'ww-play') return play();
+      const h = t.closest('[data-wwhand]'); if (h) { WW.hand = h.dataset.wwhand; WW.anim = null; sync(); return draw(); }
+      const hl = t.closest('[data-hl]'); if (hl) { e.preventDefault(); stop(); return wagonHighlight(bs, +hl.dataset.hl); }
+      const c = t.closest('[data-chart]'); if (c) { const r = c.getBoundingClientRect(); return goto(Math.min(bs.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * bs.length)))); }
+      const it = t.closest('#ww-w [data-i], #ww-feed [data-i]'); if (it) return goto(+it.dataset.i);
+    });
+    ov.addEventListener('mouseover', e => { const z = e.target.closest('[data-z]'); if (z && WW.hz !== +z.dataset.z) { WW.hz = +z.dataset.z; WW.anim = null; drawW(); } });
+    ov.addEventListener('mouseout', e => { const z = e.target.closest('[data-z]'); if (z && WW.hz != null && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-z]'))) { WW.hz = null; WW.anim = null; drawW(); } });
+    ov._esc = ev => { if (ev.key === 'Escape' && !document.getElementById('ww-hl')) wagonClose(); else if (ev.key === 'Escape') document.getElementById('ww-hl').remove(); };
     document.addEventListener('keydown', ov._esc);
     sync(); draw();
   }
