@@ -792,6 +792,12 @@ footer p { margin: 0; max-width: 90ch; }
 #view-jv, #view-rec { display: grid; gap: 16px; }
 .rec-new { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 9px; background: var(--brand); color: var(--on-brand); font: 700 10px/1.6 var(--font-display); letter-spacing: .05em; }
 .rec-intro { margin: 0; }
+table.sortable th { cursor: pointer; user-select: none; white-space: nowrap; }
+table.sortable th.asc::after { content: ' \25B2'; font-size: 9px; }
+table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
+.rec-old td { color: var(--muted); }
+.rec-old td:first-child::before { content: 'previous record · '; font-size: 11px; }
+.rec-seg { display: inline-flex; gap: 6px; margin: 0 0 8px; }
 #view-jv code { font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 .jv-bar { height: 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
 .jv-bar span { display: block; height: 100%; background: var(--win); }
@@ -2472,7 +2478,7 @@ footer p { margin: 0; max-width: 90ch; }
     return `${roundName(s, m.round)} ${res} v ${them ? them[0] : '?'}`;
   };
   // ---- Jaarverslag status dashboard ---------------------------------------
-  let msAll = false;
+  let msAll = false, recView = 'team';
   function milestoneCard(M) {
     const nl = n => n.toLocaleString('nl-NL');
     const text = r => r.cat === 'runs' ? `De ${nl(r.milestone)}<sup>e</sup> run van ${esc(r.name)}` : r.cat === 'wkts' ? `Het ${nl(r.milestone)}<sup>e</sup> wicket van ${esc(r.name)}` : `De ${nl(r.milestone)}<sup>e</sup> catch van ${esc(r.name)}`;
@@ -2489,10 +2495,22 @@ footer p { margin: 0; max-width: 90ch; }
       <p class="sub">Batting average in ${B.year} against the average over ${B.from}-${B.year - 1}. At least 5 innings in each of those four seasons; average is runs per dismissal; players with no dismissals in a period are left out. Youth counts youth-team innings only.</p>
       <h3 class="jv-h">Senior &amp; Women</h3>${tbl(B.senior)}<h3 class="jv-h" style="margin-top:14px">Youth</h3>${tbl(B.youth)}</section>`;
   }
+  function sortTable(th) {
+    const table = th.closest('table'), idx = [...th.parentNode.children].indexOf(th), asc = !th.classList.contains('asc');
+    const val = td => {
+      const t = td.textContent.trim().replace(/[~*]/g, '');
+      const d = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(t); if (d) return +d[3] * 10000 + +d[2] * 100 + +d[1];
+      const n = /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; return isNaN(n) ? t.toLowerCase() : n;
+    };
+    const body = table.tBodies[0], rows = [...body.rows];
+    rows.sort((a, b) => { const x = val(a.cells[idx]), y = val(b.cells[idx]); const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'nl'); return asc ? c : -c; });
+    rows.forEach(r => body.appendChild(r));
+    th.parentNode.querySelectorAll('th').forEach(h => h.classList.remove('asc', 'desc')); th.classList.add(asc ? 'asc' : 'desc');
+  }
   function renderRec() {
     const JV = window.VCC_JV || {}, R = JV.records, root = $('#view-rec');
     const nl = n => (n == null || n === '' ? '' : typeof n === 'number' ? n.toLocaleString('nl-NL') : esc(n));
-    const tbl = (head, rows) => `<div class="tablewrap"><table class="pf-tb"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const tbl = (head, rows, cls = '') => `<div class="tablewrap"><table class="pf-tb ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => { const trc = Array.isArray(r) ? '' : r.cls; const cells = Array.isArray(r) ? r : r.cells; return `<tr${trc ? ` class="${trc}"` : ''}>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
     const card = (title, sub, body, id) => `<section class="card"${id ? ` id="${id}"` : ''}><div class="card-head"><h2>${esc(title)}</h2></div>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
     if (!R) { root.innerHTML = '<section class="card"><p class="sub">No records file found (data/records-2026.json).</p></section>'; return; }
     const y = R.year, parts = [];
@@ -2504,21 +2522,44 @@ footer p { margin: 0; max-width: 90ch; }
     parts.push(card('De Openingsbokaal', `Highest score as opener (batting 1 or 2), at least 5 innings as opener, 40/50-over competitions.${R.openingT20 ? ` Not in the table: ${esc(R.openingT20.name)} made ${esc(R.openingT20.runs)} off ${R.openingT20.balls} balls as opener in the ${esc(R.openingT20.grade)} (${esc(R.openingT20.opp)}, ${esc(R.openingT20.date)}).` : ''}`,
       tbl(['#', 'Naam', 'Aantal maal geopend', 'h.s. als opener'], R.opening.map(r => [r.rank, esc(r.name), r.n, `<b>${esc(r.hs)}</b>`]))));
     parts.push(card('De Bowlingbeker', 'Most wickets.', tbl(['#', 'Name', 'Runs', 'Wkts', 'Avg'], R.bowling.map(r => [r.rank, esc(r.name), r.runs, `<b>${r.wkts}</b>`, r.avg.toFixed(2)]))));
-    parts.push(card('De Fieldingbeker', 'Most catches.', tbl(['#', 'Name', 'Ct'], R.fielding.map(r => [r.rank, esc(r.name), `<b>${r.ct}</b>`]))));
+    parts.push(card('De Fieldingbeker', 'Most catches taken as a fielder (catches as wicketkeeper do not count; they count for the Wicketkeepersbeker).', tbl(['#', 'Name', 'Ct'], R.fielding.map(r => [r.rank, esc(r.name), `<b>${r.ct}</b>`]))));
     parts.push(card('De Wicketkeepersbeker', 'Wicketkeeper catches plus stumpings, from the fielding records in the Matchcentre (they flag the keeper).', tbl(['#', 'Name', 'Matches', 'Ct (wk)', 'St', 'Total'], R.keeper.map(r => [r.rank, esc(r.name), r.matches, r.ctwk, r.st, `<b>${r.tot}</b>`]))));
     // partnerships
-    parts.push(card(`Partnerships >75 runs in ${y}`, `${R.p75.length} partnerships, all VCC teams.`, tbl(['Team', 'Date', 'Opponent', 'Runs', 'Wkt', 'From', 'To', 'By', 'And'], R.p75.map(r => [esc(r.team), esc(r.date), esc(r.opponent), `<b>${esc(r.runs)}</b>`, r.wkt, r.from, r.to, `${esc(r.by)} ${esc(r.byScore)}`, `${esc(r.and)} ${esc(r.andScore)}`]))));
-    parts.push(card('Record partnerships since 1932', R.newRecords.length ? `New in ${y}: ${R.newRecords.map(r => `${esc(r.team)} ${r.wkt}e wicket, ${r.runs} (${esc(r.a)} &amp; ${esc(r.b)}, ${esc(r.date)}), old record ${r.old}`).join('; ')}.` : `No record broken in ${y}.`,
-      Object.entries(R.recordTable).map(([team, list]) => `<h3 class="jv-h" style="margin-top:14px">${esc(team)}</h3>` + tbl(['Date', 'Opponent', 'Runs', 'Wkt', 'By', 'And'], list.map(r => {
-        const nw = R.newRecords.find(n => n.team === team && n.wkt === r.wkt);
-        return [esc(r.date), esc(r.opp), `<b>${r.runs}</b>`, r.wkt, `${esc(r.a)} ${r.ar ?? ''}${r.ao ? '*' : ''}`, `${esc(r.b)} ${r.br ?? ''}${r.bo ? '*' : ''}${nw ? `<span class="rec-new">NEW RECORD ${nw.runs}</span>` : ''}`];
-      }))).join('')));
+    parts.push(card(`Partnerships >75 runs in ${y}`, `${R.p75.length} partnerships, all VCC teams.`, tbl(['Team', 'Date', 'Opponent', 'Runs', 'Wkt', 'From', 'To', 'By', 'And'], R.p75.map(r => [esc(r.team), esc(r.date), esc(r.opponent), `<b>${esc(r.runs)}</b>`, r.wkt, r.from, r.to, `${esc(r.by)} ${esc(r.byScore)}`, `${esc(r.and)} ${esc(r.andScore)}`]), 'sortable')));
+    {
+      const nr = (team, wkt) => R.newRecords.find(n => n.team === team && n.wkt === wkt);
+      const badge = () => `<span class="rec-new">NEW RECORD</span>`;
+      const newRow = n => ({ cls: '', cells: [`${esc(n.date)}`, esc(n.opp), `<b>${n.runs}${n.unbroken ? '*' : ''}</b>`, n.wkt, esc(n.a), `${esc(n.b)} ${badge()}`] });
+      const sub = R.newRecords.length ? `New in ${y}: ${R.newRecords.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.team)}, ${r.wkt}e wicket: ${r.runs} (${esc(r.a)} &amp; ${esc(r.b)}, ${esc(r.date)} v ${esc(r.opp)})</a>, old record ${r.old}`).join('; ')}.` : `No record broken in ${y}.`;
+      const seg = `<div class="rec-seg"><button class="btn" data-rec-view="team" aria-pressed="${recView === 'team'}">${recView === 'team' ? '● ' : ''}Per team</button><button class="btn" data-rec-view="all" aria-pressed="${recView === 'all'}">${recView === 'all' ? '● ' : ''}All teams</button></div>`;
+      let body;
+      if (recView === 'all') {
+        const allNew = (R.newRecordsAll || []);
+        body = `<p class="sub">Highest partnership per wicket over all teams, since 1932.${allNew.length ? '' : ` No all-time record was broken in ${y}.`}</p>` +
+          tbl(['Wkt', 'Runs', 'Team', 'Date', 'Opponent', 'By', 'And'], R.recordsAll.map(r => { const n = allNew.find(x => x.wkt === r.wkt); return n
+            ? { cls: '', cells: [r.wkt, `<b>${n.runs}</b>`, esc(n.team), esc(n.date), esc(n.opp), esc(n.a), `${esc(n.b)} ${badge()}`] }
+            : [r.wkt, `<b>${r.runs}</b>`, esc(r.team), esc(r.date), esc(r.opp), `${esc(r.a)} ${r.ar ?? ''}${r.ao ? '*' : ''}`, `${esc(r.b)} ${r.br ?? ''}${r.bo ? '*' : ''}`]; }));
+      } else {
+        body = Object.entries(R.recordTable).map(([team, list]) => `<h3 class="jv-h" style="margin-top:14px">${esc(team)}</h3>` + tbl(['Date', 'Opponent', 'Runs', 'Wkt', 'By', 'And'], list.flatMap(r => {
+          const n = nr(team, r.wkt);
+          const old = { cls: n ? 'rec-old' : '', cells: [esc(r.date), esc(r.opp), `<b>${r.runs}</b>`, r.wkt, `${esc(r.a)} ${r.ar ?? ''}${r.ao ? '*' : ''}`, `${esc(r.b)} ${r.br ?? ''}${r.bo ? '*' : ''}`] };
+          return n ? [newRow(n), old] : [old];
+        }))).join('');
+      }
+      parts.push(card('Record partnerships since 1932', sub, seg + body, 'rec-pship'));
+    }
     // all time greats
     const atgNew = r => (r.isNew ? '<span class="rec-new">NEW</span>' : '');
-    const atgSub = 'Players who are no longer active for VCC (not in the active list of the manual workbook, or without an appearance in ' + y + '). NEW = moved into the top 25 since last year.';
-    parts.push(card('All Time Greats batten: Top 25', atgSub, tbl(['#', 'Name', 'Runs', 'h.s.', 'Inn', 'NO', 'Avg', 'Ct', 'St'], R.atg.bat.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.runs), esc(r.hs), r.inn, r.no, r.avg == null ? '' : r.avg.toFixed(2), r.ct, r.st || '']))));
-    parts.push(card('All Time Greats bowlen: Top 25', atgSub, tbl(['#', 'Name', 'Wkts', 'Runs', 'Overs', 'Avg', 'Econ'], R.atg.bowl.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.wkts), nl(r.runsB), esc(r.overs), r.bavg == null ? '' : r.bavg.toFixed(2), r.econ == null ? '' : r.econ.toFixed(2)]))));
-    parts.push(card('All Time Greats fielden: Top 25', atgSub + ' Ranked on catches plus stumpings.', tbl(['#', 'Name', 'Ct', 'St', 'Total'], R.atg.field.map(r => [r.rank, esc(r.name) + atgNew(r), r.ct, r.st || '', `<b>${r.ct + r.st}</b>`]))));
+    const atgSub = 'Players without a competition match for VCC in ' + y + ' (pre-season and friendlies do not count). NEW = still played in ' + (y - 1) + ' and so moved into the top 25 this year.';
+    parts.push(card('All Time Greats batten: Top 25', atgSub, tbl(['#', 'Name', 'Runs', 'h.s.', 'Inn', 'NO', 'Avg', 'Ct', 'St', 'Last played'], R.atg.bat.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.runs), esc(r.hs), r.inn, r.no, r.avg == null ? '' : r.avg.toFixed(2), r.ct, r.st || '', r.lastPlayed || '']))));
+    parts.push(card('All Time Greats bowlen: Top 25', atgSub, tbl(['#', 'Name', 'Wkts', 'Runs', 'Overs', 'Avg', 'Econ', 'Last played'], R.atg.bowl.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.wkts), nl(r.runsB), esc(r.overs), r.bavg == null ? '' : r.bavg.toFixed(2), r.econ == null ? '' : r.econ.toFixed(2), r.lastPlayed || '']))));
+    parts.push(card('All Time Greats fielden: Top 25', atgSub + ' Ranked on catches plus stumpings.', tbl(['#', 'Name', 'Ct', 'St', 'Total', 'Last played'], R.atg.field.map(r => [r.rank, esc(r.name) + atgNew(r), r.ct, r.st || '', `<b>${r.ct + r.st}</b>`, r.lastPlayed || '']))));
+    if (R.atgDames) {
+      const dSub = 'Women (2021 onwards, from the manual Dames workbook plus ' + y + '). Players without a competition match in ' + y + '. NEW = still played in ' + (y - 1) + '.';
+      parts.push(card('All Time Greats dames batten', dSub, tbl(['#', 'Name', 'Runs', 'h.s.', 'Inn', 'NO', 'Avg', 'Last played'], R.atgDames.bat.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.runs), esc(r.hs), r.inn, r.no, r.avg == null ? '' : r.avg.toFixed(2), r.lastPlayed || '']))));
+      parts.push(card('All Time Greats dames bowlen', dSub, tbl(['#', 'Name', 'Wkts', 'Runs', 'Overs', 'Avg', 'Econ', 'Last played'], R.atgDames.bowl.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.wkts), nl(r.runsB), esc(r.overs), r.bavg == null ? '' : r.bavg.toFixed(2), r.econ == null ? '' : r.econ.toFixed(2), r.lastPlayed || '']))));
+      parts.push(card('All Time Greats dames fielden', dSub + ' Ranked on catches plus stumpings.', tbl(['#', 'Name', 'Ct', 'St', 'Total', 'Last played'], R.atgDames.field.map(r => [r.rank, esc(r.name) + atgNew(r), r.ct, r.st || '', `<b>${r.ct + r.st}</b>`, r.lastPlayed || '']))));
+    }
     root.innerHTML = parts.join('');
   }
   function renderJv() {
@@ -4111,6 +4152,7 @@ footer p { margin: 0; max-width: 90ch; }
     }
   }
   document.addEventListener('click', e => {
+    const sth = e.target.closest('table.sortable th'); if (sth) return sortTable(sth);
     const t = e.target.closest('button, [data-tab]');
     // A click anywhere on a match row (not on a link or button) opens its highlights.
     const mrow = !t && !e.target.closest('a') && e.target.closest('tr[data-row]');
@@ -4129,6 +4171,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (t.dataset.pick) { state.tab = 'highlights'; return pickPlayer(+t.dataset.pick); } // the profile is on Highlights
     if (t.dataset.team) { state.teams = [t.dataset.team]; resetPaging(); return render({ filters: true }); }
     if (t.dataset.opp) { state.opps = [t.dataset.opp]; resetPaging(); render({ filters: true }); return $('#scope').scrollIntoView({ block: 'start' }); }
+    if (t.dataset.recView) { recView = t.dataset.recView; return renderRec(); }
     if (t.hasAttribute('data-ms-toggle')) { msAll = !msAll; return renderRec(); }
     if (t.hasAttribute('data-clear-player')) { state.player = null; return render({ filters: true }); }
     if (t.hasAttribute('data-reset')) {
