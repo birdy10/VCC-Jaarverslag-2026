@@ -2535,6 +2535,10 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     parts.push(card('De Fieldingbeker', 'Most catches taken as a fielder (catches as wicketkeeper do not count; they count for the Wicketkeepersbeker).', tbl(['#', 'Name', 'Ct'], R.fielding.map(r => [r.rank, pn(r.name, r.pid), `<b>${r.ct}</b>`]))));
     parts.push(card('De Wicketkeepersbeker', 'Wicketkeeper catches plus stumpings, from the fielding records in the Matchcentre (they flag the keeper).', tbl(['#', 'Name', 'Matches', 'Ct (wk)', 'St', 'Total'], R.keeper.map(r => [r.rank, pn(r.name, r.pid), r.matches, r.ctwk, r.st, `<b>${r.tot}</b>`]))));
     // partnerships
+    if (R.special) {
+      const sp = R.special, nm3 = (k, head, f) => `<h3 class="jv-h" style="margin-top:14px">${head} <small>(${sp[k].length})</small></h3>` + tbl(['Team', 'Date', 'Opponent', 'Name', f], sp[k].map(r => [esc(r.team), esc(dt(r.date)), esc(r.opponent), pn(r.name), `<b>${esc(String(r.score).replace(/^(\d+)v(\d+)$/, '$1/$2'))}</b>`]), 'sortable');
+      parts.push(card(`Bijzondere prestaties ${y}`, 'All VCC teams, including youth, cups and friendlies as in the jaarverslag export.', nm3('bat', 'Batten: 50 runs of meer', 'Runs') + nm3('bowl', 'Bowlen: 5 wickets of meer', 'Wkts/runs') + nm3('field', 'Fielden: 3 slachtoffers of meer', 'Victims')));
+    }
     {
       const teams = [...new Set(R.p75.map(r => r.team))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
       if (p75Team && !teams.includes(p75Team)) p75Team = '';

@@ -29,6 +29,16 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   for (const g of (t && t.groups) || []) for (const r of g.rows) out.p75.push({ team: g.title || g.team || g.name || '', ...r, opponent: gg(r.opponent) });
 }
 
+// ---- Bijzondere prestaties (50+ runs, 5+ wickets, 3+ dismissals), from the jaarverslag export ------------------------------
+{
+  const jv = rd(`jaarverslag-${year}.json`);
+  out.special = {};
+  for (const [k, key] of [['bat', 'special-50'], ['bowl', 'special-5w'], ['field', 'special-3d']]) {
+    const t = (jv.tables || []).find(x => x.key === key); out.special[k] = [];
+    for (const g of (t && t.groups) || []) for (const r of g.rows) out.special[k].push({ team: g.team, grade: g.grade, date: r.date, opponent: gg(r.opponent), name: r.name, score: r.score });
+  }
+}
+
 // ---- record partnerships since 1932: which 2026 stands beat a record -----------------------------------------------
 {
   const rec = rd('record-partnerships-2025.json').teams;
@@ -45,7 +55,7 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   out.nameResolve = { resolved: 0, kept: [] };
   const idOf = new Map([...byId].map(([i, n]) => [n, i]));
   // confirmed by Harold (sheet 'Names to complete')
-  const FIXED = { 'K.Jackson': 'Kenny Jackson', 'T.de Leede': 'Tim de Leede', 'A.Zaidi': 'Abbass Zaidi', 'G. Beekhof jr.': 'Guus Beekhof jr.' };
+  const FIXED = { 'K.Jackson': 'Kenny Jackson', 'T.de Leede': 'Tim de Leede', 'A.Zaidi': 'Abbass Zaidi', 'G. Beekhof jr.': 'Guus Beekhof jr.', 'B.Crichton': 'Brett Crichton', 'E.J.Rohlfs': 'Ernst-Jan Rohlfs', 'E.Rohlfs': 'Ernst Rohlfs', 'S.Butt': 'Saqib Butt', 'A.Nijhuis': 'Lex Nijhuis', 'W.Khan': 'Waqar Khan', 'W.Hargan': 'Billy Hargan', 'R.v.Oorschot': 'René van Oorschot', 'J.P.Moran': 'Peter Moran', 'R.Butt': 'Rizwan Butt', 'J.M.v.Thuijl': 'Jan Melle van Thuijl', 'K.Khan': 'Kanwez Khan' };
   const full = raw => {
     if (FIXED[String(raw || '').trim()]) return FIXED[String(raw).trim()];
     const m = /^((?:[A-Z][a-z]?\.)+)\s*(.+)$/.exec(String(raw || '').trim()); if (!m) return raw;

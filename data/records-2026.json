@@ -1147,34 +1147,1390 @@
    "andScore": "52"
   }
  ],
+ "special": {
+  "bat": [
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "11-7-2026",
+    "opponent": "VRA",
+    "name": "Michael Levitt",
+    "score": "57*"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "19-7-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Michael Levitt",
+    "score": "52"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "1-8-2026",
+    "opponent": "Excelsior'20",
+    "name": "Ryan Klein",
+    "score": "98"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "1-8-2026",
+    "opponent": "Kampong",
+    "name": "Waseem Mohsen",
+    "score": "57"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "8-8-2026",
+    "opponent": "HCC",
+    "name": "Michael Levitt",
+    "score": "84"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "9-8-2026",
+    "opponent": "RCC",
+    "name": "Cedric de Lange",
+    "score": "57"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "9-8-2026",
+    "opponent": "RCC",
+    "name": "Michael Levitt",
+    "score": "51"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "15-8-2026",
+    "opponent": "VRA",
+    "name": "Michael Levitt",
+    "score": "76*"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "29-8-2026",
+    "opponent": "Excelsior'20",
+    "name": "Waseem Mohsen",
+    "score": "52"
+   },
+   {
+    "team": "HCC-VCC Combinatie",
+    "grade": "Inspire Women's Topklasse",
+    "date": "11-7-2026",
+    "opponent": "HBS",
+    "name": "Lara Leemhuis",
+    "score": "113*"
+   },
+   {
+    "team": "HCC-VCC Combinatie",
+    "grade": "Inspire Women's Topklasse",
+    "date": "11-7-2026",
+    "opponent": "HBS",
+    "name": "Frederique C Overdijk",
+    "score": "109"
+   },
+   {
+    "team": "HCC-VCC Combinatie",
+    "grade": "Inspire Women's Topklasse",
+    "date": "18-7-2026",
+    "opponent": "Quick",
+    "name": "Rosalie Lawrence",
+    "score": "63"
+   },
+   {
+    "team": "HCC-VCC Combinatie",
+    "grade": "Inspire Women's Topklasse",
+    "date": "18-7-2026",
+    "opponent": "Quick",
+    "name": "Georgia Atkinson",
+    "score": "187*"
+   },
+   {
+    "team": "HCC-VCC Combinatie",
+    "grade": "Inspire Women's Topklasse",
+    "date": "8-8-2026",
+    "opponent": "HBS",
+    "name": "Frederique C Overdijk",
+    "score": "56*"
+   },
+   {
+    "team": "HCC-VCC Combinatie",
+    "grade": "Inspire Women's Topklasse",
+    "date": "15-8-2026",
+    "opponent": "Quick",
+    "name": "Phebe A Molkenboer",
+    "score": "113*"
+   },
+   {
+    "team": "HCC-VCC Combinatie",
+    "grade": "Inspire Women's Topklasse",
+    "date": "22-8-2026",
+    "opponent": "Kampong",
+    "name": "Georgia Atkinson",
+    "score": "55*"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "11-7-2026",
+    "opponent": "RCC",
+    "name": "Tanveer Khawaja",
+    "score": "53"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "12-7-2026",
+    "opponent": "VOC",
+    "name": "Cedric de Lange",
+    "score": "75"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "18-7-2026",
+    "opponent": "Kampong",
+    "name": "Waseem Mohsen",
+    "score": "63*"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "19-7-2026",
+    "opponent": "Quick",
+    "name": "Farhaan Khawaja",
+    "score": "84"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "19-7-2026",
+    "opponent": "Quick",
+    "name": "Tanveer Khawaja",
+    "score": "55"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "2-8-2026",
+    "opponent": "Salland",
+    "name": "Farhaan Khawaja",
+    "score": "66"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "8-8-2026",
+    "opponent": "ACC",
+    "name": "Waseem Mohsen",
+    "score": "50"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "5-9-2026",
+    "opponent": "ACC",
+    "name": "Farhaan Khawaja",
+    "score": "68"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "5-9-2026",
+    "opponent": "ACC",
+    "name": "Tanveer Khawaja",
+    "score": "53"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "9-5-2026",
+    "opponent": "VRA",
+    "name": "Shujat Ali",
+    "score": "65*"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "23-5-2026",
+    "opponent": "Kampong",
+    "name": "Nissar Ali",
+    "score": "64"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "23-5-2026",
+    "opponent": "Kampong",
+    "name": "Shujat Ali",
+    "score": "83"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "13-6-2026",
+    "opponent": "Hilversum",
+    "name": "Nissar Ali",
+    "score": "112"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "4-7-2026",
+    "opponent": "Qui Vive",
+    "name": "Shujat Ali",
+    "score": "69"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "2-8-2026",
+    "opponent": "Quick",
+    "name": "Shujat Ali",
+    "score": "50"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "15-8-2026",
+    "opponent": "HTCECA",
+    "name": "Shujat Ali",
+    "score": "85"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "22-8-2026",
+    "opponent": "Quick",
+    "name": "Kashif Ali Zaffar",
+    "score": "56"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "22-8-2026",
+    "opponent": "Quick",
+    "name": "Shujat Ali",
+    "score": "63"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "6-9-2026",
+    "opponent": "Eindhoven",
+    "name": "Nissar Ali",
+    "score": "108"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "31-5-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Aldino Franc Sixthoose",
+    "score": "53*"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "7-6-2026",
+    "opponent": "RCC",
+    "name": "Srivatsan Subbaraman",
+    "score": "53"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "14-6-2026",
+    "opponent": "RCC",
+    "name": "Samrit Singh",
+    "score": "58"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "5-7-2026",
+    "opponent": "Sparta",
+    "name": "Srivatsan Subbaraman",
+    "score": "61"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "26-7-2026",
+    "opponent": "ZHCC",
+    "name": "Danial Razzaqi",
+    "score": "77"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "2-8-2026",
+    "opponent": "Concordia",
+    "name": "Srivatsan Subbaraman",
+    "score": "71*"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "16-8-2026",
+    "opponent": "RCC",
+    "name": "Aldino Franc Sixthoose",
+    "score": "62"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "23-8-2026",
+    "opponent": "RCC",
+    "name": "Pragnay Gupta",
+    "score": "106"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "30-8-2026",
+    "opponent": "Royal Punjab",
+    "name": "Pragnay Gupta",
+    "score": "88"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "13-9-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Pragnay Gupta",
+    "score": "51*"
+   },
+   {
+    "team": "VCC LK T20 1 T20",
+    "grade": "Lagere Klassen T20",
+    "date": "10-6-2026",
+    "opponent": "RCC",
+    "name": "Danial Razzaqi",
+    "score": "65"
+   },
+   {
+    "team": "VCC LK T20 1 T20",
+    "grade": "Lagere Klassen T20",
+    "date": "10-6-2026",
+    "opponent": "RCC",
+    "name": "Shujat Ali",
+    "score": "75*"
+   },
+   {
+    "team": "VCC LK T20 1 T20",
+    "grade": "Lagere Klassen T20",
+    "date": "1-7-2026",
+    "opponent": "Sparta",
+    "name": "Aarush Janardhanan",
+    "score": "51*"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "25-4-2026",
+    "opponent": "HCC",
+    "name": "Cedric de Lange",
+    "score": "112*"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "2-5-2026",
+    "opponent": "HBS",
+    "name": "Cedric de Lange",
+    "score": "100"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "2-5-2026",
+    "opponent": "HBS",
+    "name": "Noah R Croes",
+    "score": "120*"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "14-5-2026",
+    "opponent": "RCC",
+    "name": "Cedric de Lange",
+    "score": "125"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "14-5-2026",
+    "opponent": "RCC",
+    "name": "Michael Levitt",
+    "score": "73"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "16-5-2026",
+    "opponent": "VRA",
+    "name": "Bas de Leede",
+    "score": "85"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "16-5-2026",
+    "opponent": "VRA",
+    "name": "Noah R Croes",
+    "score": "65"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "23-5-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Ryan Klein",
+    "score": "61"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "23-5-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Noah R Croes",
+    "score": "59"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "25-5-2026",
+    "opponent": "Kampong",
+    "name": "Cedric de Lange",
+    "score": "61"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "25-5-2026",
+    "opponent": "Kampong",
+    "name": "Noah R Croes",
+    "score": "61"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "6-6-2026",
+    "opponent": "HBS",
+    "name": "Ryan Klein",
+    "score": "100*"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "6-6-2026",
+    "opponent": "HBS",
+    "name": "Gavin Kaplan",
+    "score": "59"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "13-6-2026",
+    "opponent": "VOC",
+    "name": "Michael Rippon",
+    "score": "69"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "13-6-2026",
+    "opponent": "VOC",
+    "name": "Don Glover",
+    "score": "71"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "20-6-2026",
+    "opponent": "RCC",
+    "name": "Bas de Leede",
+    "score": "54"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "20-6-2026",
+    "opponent": "RCC",
+    "name": "Gavin Kaplan",
+    "score": "130"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "20-6-2026",
+    "opponent": "RCC",
+    "name": "Noah R Croes",
+    "score": "58"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "27-6-2026",
+    "opponent": "VRA",
+    "name": "Cedric de Lange",
+    "score": "93"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "27-6-2026",
+    "opponent": "VRA",
+    "name": "Gavin Kaplan",
+    "score": "100*"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "4-7-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Bas de Leede",
+    "score": "50"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "5-7-2026",
+    "opponent": "Kampong",
+    "name": "Bas de Leede",
+    "score": "66*"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "5-7-2026",
+    "opponent": "Kampong",
+    "name": "Gavin Kaplan",
+    "score": "58"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "2-5-2026",
+    "opponent": "HCC",
+    "name": "Georgia Atkinson",
+    "score": "66*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "9-5-2026",
+    "opponent": "Kampong",
+    "name": "Georgia Atkinson",
+    "score": "78*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "14-5-2026",
+    "opponent": "Rood en Wit",
+    "name": "Rosalie Lawrence",
+    "score": "72*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "16-5-2026",
+    "opponent": "Quick",
+    "name": "Georgia Atkinson",
+    "score": "84*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "4-7-2026",
+    "opponent": "Quick",
+    "name": "Rosalie Lawrence",
+    "score": "69*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "4-7-2026",
+    "opponent": "Quick",
+    "name": "Babette J de Leede",
+    "score": "100*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "4-7-2026",
+    "opponent": "Quick",
+    "name": "Georgia Atkinson",
+    "score": "52*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "7-8-2026",
+    "opponent": "HCC",
+    "name": "Babette J de Leede",
+    "score": "116*"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "7-8-2026",
+    "opponent": "HCC",
+    "name": "Georgia Atkinson",
+    "score": "76"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "25-4-2026",
+    "opponent": "HCC",
+    "name": "Mats Prenen",
+    "score": "84"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "9-5-2026",
+    "opponent": "Bloemendaal",
+    "name": "Nirav Kulkarni",
+    "score": "75*"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "14-5-2026",
+    "opponent": "Hercules",
+    "name": "Tom de Leede",
+    "score": "61"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "14-5-2026",
+    "opponent": "Hercules",
+    "name": "Tanveer Khawaja",
+    "score": "66"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "14-5-2026",
+    "opponent": "Hercules",
+    "name": "Usman Malik",
+    "score": "64"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "16-5-2026",
+    "opponent": "VRA",
+    "name": "Tanveer Khawaja",
+    "score": "88"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "25-5-2026",
+    "opponent": "Dosti",
+    "name": "Nirav Kulkarni",
+    "score": "81*"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "25-5-2026",
+    "opponent": "Dosti",
+    "name": "Waseem Mohsen",
+    "score": "73"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "6-6-2026",
+    "opponent": "Rood en Wit",
+    "name": "Harsh Rathore",
+    "score": "50"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "6-6-2026",
+    "opponent": "Rood en Wit",
+    "name": "Patient Charumbira",
+    "score": "50"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "27-6-2026",
+    "opponent": "VRA",
+    "name": "Farhaan Khawaja",
+    "score": "147"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "5-7-2026",
+    "opponent": "Dosti",
+    "name": "Nirav Kulkarni",
+    "score": "60"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "16-5-2026",
+    "opponent": "Kampong",
+    "name": "Marek Molenbuur",
+    "score": "56"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "16-5-2026",
+    "opponent": "Kampong",
+    "name": "Harold Vogelaar",
+    "score": "103*"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "18-7-2026",
+    "opponent": "Kampong",
+    "name": "Kaushal Marthi",
+    "score": "90"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "18-7-2026",
+    "opponent": "Kampong",
+    "name": "Jason Scott",
+    "score": "108*"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "8-8-2026",
+    "opponent": "Wanderers",
+    "name": "Kaushal Marthi",
+    "score": "74"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "15-8-2026",
+    "opponent": "Ajax Cricket Club",
+    "name": "Kaushal Marthi",
+    "score": "53"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "29-8-2026",
+    "opponent": "HCC",
+    "name": "Kaushal Marthi",
+    "score": "62*"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "29-8-2026",
+    "opponent": "HCC",
+    "name": "Stuart D Burnell",
+    "score": "50"
+   },
+   {
+    "team": "VCC U13 1",
+    "grade": "U13",
+    "date": "10-5-2026",
+    "opponent": "Qui Vive",
+    "name": "Shaurya Apsingekar",
+    "score": "50*"
+   },
+   {
+    "team": "VCC U13 1",
+    "grade": "U13",
+    "date": "24-5-2026",
+    "opponent": "HCC",
+    "name": "Alex Oosterheert",
+    "score": "50*"
+   },
+   {
+    "team": "VCC U13 1",
+    "grade": "U13",
+    "date": "21-6-2026",
+    "opponent": "ACC",
+    "name": "Muhammad Bin Imran G Gill",
+    "score": "50*"
+   },
+   {
+    "team": "VCC U13 2",
+    "grade": "U13",
+    "date": "31-5-2026",
+    "opponent": "Rood en Wit",
+    "name": "Arham Muzamal Iqbal",
+    "score": "50*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "10-5-2026",
+    "opponent": "Kampong",
+    "name": "Joshua van Mill",
+    "score": "62*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "31-5-2026",
+    "opponent": "HTCECA",
+    "name": "Pragnay Gupta",
+    "score": "61*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "31-5-2026",
+    "opponent": "HTCECA",
+    "name": "Tavish Sharma",
+    "score": "54*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "31-5-2026",
+    "opponent": "HTCECA",
+    "name": "Arrush Nadakatta",
+    "score": "65*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "7-6-2026",
+    "opponent": "Qui Vive",
+    "name": "Pragnay Gupta",
+    "score": "61*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "21-6-2026",
+    "opponent": "RCC",
+    "name": "Pragnay Gupta",
+    "score": "58"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "28-6-2026",
+    "opponent": "Sparta",
+    "name": "Abran Jeeva",
+    "score": "62*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "5-7-2026",
+    "opponent": "HTCECA",
+    "name": "Pragnay Gupta",
+    "score": "60*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "5-7-2026",
+    "opponent": "HTCECA",
+    "name": "Aarav M Singh",
+    "score": "60*"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "5-9-2026",
+    "opponent": "Sparta",
+    "name": "Abran Jeeva",
+    "score": "56"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "12-9-2026",
+    "opponent": "Kampong",
+    "name": "Pragnay Gupta",
+    "score": "56"
+   },
+   {
+    "team": "VCC U15 2",
+    "grade": "U15",
+    "date": "14-6-2026",
+    "opponent": "VOC",
+    "name": "Arjun N Joshi",
+    "score": "60*"
+   },
+   {
+    "team": "VCC U15 2",
+    "grade": "U15",
+    "date": "21-6-2026",
+    "opponent": "United CCE",
+    "name": "Samanth Rajagopalan",
+    "score": "55*"
+   },
+   {
+    "team": "VCC U17",
+    "grade": "U17",
+    "date": "17-5-2026",
+    "opponent": "HCC",
+    "name": "Harsh Rathore",
+    "score": "61*"
+   },
+   {
+    "team": "VCC U17",
+    "grade": "U17",
+    "date": "14-6-2026",
+    "opponent": "RCC",
+    "name": "Harsh Rathore",
+    "score": "103*"
+   },
+   {
+    "team": "VCC U17",
+    "grade": "U17",
+    "date": "5-7-2026",
+    "opponent": "Qui Vive",
+    "name": "Rushi Vijayendra Nizampatnam",
+    "score": "59"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Friendly Matches",
+    "date": "12-4-2026",
+    "opponent": "HCC",
+    "name": "Ryan Klein",
+    "score": "53"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Friendly Matches",
+    "date": "12-4-2026",
+    "opponent": "HCC",
+    "name": "Tanveer Khawaja",
+    "score": "63"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "The Next Communications T20 Cup",
+    "date": "19-4-2026",
+    "opponent": "Quick",
+    "name": "Noah R Croes",
+    "score": "71"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Friendly Matches",
+    "date": "11-4-2026",
+    "opponent": "HCC",
+    "name": "Nirav Kulkarni",
+    "score": "52"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Friendly Matches",
+    "date": "11-4-2026",
+    "opponent": "HCC",
+    "name": "Manish S Sarkar",
+    "score": "55"
+   }
+  ],
+  "bowl": [
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "27-6-2026",
+    "opponent": "VRA",
+    "name": "Muhammad Fahad J Ghori",
+    "score": "5v20"
+   },
+   {
+    "team": "VCC LK T20 1 T20",
+    "grade": "Lagere Klassen T20",
+    "date": "15-7-2026",
+    "opponent": "HBS",
+    "name": "Saif Saifullah",
+    "score": "5v29"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "25-4-2026",
+    "opponent": "HCC",
+    "name": "Mees V Van Vliet",
+    "score": "5v53"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "2-5-2026",
+    "opponent": "HBS",
+    "name": "Jaynul Islam",
+    "score": "5v32"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "30-5-2026",
+    "opponent": "HCC",
+    "name": "Cedric de Lange",
+    "score": "5v38"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "5-7-2026",
+    "opponent": "Kampong",
+    "name": "Jaynul Islam",
+    "score": "5v28"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "9-5-2026",
+    "opponent": "Bloemendaal",
+    "name": "Farhaan Khawaja",
+    "score": "5v18"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "30-5-2026",
+    "opponent": "HCC",
+    "name": "Waseem Mohsen",
+    "score": "6v23"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "4-7-2026",
+    "opponent": "VRA",
+    "name": "Dinesh Joshi",
+    "score": "5v24"
+   },
+   {
+    "team": "VCC U11 1",
+    "grade": "U11 HB",
+    "date": "10-5-2026",
+    "opponent": "HCC",
+    "name": "Cooper Stemmet",
+    "score": "5v1"
+   }
+  ],
+  "field": [
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "18-7-2026",
+    "opponent": "Sparta",
+    "name": "Michael Rippon",
+    "score": "3"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "8-8-2026",
+    "opponent": "HCC",
+    "name": "Ryan Klein",
+    "score": "3"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "Topklasse T20 Men",
+    "date": "5-9-2026",
+    "opponent": "HCC",
+    "name": "Cedric de Lange",
+    "score": "3"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "15-8-2026",
+    "opponent": "VOC",
+    "name": "Aarush Janardhanan",
+    "score": "3"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "6-9-2026",
+    "opponent": "Rood en Wit",
+    "name": "Ricardo Goncalves",
+    "score": "3"
+   },
+   {
+    "team": "VCC 2 T20",
+    "grade": "Hoofdklasse T20 Men",
+    "date": "6-9-2026",
+    "opponent": "Rood en Wit",
+    "name": "Joshua van Mill",
+    "score": "3"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "2-5-2026",
+    "opponent": "HTCECA",
+    "name": "Manish S Sarkar",
+    "score": "3"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "23-5-2026",
+    "opponent": "Kampong",
+    "name": "Agniprabha Sinharoy",
+    "score": "5"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "27-6-2026",
+    "opponent": "VRA",
+    "name": "Agniprabha Sinharoy",
+    "score": "3"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "4-7-2026",
+    "opponent": "Qui Vive",
+    "name": "Aarush Janardhanan",
+    "score": "3"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "12-7-2026",
+    "opponent": "Kampong",
+    "name": "Agniprabha Sinharoy",
+    "score": "3"
+   },
+   {
+    "team": "VCC 3",
+    "grade": "Tweede Klasse",
+    "date": "22-8-2026",
+    "opponent": "Quick",
+    "name": "Haris Mahmood",
+    "score": "3"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "10-5-2026",
+    "opponent": "Sparta",
+    "name": "Armand Nel",
+    "score": "3"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "10-5-2026",
+    "opponent": "Sparta",
+    "name": "Tavish Sharma",
+    "score": "3"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "31-5-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Armand Nel",
+    "score": "3"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "21-6-2026",
+    "opponent": "Royal Punjab",
+    "name": "Samrit Singh",
+    "score": "4"
+   },
+   {
+    "team": "VCC 4",
+    "grade": "Vierde Klasse",
+    "date": "30-8-2026",
+    "opponent": "Royal Punjab",
+    "name": "Ayub Ahmed",
+    "score": "3"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "2-5-2026",
+    "opponent": "HBS",
+    "name": "Noah R Croes",
+    "score": "5"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "16-5-2026",
+    "opponent": "VRA",
+    "name": "Noah R Croes",
+    "score": "4"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "30-5-2026",
+    "opponent": "HCC",
+    "name": "Mees V Van Vliet",
+    "score": "3"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "13-6-2026",
+    "opponent": "VOC",
+    "name": "Gavin Kaplan",
+    "score": "3"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Topklasse Men",
+    "date": "4-7-2026",
+    "opponent": "Hermes-DVS",
+    "name": "Bas de Leede",
+    "score": "3"
+   },
+   {
+    "team": "VCC Women T20",
+    "grade": "Inspire Women's T20 Topklasse",
+    "date": "7-8-2026",
+    "opponent": "HCC",
+    "name": "Georgia Atkinson",
+    "score": "3"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "25-4-2026",
+    "opponent": "HCC",
+    "name": "Babette J de Leede",
+    "score": "3"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "9-5-2026",
+    "opponent": "Bloemendaal",
+    "name": "Babette J de Leede",
+    "score": "5"
+   },
+   {
+    "team": "VCC 2",
+    "grade": "Hoofdklasse Men",
+    "date": "23-5-2026",
+    "opponent": "Excelsior'20",
+    "name": "Nirav Kulkarni",
+    "score": "3"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "2-5-2026",
+    "opponent": "VRA",
+    "name": "Harold Vogelaar",
+    "score": "3"
+   },
+   {
+    "team": "VCC ZA 1",
+    "grade": "Zami",
+    "date": "16-5-2026",
+    "opponent": "Kampong",
+    "name": "Harold Vogelaar",
+    "score": "3"
+   },
+   {
+    "team": "VCC U13 2",
+    "grade": "U13",
+    "date": "7-6-2026",
+    "opponent": "Quick",
+    "name": "Arham Muzamal Iqbal",
+    "score": "3"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "24-5-2026",
+    "opponent": "Sparta",
+    "name": "Arrush Nadakatta",
+    "score": "3"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "21-6-2026",
+    "opponent": "RCC",
+    "name": "Tavish Sharma",
+    "score": "4"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "12-9-2026",
+    "opponent": "Kampong",
+    "name": "Aarav M Singh",
+    "score": "3"
+   },
+   {
+    "team": "VCC U15 1",
+    "grade": "U15",
+    "date": "12-9-2026",
+    "opponent": "Kampong",
+    "name": "Tavish Sharma",
+    "score": "3"
+   },
+   {
+    "team": "VCC U15 2",
+    "grade": "U15",
+    "date": "11-7-2026",
+    "opponent": "Arnhem CC",
+    "name": "Samanth Rajagopalan",
+    "score": "3"
+   },
+   {
+    "team": "VCC 1",
+    "grade": "Friendly Matches",
+    "date": "12-4-2026",
+    "opponent": "HCC",
+    "name": "Cedric de Lange",
+    "score": "3"
+   },
+   {
+    "team": "VCC 1 T20",
+    "grade": "The Next Communications T20 Cup",
+    "date": "19-4-2026",
+    "opponent": "HCC",
+    "name": "Ryan Klein",
+    "score": "3"
+   }
+  ]
+ },
  "nameResolve": {
   "resolved": 143,
   "kept": [
-   "B.Crichton",
-   "E.J.Rohlfs (ambiguous: Ernst-Jan Rohlfs, Ernst Rohlfs)",
-   "S.Butt (ambiguous: Saqib Butt, Samir Butt)",
-   "A.Nijhuis",
-   "E.Rohlfs (ambiguous: Ernst-Jan Rohlfs, Ernst Rohlfs)",
-   "W.Khan (ambiguous: Waqas Khan, Waseem Khan)",
-   "W.Hargan",
    "M.Mieras (ambiguous: Martin Mieras, Marion Mieras)",
-   "R.v.Oorschot",
-   "J.P.Moran",
    "S.Sukdeo",
    "M.Mieras (ambiguous: Martin Mieras, Marion Mieras)",
-   "J.P.Moran",
    "S.Jurawon",
-   "R.Butt (ambiguous: Rizwan Butt, Rehan Butt)",
-   "J.M.v.Thuijl (ambiguous: Jan van Thuijl, Joop van Thuijl)",
-   "R.Jharap (ambiguous: Robert Jharap, Radjin Jharap)",
-   "A.Nijhuis",
-   "E.Rohlfs (ambiguous: Ernst-Jan Rohlfs, Ernst Rohlfs)",
-   "S.Butt (ambiguous: Saqib Butt, Samir Butt)",
-   "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)",
-   "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)",
-   "S.Butt (ambiguous: Saqib Butt, Samir Butt)",
-   "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)",
-   "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)"
+   "R.Jharap (ambiguous: Robert Jharap, Radjin Jharap)"
   ]
  },
  "recordTable": {
@@ -1265,7 +2621,7 @@
     "a": "Tim de Leede",
     "ar": 132,
     "ao": false,
-    "b": "B.Crichton",
+    "b": "Brett Crichton",
     "br": 64,
     "bo": false
    },
@@ -1295,7 +2651,7 @@
     "a": "Ruud van der Giessen",
     "ar": 61,
     "ao": false,
-    "b": "E.J.Rohlfs",
+    "b": "Ernst-Jan Rohlfs",
     "br": 33,
     "bo": false
    },
@@ -1372,7 +2728,7 @@
     "a": "Abbass Zaidi",
     "ar": 82,
     "ao": false,
-    "b": "S.Butt",
+    "b": "Saqib Butt",
     "br": 96,
     "bo": false
    },
@@ -1399,7 +2755,7 @@
     "wkt": 4,
     "from": 75,
     "to": 264,
-    "a": "A.Nijhuis",
+    "a": "Lex Nijhuis",
     "ar": 103,
     "ao": false,
     "b": "Job van Bunge",
@@ -1447,7 +2803,7 @@
     "a": "Mark Steffelaar",
     "ar": 29,
     "ao": false,
-    "b": "E.Rohlfs",
+    "b": "Ernst Rohlfs",
     "br": 59,
     "bo": true
    },
@@ -1489,7 +2845,7 @@
     "wkt": 10,
     "from": 113,
     "to": 202,
-    "a": "W.Khan",
+    "a": "Waqar Khan",
     "ar": 18,
     "ao": false,
     "b": "Edward Loomans",
@@ -1536,7 +2892,7 @@
     "wkt": 3,
     "from": 72,
     "to": 281,
-    "a": "W.Hargan",
+    "a": "Billy Hargan",
     "ar": 155,
     "ao": false,
     "b": "Hendrik-Jan Rinner",
@@ -1751,7 +3107,7 @@
     "a": "Md. Bilal Sarfaraz",
     "ar": 49,
     "ao": false,
-    "b": "R.v.Oorschot",
+    "b": "René van Oorschot",
     "br": 49,
     "bo": true
    },
@@ -1855,7 +3211,7 @@
     "wkt": 4,
     "from": 7,
     "to": 199,
-    "a": "J.P.Moran",
+    "a": "Peter Moran",
     "ar": 66,
     "ao": false,
     "b": "Chris Cousins",
@@ -1915,7 +3271,7 @@
     "wkt": 8,
     "from": 63,
     "to": 155,
-    "a": "J.P.Moran",
+    "a": "Peter Moran",
     "ar": 49,
     "ao": false,
     "b": "Michiel Hes",
@@ -1980,7 +3336,7 @@
     "a": "Alan Bacon",
     "ar": 32,
     "ao": false,
-    "b": "R.Butt",
+    "b": "Rizwan Butt",
     "br": 40,
     "bo": false
    },
@@ -2025,7 +3381,7 @@
     "a": "Mark Steffelaar",
     "ar": 61,
     "ao": false,
-    "b": "J.M.v.Thuijl",
+    "b": "Jan Melle van Thuijl",
     "br": 39,
     "bo": false
    },
@@ -2144,7 +3500,7 @@
     "wkt": 3,
     "from": 33,
     "to": 146,
-    "a": "A.Nijhuis",
+    "a": "Lex Nijhuis",
     "ar": 76,
     "ao": false,
     "b": "George Moon",
@@ -2174,7 +3530,7 @@
     "wkt": 5,
     "from": 153,
     "to": 264,
-    "a": "E.Rohlfs",
+    "a": "Ernst Rohlfs",
     "ar": 75,
     "ao": false,
     "b": "Guus Kors",
@@ -2371,10 +3727,10 @@
     "wkt": 8,
     "from": 66,
     "to": 189,
-    "a": "S.Butt",
+    "a": "Saqib Butt",
     "ar": 81,
     "ao": true,
-    "b": "K.Khan",
+    "b": "Kanwez Khan",
     "br": 37,
     "bo": false
    },
@@ -2401,10 +3757,10 @@
     "wkt": 10,
     "from": 81,
     "to": 189,
-    "a": "K.Khan",
+    "a": "Kanwez Khan",
     "ar": 38,
     "ao": true,
-    "b": "S.Butt",
+    "b": "Saqib Butt",
     "br": 21,
     "bo": false
    }
@@ -2481,7 +3837,7 @@
     "a": "Marc Nota",
     "ar": 125,
     "ao": false,
-    "b": "K.Khan",
+    "b": "Kanwez Khan",
     "br": 24,
     "bo": false
    },
@@ -2526,7 +3882,7 @@
     "a": "Marc Nota",
     "ar": 44,
     "ao": true,
-    "b": "K.Khan",
+    "b": "Kanwez Khan",
     "br": 27,
     "bo": false
    },
@@ -2687,10 +4043,10 @@
    "wkt": 8,
    "from": 66,
    "to": 189,
-   "a": "S.Butt",
+   "a": "Saqib Butt",
    "ar": 81,
    "ao": true,
-   "b": "K.Khan",
+   "b": "Kanwez Khan",
    "br": 37,
    "bo": false
   },
@@ -2719,10 +4075,10 @@
    "wkt": 10,
    "from": 81,
    "to": 189,
-   "a": "K.Khan",
+   "a": "Kanwez Khan",
    "ar": 38,
    "ao": true,
-   "b": "S.Butt",
+   "b": "Saqib Butt",
    "br": 21,
    "bo": false
   }
