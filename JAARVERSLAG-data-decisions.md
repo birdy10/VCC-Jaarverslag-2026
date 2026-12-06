@@ -20,7 +20,7 @@ Scope: points raised while building the Records & bekers tab, the milestones and
 - **Verified** against last year's screenshot: the batting and catch lists matched exactly.
 
 ### All Time Greats
-- **Who is listed:** players with no competition match in 2026 (pre-season and friendlies don't count).
+- **Who is listed:** Only inactive players, so only list players that haven't played a competition match in 2026 (pre-season and friendlies don't count).
 - **Why not the manual "Print" flag:** it is unreliable (it still listed players who stopped years ago).
 - **Seven players forced inactive:** David Dormits, David Hardy, Michiel Paulson, Mark van Outeren, Pieter Pijper, D.J. Karthik and Chris Seisun.
 - **Ranking:** runs / wickets / catches plus stumpings, with a separate Dames set.
