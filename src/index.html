@@ -1694,18 +1694,77 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   }
 
   // Wagon wheel (test): shot_angle / shot_length of one 2024 match from the ball-by-ball endpoint.
-  // Assumption: 0 degrees = towards the bowler's end (top), clockwise; length scaled to a 60 m boundary. Not yet checked against a scorecard.
+  // Orientation as in the usual wagon wheel: batter at the top end of the pitch, 0 degrees = behind the batter, 180 = straight down the pitch,
+  // clockwise; off side on the left for a right-hander. Length is measured from the centre of the field (60 m boundary). Handedness is not in the data.
+  const WW = { on: { 1: true, 2: true, 3: true, 4: true, 6: true, 0: false, wkt: true, ring: true }, k: null, pid: null };
+  const WW_ZONES = 8;
+  function wagonBalls(pid) { const W = (window.VCC_JV || {}).wagon; return W ? W.balls.filter(b => b.p === pid || b.d === pid) : []; }
+  function wagonSvg(bs, k, big) {
+    const S = 400, C = 200, R = 172, half = 26, O = [C, C - half], rad = a => a * Math.PI / 180;
+    const col = r => r >= 6 ? '#c0392b' : r >= 4 ? '#2e8b57' : r > 0 ? '#2b3a8c' : '#9aa0b4';
+    const grp = r => (r >= 4 && r !== 4 ? 6 : r);
+    const end = b => { const r = b.r >= 4 ? R : Math.min(b.l, 60) / 60 * R; return [C + r * Math.sin(rad(b.a)), C - r * Math.cos(rad(b.a))]; };
+    let lines = '', wk = '';
+    bs.slice(0, k).forEach((b, i) => {
+      if (b.d && b.d === WW.pid && WW.on.wkt) { const [x, y] = b.a != null ? end(b) : [O[0], O[1] + 14]; wk += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="9" fill="#fff" stroke="#c0392b" stroke-width="2"/><path d="M-4.5 -4.5L4.5 4.5M4.5 -4.5L-4.5 4.5" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/><title>Wicket, over ${b.o}.${b.n}</title></g>`; }
+      if (b.p !== WW.pid || b.a == null || !WW.on[grp(b.r)]) return;
+      const [x, y] = end(b), last = i === k - 1;
+      lines += `<line x1="${O[0]}" y1="${O[1]}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col(b.r)}" stroke-width="${last ? 3.2 : b.r >= 4 ? 2 : 1.3}" opacity="${last ? 1 : b.r > 0 ? .8 : .4}"><title>${b.r} run(s), over ${b.o}.${b.n}</title></line>`;
+    });
+    const ring = big ? (WW.on.ring ? '#7fa07f' : 'none') : '#7fa07f';
+    return `<svg viewBox="0 0 ${S} ${S}" ${big ? 'style="width:min(44vw,66vh);height:auto"' : 'width="300" height="300"'} role="img" aria-label="Wagon wheel"><circle cx="${C}" cy="${C}" r="${R}" fill="#eaf3e6" stroke="${ring}" stroke-width="${big ? 3 : 1}"/><circle cx="${C}" cy="${C}" r="${R / 2}" fill="none" stroke="#9ab59a" stroke-dasharray="3 3"/><rect x="${C - 5}" y="${C - half}" width="10" height="${half * 2}" rx="2" fill="#d9c7a0"/>${lines}${wk}</svg>`;
+  }
+  // Scoring zones: runs per 45 degree sector up to ball k (same timeline as the wheel).
+  function zonesSvg(bs, k) {
+    const S = 400, C = 200, R = 172, rad = a => a * Math.PI / 180, z = Array(WW_ZONES).fill(0);
+    for (const b of bs.slice(0, k)) if (b.p === WW.pid && b.a != null && b.r > 0) z[Math.floor((b.a % 360) / 45)] += b.r;
+    const mx = Math.max(1, ...z), tot = z.reduce((t, v) => t + v, 0);
+    const mix = f => { const a = [230, 233, 242], c = [43, 58, 140]; return `rgb(${a.map((v, i) => Math.round(v + (c[i] - v) * f)).join(',')})`; };
+    const pt = (a, r) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
+    let out = '';
+    z.forEach((v, i) => {
+      const a0 = i * 45, a1 = a0 + 45, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), f = v / mx;
+      const [lx, ly] = pt(a0 + 22.5, R * .64);
+      out += `<path d="M${C} ${C} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${mix(f)}" stroke="#fff" stroke-width="3"><title>${v} runs${tot ? ` (${Math.round(v / tot * 100)}%)` : ''}</title></path>` +
+        `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="700" fill="${f > .55 ? '#fff' : '#3a4060'}">${v}</text>` +
+        (tot && v ? `<text x="${lx.toFixed(1)}" y="${(ly + 22).toFixed(1)}" text-anchor="middle" font-size="14" fill="${f > .55 ? '#e6e9f2' : '#6a7090'}">${Math.round(v / tot * 100)}%</text>` : '');
+    });
+    return `<svg viewBox="0 0 ${S} ${S + 26}" style="width:min(44vw,66vh);height:auto" role="img" aria-label="Scoring zones"><text x="8" y="16" font-size="15" font-weight="700" fill="#6a7090">OFF SIDE</text><text x="${S - 8}" y="16" text-anchor="end" font-size="15" font-weight="700" fill="#6a7090">LEG SIDE</text><g transform="translate(0,26)">${out}<rect x="${C - 11}" y="${C - 26}" width="22" height="52" rx="3" fill="#fff"/></g></svg>`;
+  }
   function wagonCard(pid) {
     const W = (window.VCC_JV || {}).wagon; if (!W) return '';
-    const bs = W.balls.filter(b => b.p === pid); if (!bs.length) return '';
-    const R = 130, C = 150, rad = a => a * Math.PI / 180, col = x => x >= 6 ? '#c0392b' : x >= 4 ? '#2e8b57' : x > 0 ? '#2b3a8c' : '#9aa0b4';
-    const pt = b => { const r = Math.min(b.l, 60) / 60 * R; return [C + r * Math.sin(rad(b.a)), C - r * Math.cos(rad(b.a))]; };
-    const lines = bs.map(b => { const [x, y] = pt(b); return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col(b.r)}" stroke-width="${b.r >= 4 ? 1.8 : 1}" opacity="${b.r > 0 ? .75 : .35}"><title>${b.r} run(s), over ${b.o}.${b.n}</title></line>`; }).join('');
-    const cnt = f => bs.filter(f).length, runs = bs.reduce((t, b) => t + b.r, 0);
-    const svg = `<svg viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Wagon wheel"><circle cx="${C}" cy="${C}" r="${R}" fill="#eaf3e6" stroke="#9ab59a"/><circle cx="${C}" cy="${C}" r="${R / 2}" fill="none" stroke="#9ab59a" stroke-dasharray="3 3"/><rect x="${C - 3}" y="${C - 14}" width="6" height="28" fill="#d9c7a0"/>${lines}</svg>`;
+    const bs = wagonBalls(pid).filter(b => b.p === pid && b.a != null); if (!bs.length) return '';
+    WW.pid = pid; const prev = WW.on.ring; WW.on.ring = true;
+    const svg = wagonSvg(wagonBalls(pid), 9999, false); WW.on.ring = prev;
     const when = new Date(W.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    return pfCard('Wagon wheel (test)', `${W.home} v ${W.away}, ${when}. ${bs.length} balls with shot data, ${runs} runs. Test with one 2024 match.`,
-      `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}<div class="note"><p><span style="color:#9aa0b4">●</span> dot ${cnt(b => b.r === 0)} · <span style="color:#2b3a8c">●</span> 1-3 runs ${cnt(b => b.r > 0 && b.r < 4)} · <span style="color:#2e8b57">●</span> four ${cnt(b => b.r === 4)} · <span style="color:#c0392b">●</span> six ${cnt(b => b.r >= 6)}</p><p>Top of the circle = towards the bowler (assumed). Outer ring = 60 m.</p><p><a href="https://matchcentre.kncb.nl/match/134453-${esc(W.id)}/" target="_blank" rel="noopener">Scorecard on the Matchcentre</a></p></div></div>`, true);
+    return `<div class="pf-c wide" data-ww="${pid}" style="cursor:zoom-in" tabindex="0" role="button" aria-label="Open the wagon wheel full screen"><h3>Wagon wheel (test)${IC.bat}</h3><p class="pf-sub">${esc(W.home)} v ${esc(W.away)}, ${when}. ${bs.length} balls with shot data. Click to enlarge, with timeline, scoring zones and filters.</p><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}</div></div>`;
+  }
+  function wagonModal(pid) {
+    const W = (window.VCC_JV || {}).wagon, bs = wagonBalls(pid); if (!W || !bs.length) return;
+    WW.pid = pid; WW.k = bs.length;
+    let ov = document.getElementById('ww-pop'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'ww-pop';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(20,24,50,.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:2.5vh 2.5vw';
+    const when = new Date(W.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+    const tg = (key, label, color) => `<label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px;cursor:pointer"><input type="checkbox" data-wwf="${key}" ${WW.on[key] ? 'checked' : ''}><span style="color:${color};font-weight:700">●</span> ${label}</label>`;
+    ov.innerHTML = `<div style="background:#fff;border-radius:22px;box-shadow:0 24px 80px rgba(20,24,50,.35);width:100%;height:100%;overflow:auto;padding:22px 28px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0;font-size:clamp(22px,3.2vw,38px)">${esc(S.fullName(pid))}</h2><p class="sub" style="margin:4px 0 0">Wagon wheel (test) · ${esc(W.home)} v ${esc(W.away)}, ${when} · <a href="https://matchcentre.kncb.nl/match/134453-${esc(W.id)}/" target="_blank" rel="noopener">scorecard</a></p></div><button class="btn" data-wwclose>Close ✕</button></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center">${tg(1, '1 run', '#2b3a8c')}${tg(2, '2 runs', '#2b3a8c')}${tg(3, '3 runs', '#2b3a8c')}${tg(4, 'Four', '#2e8b57')}${tg(6, 'Six', '#c0392b')}${tg(0, 'Dot balls', '#9aa0b4')}${tg('wkt', 'Wicket ball', '#c0392b')}${tg('ring', 'Boundary', '#7fa07f')}</div>
+      <div id="ww-svg" style="flex:1;display:flex;gap:2vw;justify-content:center;align-items:center;flex-wrap:wrap;min-height:0"></div>
+      <div style="display:flex;gap:14px;align-items:center"><input id="ww-range" type="range" min="0" max="${bs.length}" value="${bs.length}" style="flex:1"><b id="ww-lbl" style="min-width:260px;text-align:right"></b></div></div>`;
+    document.body.appendChild(ov);
+    const draw = () => {
+      const k = WW.k, seen = bs.slice(0, k).filter(b => b.p === pid), runs = seen.reduce((t, b) => t + b.r, 0), last = bs[k - 1];
+      const out = bs.slice(0, k).some(b => b.d === pid);
+      document.getElementById('ww-svg').innerHTML = wagonSvg(bs, k, true) + zonesSvg(bs, k);
+      document.getElementById('ww-lbl').textContent = k === 0 ? 'Before the first ball' : `Ball ${seen.length} of ${bs.filter(b => b.p === pid).length} · over ${last.o}.${last.n} · ${runs} runs${out ? ' · out' : ''}`;
+    };
+    ov.addEventListener('input', e => { if (e.target.id === 'ww-range') { WW.k = +e.target.value; draw(); } });
+    ov.addEventListener('change', e => { const f = e.target.dataset.wwf; if (f != null) { WW.on[f] = e.target.checked; draw(); } });
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-wwclose]')) ov.remove(); });
+    ov._esc = ev => { if (ev.key === 'Escape') { ov.remove(); document.removeEventListener('keydown', ov._esc); } };
+    document.addEventListener('keydown', ov._esc);
+    draw();
   }
 
   function playerProfile(r, pid) {
@@ -4153,6 +4212,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     if (t.id === 'player-q') suggestPlayers(t.value);
   });
   document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.ww) { e.preventDefault(); return wagonModal(+e.target.dataset.ww); }
     if (e.target.id !== 'player-q') return;
     const list = $('#player-suggest');
     const items = [...list.querySelectorAll('[data-pick]')];
@@ -4190,6 +4250,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   }
   document.addEventListener('click', e => {
     const sth = e.target.closest('table.sortable th'); if (sth) return sortTable(sth);
+    const wwEl = e.target.closest('[data-ww]'); if (wwEl) return wagonModal(+wwEl.dataset.ww);
     const t = e.target.closest('button, [data-tab]');
     // A click anywhere on a match row (not on a link or button) opens its highlights.
     const mrow = !t && !e.target.closest('a') && e.target.closest('tr[data-row]');

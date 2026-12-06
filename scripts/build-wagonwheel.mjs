@@ -10,9 +10,9 @@ const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'cache', String(year), id +
 const S = V.prepare(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `season-${year}.json`), 'utf8')));
 const t = d.MatchTeams.find(x => /^VCC/.test(x.team_name));
 const r = await (await fetch(`https://api.resultsvault.co.uk/rv/134453/matches/${id}/?apiid=1002&action=getballs&sportid=1&resultid=${t.result_id}&inningsnumber=1`, { headers: { 'X-IAS-API-REQUEST': tok() } })).json();
-const balls = r.filter(b => b.shot_angle != null && b.shot_length != null).map(b => ({ p: b.batter_id, r: b.runs_bat, a: +b.shot_angle.toFixed(1), l: +b.shot_length.toFixed(1), o: b.over_no, n: b.ball_no, w: b.dismissed_batter_id === b.batter_id ? 1 : 0, x: b.extras_type || '' }));
-const names = {}; for (const b of balls) names[b.p] = S.fullName(b.p);
+const balls = r.map(b => ({ p: b.batter_id, d: b.dismissed_batter_id || 0, r: b.runs_bat || 0, a: b.shot_angle == null ? null : +b.shot_angle.toFixed(1), l: b.shot_length == null ? null : +b.shot_length.toFixed(1), o: b.over_no, n: b.ball_no, x: b.extras_type || '' })); // all balls in order; a/l null when no shot data
+const names = {}; for (const b of balls) { names[b.p] = S.fullName(b.p); if (b.d) names[b.d] = S.fullName(b.d); }
 const date = +/\d+/.exec(d.date1)[0];
 const out = { id, year, date, team: t.team_name, home: d.home_name, away: d.away_name, totalBalls: r.length, balls, names };
 fs.writeFileSync(path.join(ROOT, 'data/wagonwheel-test.json'), JSON.stringify(out));
-console.log(out.home, 'v', out.away, new Date(date).toISOString().slice(0, 10), 'balls', r.length, 'with shot', balls.length, Object.values(names).join(', '));
+console.log(out.home, 'v', out.away, new Date(date).toISOString().slice(0, 10), 'balls', r.length, 'with shot', balls.filter(b => b.a != null).length, Object.values(names).join(', '));
