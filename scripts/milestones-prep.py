@@ -24,6 +24,8 @@ for r in wb['Master Code & HS'].iter_rows(min_row=2, values_only=True):
     if not r[2]: continue
     namemap[r[2]] = r[3]
     if r[0] and isinstance(r[1], (int, float)) and r[1] >= 0.8: idmap[r[2]] = int(r[0])
+# Manual links made in the Google Sheet (column A of 'Heren - Master Code & HS') without a heuristic match
+idmap.update({'VCC-1745': 11376518, 'VCC-1807': 11394540})
 bat = [(r[0], r[1], r[2], r[10], r[11]) for r in wb['Bat (& Fielding) Cum 2025'].iter_rows(min_row=2, values_only=True) if r[0]]
 bowl = [(r[0], r[1], r[5]) for r in wb['Bowl Cum 2025'].iter_rows(min_row=2, values_only=True) if r[0]]
 out['gents'] = build(bat, bowl, idmap, namemap)

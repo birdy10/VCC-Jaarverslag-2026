@@ -26,7 +26,12 @@ for (const [sec, scope] of Object.entries(SCOPES)) {
   for (const b of S.rows.bat) if (b.side === 'v' && scope(b.m.teamObj)) add(b.pid, 'runs', b.runs || 0);
   for (const b of S.rows.bowl) if (b.side === 'v' && scope(b.m.teamObj)) add(b.pid, 'wkts', b.wkts || 0);
   for (const f of S.rows.field) if (f.side === 'v' && scope(f.m.teamObj)) add(f.pid, 'ct', f.ct || 0);
-  const byId = new Map(base[sec].filter(e => e.id).map(e => [e.id, e]));
+  // Several manual rows can belong to one Matchcentre id (and Ryan Klein's two ids are one player): add them up.
+  const byId = new Map();
+  for (const e of base[sec].filter(e => e.id)) {
+    const id = MERGE[e.id] || e.id, t = byId.get(id);
+    if (!t) byId.set(id, { ...e, id }); else for (const k of ['runs', 'wkts', 'ct', 'st']) t[k] += e[k];
+  }
   for (const [pid, c] of Object.entries(cur)) {
     const b = byId.get(+pid) || { runs: 0, wkts: 0, ct: 0, name: c.name };
     if (!byId.has(+pid) && sec === 'gents') {
