@@ -17,7 +17,7 @@ const senior = t => t.group === 'Senior' && !/T20|Pre-season/i.test(t.grade);
 const load = y => { const d = rd(`season-${y}.json`); if (y === year) { try { V.applyFixes(d, rd(`fixes-${y}.json`).fixes || []); } catch {} } return { d, S: V.prepare(d) }; };
 const { d: D, S } = load(year);
 const nm = pid => S.fullName(pid);
-const gg = t => String(t ?? '').replace(/Gr(oen|\.)[ -]?Geel/gi, 'Groen-Geel'); // always spelled Groen-Geel
+const gg = t => String(t ?? '').replace(/Gr(oen|\.)[ -]?Geel/gi, 'Groen-Geel').replace(/TAC[^A-Za-z0-9 ]?\s?'?90/g, "TAC '90"); // always Groen-Geel and TAC '90
 const NOT_ACTIVE = new Set(['David Dormits', 'David Hardy', 'Michiel Paulson', 'Mark van Outeren', 'Pieter Pijper', 'D.J. Karthik', 'Chris Seisun']); // confirmed by Harold
 const out = { year, generated: new Date().toISOString().slice(0, 10) };
 const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMonth() + 1}-${x.getFullYear()}`; };
@@ -33,6 +33,21 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
 {
   const rec = rd('record-partnerships-2025.json').teams;
   const alias = { 'VCC ZA 1': 'VCC Zami1', 'VCC ZA 2': 'VCC Zami2' };
+  // full names: 'M.Vroom' -> 'Mike Vroom' when initials + surname match exactly one known player (base workbooks + this season)
+  const known = new Set([...rd('milestones-base-2025.json').gents, ...rd('milestones-base-2025.json').dames].map(e => e.name));
+  for (const a of S.rows.apps) known.add(nm(a.pid));
+  const sfx = n => /jr\.?$/i.test(n.trim()) ? 'jr' : /sr\.?$/i.test(n.trim()) ? 'sr' : '';
+  const surname = n => n.replace(/(jr|sr)\.?$/i, '').trim().split(/[\s.]+/).filter(Boolean).pop().toLowerCase().replace(/[^a-z]/g, '');
+  const cands = [...known].filter(n => /\s/.test(n) && !/^[A-Z]\.\s/.test(n)).map(n => ({ n, sur: surname(n), first: n.trim().split(/\s+/)[0].toLowerCase(), sfx: sfx(n) }));
+  out.nameResolve = { resolved: 0, kept: [] };
+  const full = raw => {
+    const m = /^((?:[A-Z][a-z]?\.)+)\s*(.+)$/.exec(String(raw || '').trim()); if (!m) return raw;
+    const pre = m[1].split('.')[0].toLowerCase(), sur = surname(m[2]), sf = sfx(m[2]);
+    const hit = cands.filter(c => c.sur === sur && c.first.startsWith(pre) && c.sfx === sf);
+    if (hit.length === 1) { out.nameResolve.resolved++; return hit[0].n; }
+    out.nameResolve.kept.push(raw + (hit.length ? ' (ambiguous: ' + hit.map(h => h.n).join(', ') + ')' : '')); return raw;
+  };
+  for (const l of Object.values(rec)) for (const r of l) { r.a = full(r.a); r.b = full(r.b); }
   for (const l of Object.values(rec)) for (const r of l) { r.opp = gg(r.opp); if (r.runs == null && r.from != null && r.to != null) r.runs = r.to - r.from; }
   out.recordTable = rec;
   // check on the manual table: runs must equal to - from
@@ -51,7 +66,7 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
     const label = alias[p.m.teamObj.label] || p.m.teamObj.label;
     const list = rec[label]; if (!list) continue;
     const best = Math.max(0, ...list.filter(r => r.wkt === p.wkt).map(r => r.runs));
-    if (p.runs > best) out.newRecords.push({ team: label, wkt: p.wkt, runs: p.runs, unbroken: !!p.unbroken, approx: !!p.approx, old: best, date: fmtDate(p.m.date), opp: gg(p.m.oppClub), a: nm(p.a), b: nm(p.b), url: `https://matchcentre.kncb.nl/match/134453-${p.m.id}/` });
+    if (p.runs > best) out.newRecords.push({ team: label, wkt: p.wkt, runs: p.runs, unbroken: !!p.unbroken, approx: !!p.approx, old: best, date: fmtDate(p.m.date), opp: gg(p.m.oppClub), league: p.m.teamObj.grade, pa: p.a, pb: p.b, a: nm(p.a), b: nm(p.b), url: `https://matchcentre.kncb.nl/match/134453-${p.m.id}/` });
   }
   out.newRecords.sort((a, b) => a.team.localeCompare(b.team) || a.wkt - b.wkt);
   // near misses, to show nothing was overlooked: the best 2026 stand per team and wicket against its record
@@ -137,15 +152,15 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
     op.set(pid, e);
   }
   out.opening = [...op.values()].filter(e => e.n >= 5).sort((a, b) => b.hs - a.hs || b.n - a.n).slice(0, 10)
-    .map((e, i) => ({ rank: i + 1, name: nm(e.pid), n: e.n, hs: `${e.hs}${e.hsNo ? '*' : ''}`, runs: e.runs }));
+    .map((e, i) => ({ rank: i + 1, pid: e.pid, name: nm(e.pid), n: e.n, hs: `${e.hs}${e.hsNo ? '*' : ''}`, runs: e.runs }));
   // note: the highest opening score of the year in T20 competitions
   const t20 = S.rows.bat.filter(r => r.side === 'v' && r.pos <= 2 && /T20/i.test(r.m.teamObj.grade) && r.m.teamObj.group === 'Senior').sort((a, b) => b.runs - a.runs)[0];
-  out.openingT20 = t20 ? { name: nm(t20.pid), runs: `${t20.runs}${t20.out ? '' : '*'}`, balls: t20.balls, opp: t20.m.oppClub, date: fmtDate(t20.m.date), grade: t20.m.teamObj.grade } : null;
+  out.openingT20 = t20 ? { name: nm(t20.pid), runs: `${t20.runs}${t20.out ? '' : '*'}`, balls: t20.balls, opp: gg(t20.m.oppClub), date: fmtDate(t20.m.date), grade: t20.m.teamObj.grade } : null;
   // Bowlingbeker: most wickets
   const bw = new Map();
   for (const b of S.rows.bowl.filter(vs)) { const pid = MERGE[b.pid] || b.pid, e = bw.get(pid) || { pid, runs: 0, wkts: 0, balls: 0 }; e.runs += b.runs; e.wkts += b.wkts; e.balls += b.balls; bw.set(pid, e); }
   out.bowling = [...bw.values()].filter(e => e.wkts > 0).sort((a, b) => b.wkts - a.wkts || a.runs / a.wkts - b.runs / b.wkts).slice(0, 8)
-    .map((e, i) => ({ rank: i + 1, name: nm(e.pid), runs: e.runs, wkts: e.wkts, avg: +(e.runs / e.wkts).toFixed(2) }));
+    .map((e, i) => ({ rank: i + 1, pid: e.pid, name: nm(e.pid), runs: e.runs, wkts: e.wkts, avg: +(e.runs / e.wkts).toFixed(2) }));
   // Fieldingbeker: most catches (as a fielder or keeper, from the dismissals)
   // catches as a fielder only: all catches from the dismissals minus the wicketkeeper catches the API flags
   const fl = new Map(), wkc = new Map();
@@ -154,7 +169,7 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
     for (const inn of m.innings || []) if (inn.side === 'o') for (const f of inn.field || []) wkc.set(MERGE[f[0]] || f[0], (wkc.get(MERGE[f[0]] || f[0]) || 0) + (f[2] || 0));
   }
   for (const f of S.rows.field.filter(vs)) { const pid = MERGE[f.pid] || f.pid; fl.set(pid, (fl.get(pid) || 0) + (f.ct || 0)); }
-  out.fielding = [...fl].map(([pid, c]) => [pid, c - (wkc.get(pid) || 0)]).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([pid, ct], i) => ({ rank: i + 1, name: nm(pid), ct }));
+  out.fielding = [...fl].map(([pid, c]) => [pid, c - (wkc.get(pid) || 0)]).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([pid, ct], i) => ({ rank: i + 1, pid, name: nm(pid), ct }));
   // Wicketkeepersbeker: wicketkeeper catches + stumpings from the fielding records of the API (they flag the keeper)
   const wk = new Map();
   for (const m of D.matches) {
@@ -165,7 +180,7 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
     }
   }
   out.keeper = [...wk.values()].filter(e => e.ctwk + e.st > 0).sort((a, b) => (b.ctwk + b.st) - (a.ctwk + a.st) || b.st - a.st).slice(0, 8)
-    .map((e, i) => ({ rank: i + 1, name: nm(e.pid), ctwk: e.ctwk, st: e.st, tot: e.ctwk + e.st, matches: e.matches.size }));
+    .map((e, i) => ({ rank: i + 1, pid: e.pid, name: nm(e.pid), ctwk: e.ctwk, st: e.st, tot: e.ctwk + e.st, matches: e.matches.size }));
 }
 
 // ---- check: Babette de Leede's stumpings since 2020, all competitions ----------------------------------------------------
