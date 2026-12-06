@@ -789,7 +789,9 @@ footer p { margin: 0; max-width: 90ch; }
 .hp-copy h2 { font-size: 15px; }
 
 /* Jaarverslag status */
-#view-jv { display: grid; gap: 16px; }
+#view-jv, #view-rec { display: grid; gap: 16px; }
+.rec-new { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 9px; background: var(--brand); color: var(--on-brand); font: 700 10px/1.6 var(--font-display); letter-spacing: .05em; }
+.rec-intro { margin: 0; }
 #view-jv code { font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 .jv-bar { height: 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
 .jv-bar span { display: block; height: 100%; background: var(--win); }
@@ -854,6 +856,7 @@ footer p { margin: 0; max-width: 90ch; }
     <button class="tab" role="tab" id="tab-matches" aria-controls="view-matches" data-tab="matches">Matches &amp; Milestones</button>
     <button class="tab" role="tab" id="tab-standings" aria-controls="view-standings" data-tab="standings">Standings</button>
     <button class="tab" role="tab" id="tab-data" aria-controls="view-data" data-tab="data">Data issues</button>
+    <button class="tab" role="tab" id="tab-rec" aria-controls="view-rec" data-tab="rec">Records &amp; bekers</button>
     <button class="tab" role="tab" id="tab-jv" aria-controls="view-jv" data-tab="jv">Jaarverslag status</button>
     <button class="tab" role="tab" id="tab-doc" aria-controls="view-doc" data-tab="doc">Jaarverslag document</button>
     <button class="tab" role="tab" id="tab-help" aria-controls="view-help" data-tab="help">Help</button>
@@ -907,6 +910,7 @@ footer p { margin: 0; max-width: 90ch; }
   </div>
   <div id="view-matches" role="tabpanel" aria-labelledby="tab-matches" hidden></div>
   <div id="view-standings" role="tabpanel" aria-labelledby="tab-standings" hidden></div>
+  <div id="view-rec" role="tabpanel" aria-labelledby="tab-rec" hidden></div>
   <div id="view-jv" role="tabpanel" aria-labelledby="tab-jv" hidden></div>
   <div id="view-doc" role="tabpanel" aria-labelledby="tab-doc" hidden>
     <div class="docwrap">
@@ -1100,7 +1104,7 @@ footer p { margin: 0; max-width: 90ch; }
   // ---- shareable link ----------------------------------------------------------
   // The address holds the tab and every filter that differs from the default: #matches?teams=71378-1&player=123.
   // Lists are comma separated; the rest (milestone limits, fact finder, sort orders) travels as one JSON blob, x=.
-  const TABS = ['highlights', 'finder', 'matches', 'standings', 'jv', 'doc', 'data', 'help'];
+  const TABS = ['highlights', 'finder', 'matches', 'standings', 'rec', 'jv', 'doc', 'data', 'help'];
   const URL_SCALAR = ['mode', 'result', 'venue', 'toss', 'side', 'names', 'top', 'mixMin', 'squadCounts', 'issueGroup', 'issueOpp', 'issueSaved'];
   const URL_LIST = ['teams', 'months', 'opps', 'issueOff', 'issueMatches'];
   const URL_JSON = ['ms', 'finder', 'sorts', 'limits'];
@@ -2485,6 +2489,38 @@ footer p { margin: 0; max-width: 90ch; }
       <p class="sub">Batting average in ${B.year} against the average over ${B.from}-${B.year - 1}. At least 5 innings in each of those four seasons; average is runs per dismissal; players with no dismissals in a period are left out. Youth counts youth-team innings only.</p>
       <h3 class="jv-h">Senior &amp; Women</h3>${tbl(B.senior)}<h3 class="jv-h" style="margin-top:14px">Youth</h3>${tbl(B.youth)}</section>`;
   }
+  function renderRec() {
+    const JV = window.VCC_JV || {}, R = JV.records, root = $('#view-rec');
+    const nl = n => (n == null || n === '' ? '' : typeof n === 'number' ? n.toLocaleString('nl-NL') : esc(n));
+    const tbl = (head, rows) => `<div class="tablewrap"><table class="pf-tb"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const card = (title, sub, body, id) => `<section class="card"${id ? ` id="${id}"` : ''}><div class="card-head"><h2>${esc(title)}</h2></div>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
+    if (!R) { root.innerHTML = '<section class="card"><p class="sub">No records file found (data/records-2026.json).</p></section>'; return; }
+    const y = R.year, parts = [];
+    parts.push(`<section class="card"><div class="card-head"><h2>Records &amp; bekers ${y}</h2></div><p class="sub rec-intro">Career milestones, the bekers, partnerships and the All Time Greats. Scope as in the manual lists: senior men without T20 competitions and friendlies, unless a card says otherwise. Built from the Matchcentre data plus the manual cumulative workbooks through ${y - 1}.</p></section>`);
+    if (JV.milestones) parts.push(milestoneCard(JV.milestones));
+    // bekers
+    const bk = [];
+    if (JV.beker) parts.push(bekerCard(JV.beker));
+    parts.push(card('De Openingsbokaal', `Highest score as opener (batting 1 or 2), at least 5 innings as opener, 40/50-over competitions.${R.openingT20 ? ` Not in the table: ${esc(R.openingT20.name)} made ${esc(R.openingT20.runs)} off ${R.openingT20.balls} balls as opener in the ${esc(R.openingT20.grade)} (${esc(R.openingT20.opp)}, ${esc(R.openingT20.date)}).` : ''}`,
+      tbl(['#', 'Naam', 'Aantal maal geopend', 'h.s. als opener'], R.opening.map(r => [r.rank, esc(r.name), r.n, `<b>${esc(r.hs)}</b>`]))));
+    parts.push(card('De Bowlingbeker', 'Most wickets.', tbl(['#', 'Name', 'Runs', 'Wkts', 'Avg'], R.bowling.map(r => [r.rank, esc(r.name), r.runs, `<b>${r.wkts}</b>`, r.avg.toFixed(2)]))));
+    parts.push(card('De Fieldingbeker', 'Most catches.', tbl(['#', 'Name', 'Ct'], R.fielding.map(r => [r.rank, esc(r.name), `<b>${r.ct}</b>`]))));
+    parts.push(card('De Wicketkeepersbeker', 'Wicketkeeper catches plus stumpings, from the fielding records in the Matchcentre (they flag the keeper).', tbl(['#', 'Name', 'Matches', 'Ct (wk)', 'St', 'Total'], R.keeper.map(r => [r.rank, esc(r.name), r.matches, r.ctwk, r.st, `<b>${r.tot}</b>`]))));
+    // partnerships
+    parts.push(card(`Partnerships >75 runs in ${y}`, `${R.p75.length} partnerships, all VCC teams.`, tbl(['Team', 'Date', 'Opponent', 'Runs', 'Wkt', 'From', 'To', 'By', 'And'], R.p75.map(r => [esc(r.team), esc(r.date), esc(r.opponent), `<b>${esc(r.runs)}</b>`, r.wkt, r.from, r.to, `${esc(r.by)} ${esc(r.byScore)}`, `${esc(r.and)} ${esc(r.andScore)}`]))));
+    parts.push(card('Record partnerships since 1932', R.newRecords.length ? `New in ${y}: ${R.newRecords.map(r => `${esc(r.team)} ${r.wkt}e wicket, ${r.runs} (${esc(r.a)} &amp; ${esc(r.b)}, ${esc(r.date)}), old record ${r.old}`).join('; ')}.` : `No record broken in ${y}.`,
+      Object.entries(R.recordTable).map(([team, list]) => `<h3 class="jv-h" style="margin-top:14px">${esc(team)}</h3>` + tbl(['Date', 'Opponent', 'Runs', 'Wkt', 'By', 'And'], list.map(r => {
+        const nw = R.newRecords.find(n => n.team === team && n.wkt === r.wkt);
+        return [esc(r.date), esc(r.opp), `<b>${r.runs}</b>`, r.wkt, `${esc(r.a)} ${r.ar ?? ''}${r.ao ? '*' : ''}`, `${esc(r.b)} ${r.br ?? ''}${r.bo ? '*' : ''}${nw ? `<span class="rec-new">NEW RECORD ${nw.runs}</span>` : ''}`];
+      }))).join('')));
+    // all time greats
+    const atgNew = r => (r.isNew ? '<span class="rec-new">NEW</span>' : '');
+    const atgSub = 'Players who are no longer active for VCC (not in the active list of the manual workbook, or without an appearance in ' + y + '). NEW = moved into the top 25 since last year.';
+    parts.push(card('All Time Greats batten: Top 25', atgSub, tbl(['#', 'Name', 'Runs', 'h.s.', 'Inn', 'NO', 'Avg', 'Ct', 'St'], R.atg.bat.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.runs), esc(r.hs), r.inn, r.no, r.avg == null ? '' : r.avg.toFixed(2), r.ct, r.st || '']))));
+    parts.push(card('All Time Greats bowlen: Top 25', atgSub, tbl(['#', 'Name', 'Wkts', 'Runs', 'Overs', 'Avg', 'Econ'], R.atg.bowl.map(r => [r.rank, esc(r.name) + atgNew(r), nl(r.wkts), nl(r.runsB), esc(r.overs), r.bavg == null ? '' : r.bavg.toFixed(2), r.econ == null ? '' : r.econ.toFixed(2)]))));
+    parts.push(card('All Time Greats fielden: Top 25', atgSub + ' Ranked on catches plus stumpings.', tbl(['#', 'Name', 'Ct', 'St', 'Total'], R.atg.field.map(r => [r.rank, esc(r.name) + atgNew(r), r.ct, r.st || '', `<b>${r.ct + r.st}</b>`]))));
+    root.innerHTML = parts.join('');
+  }
   function renderJv() {
     const JV = window.VCC_JV || {}, st = JV.status, cn = JV.counts || { team: {}, stand: {}, special: {} };
     const root = $('#view-jv');
@@ -2555,8 +2591,6 @@ footer p { margin: 0; max-width: 90ch; }
         <p class="jv-barnote"><b>${overall}%</b> of the work items are in (${got.length} of ${need.length} texts received, ${tabDone.length} of ${tabRel.length} table sets ready).</p>
         <ol class="jv-stages">${stages.map((g, i) => `<li class="jv-${g.state}"><span class="jv-n">Step ${i + 1}</span><b>${esc(g.label)}</b><span class="jv-st">${label[g.state]}</span><small>${esc(g.note)}</small></li>`).join('')}</ol>
       </section>
-      ${JV.beker ? bekerCard(JV.beker) : ''}
-      ${JV.milestones ? milestoneCard(JV.milestones) : ''}
       <section class="card adv"><div class="card-head"><h2>What needs attention</h2></div>
         <div class="jv-two">
           <div><h3 class="jv-h">Risks</h3>${(st.risks || []).map(r => `<div class="jv-risk jv-l-${esc(r.level)}"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>
@@ -3886,12 +3920,12 @@ footer p { margin: 0; max-width: 90ch; }
   let current, issuesFor = null;
   function showPanels() {
     // Done first and with an inline style, so a failure further down can never leave the old tab on screen.
-    ['highlights', 'finder', 'matches', 'standings', 'jv', 'doc', 'data', 'help'].forEach(k => {
+    ['highlights', 'finder', 'matches', 'standings', 'rec', 'jv', 'doc', 'data', 'help'].forEach(k => {
       const el = $('#view-' + k), off = state.tab !== k;
       el.hidden = off; el.style.display = off ? 'none' : '';
     });
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
-    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv' || state.tab === 'doc');
+    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv' || state.tab === 'rec' || state.tab === 'doc');
     document.querySelector('.layout').classList.toggle('doc-tab', state.tab === 'doc');
   }
   // Basic hides the explanations and shows them as a tooltip on the heading; Advanced shows everything.
@@ -3962,6 +3996,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (state.tab === 'matches') renderMatches(current);
     if (state.tab === 'standings') renderStandings();
     if (state.tab === 'jv') renderJv();
+    if (state.tab === 'rec') renderRec();
     if (state.tab === 'doc') renderDoc();
     // Only when the team choice changes, so open lists stay open while the rest of the page updates.
     if (issuesFor !== state.teams.join()) { issuesFor = state.teams.join(); renderIssues(); }
@@ -4094,7 +4129,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (t.dataset.pick) { state.tab = 'highlights'; return pickPlayer(+t.dataset.pick); } // the profile is on Highlights
     if (t.dataset.team) { state.teams = [t.dataset.team]; resetPaging(); return render({ filters: true }); }
     if (t.dataset.opp) { state.opps = [t.dataset.opp]; resetPaging(); render({ filters: true }); return $('#scope').scrollIntoView({ block: 'start' }); }
-    if (t.hasAttribute('data-ms-toggle')) { msAll = !msAll; return renderJv(); }
+    if (t.hasAttribute('data-ms-toggle')) { msAll = !msAll; return renderRec(); }
     if (t.hasAttribute('data-clear-player')) { state.player = null; return render({ filters: true }); }
     if (t.hasAttribute('data-reset')) {
       Object.assign(state, { teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null, side: 'v', limits: {} });
