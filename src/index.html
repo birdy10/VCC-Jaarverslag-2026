@@ -1688,8 +1688,8 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       C.num('pR', '1s-3s %', x => x.pR, { title: 'Share of runs from ones, twos and threes', html: x => pc(x.pR), text: x => pc(x.pR), bar: true }),
       C.num('pF', '4s %', x => x.pF, { title: 'Share of runs from fours', html: x => pc(x.pF), text: x => pc(x.pF), bar: true }),
       C.num('pS', '6s %', x => x.pS, { title: 'Share of runs from sixes', html: x => pc(x.pS), text: x => pc(x.pS), bar: true }),
-    ], rows, { sort: { k: 'pS', dir: -1, tie: (a, b) => b.pF - a.pF }, limit: lim, title: 'Run mix', what: 'the run mix per batter', empty: `No batter has ${state.mixMin} runs yet.` });
-    return `<section class="card" id="runmix"><div class="card-head"><h2>Run mix${IC.bat}</h2><div class="head-tools">${seg('mixMin', [[50, '50+ runs'], [100, '100+ runs'], [200, '200+ runs']], state.mixMin, 'Minimum runs', 'sm')}${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('runmix', 'Copy section')}</div></div>
+    ], rows, { sort: { k: 'pS', dir: -1, tie: (a, b) => b.pF - a.pF }, limit: lim, title: 'Run mix & Boundary scores', what: 'the run mix per batter', empty: `No batter has ${state.mixMin} runs yet.` });
+    return `<section class="card" id="runmix"><div class="card-head"><h2>Run mix &amp; Boundary scores${IC.bat}</h2><div class="head-tools">${seg('mixMin', [[50, '50+ runs'], [100, '100+ runs'], [200, '200+ runs']], state.mixMin, 'Minimum runs', 'sm')}${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('runmix', 'Copy section')}</div></div>
       <p class="sub">How each batter's runs were made: ones, twos and threes together (the scorecard does not split them), fours and sixes. Click a column to rank by it. Sorted on sixes first, then fours.</p><div class="mixtbl">${t}</div></section>`;
   }
 
@@ -1802,7 +1802,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     if (fld) facts.push(['Fielding', `${plural(fld.ct, 'catch', 'catches')}${fld.st ? `, ${plural(fld.st, 'stumping')}` : ''}${fld.ro ? `, ${plural(fld.ro, 'run out')}` : ''}`]);
     copyReg.player = { what: 'the player summary', lines: [S.fullName(pid), ...facts.map(f => `${f[0]}: ${f[1]}`)] };
     return `<section class="card"><div class="card-head"><h2>${esc(S.fullName(pid))}</h2><div class="head-tools">${copyBtn('player')}<button class="btn" data-clear-player>Show everyone</button></div></div>
-      ${pid > 0 ? `<p class="sub">Matchcentre profile ID <b>${pid}</b> · <a href="https://matchcentre.kncb.nl/player/${pid}/21" target="_blank" rel="noopener">View profile on the Matchcentre (2026)</a> · ${[[2025, 19], [2024, 17], [2023, 15], [2022, 13], [2021, 12], [2020, 11]].map(([y, sid]) => `<a href="https://matchcentre.kncb.nl/player/${pid}/${sid}" target="_blank" rel="noopener">${y}</a>`).join(' · ')}</p>` : '<p class="sub">No Matchcentre profile (match-local player).</p>'}
+      ${pid > 0 ? `<p class="sub" style="white-space:nowrap">Matchcentre profile ID <b>${pid}</b> · Matchcentre profile: ${[[2026, 21], [2025, 19], [2024, 17], [2023, 15], [2022, 13], [2021, 12], [2020, 11]].map(([y, sid]) => `<a href="https://matchcentre.kncb.nl/player/${pid}/${sid}" target="_blank" rel="noopener">${y}</a>`).join(' · ')}</p>` : '<p class="sub">No Matchcentre profile (match-local player).</p>'}
       ${playerProfile(r, pid)}</section>`;
   }
 

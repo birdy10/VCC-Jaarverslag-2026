@@ -34,12 +34,16 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   const rec = rd('record-partnerships-2025.json').teams;
   const alias = { 'VCC ZA 1': 'VCC Zami1', 'VCC ZA 2': 'VCC Zami2' };
   // full names: 'M.Vroom' -> 'Mike Vroom' when initials + surname match exactly one known player (base workbooks + this season)
-  const known = new Set([...rd('milestones-base-2025.json').gents, ...rd('milestones-base-2025.json').dames].map(e => e.name));
-  for (const a of S.rows.apps) known.add(nm(a.pid));
+  // one candidate per Matchcentre id (the workbook name and the Matchcentre name of one player are the same person, e.g. Mo / Mohammad Qadar)
+  const byId = new Map();
+  for (const e of [...rd('milestones-base-2025.json').gents, ...rd('milestones-base-2025.json').dames]) byId.set(MERGE[e.id] || e.id || e.name, e.name);
+  for (const a of S.rows.apps) byId.set(MERGE[a.pid] || a.pid, nm(a.pid));
+  const known = new Set(byId.values());
   const sfx = n => /jr\.?$/i.test(n.trim()) ? 'jr' : /sr\.?$/i.test(n.trim()) ? 'sr' : '';
   const surname = n => n.replace(/(jr|sr)\.?$/i, '').trim().split(/[\s.]+/).filter(Boolean).pop().toLowerCase().replace(/[^a-z]/g, '');
   const cands = [...known].filter(n => /\s/.test(n) && !/^[A-Z]\.\s/.test(n)).map(n => ({ n, sur: surname(n), first: n.trim().split(/\s+/)[0].toLowerCase(), sfx: sfx(n) }));
   out.nameResolve = { resolved: 0, kept: [] };
+  const idOf = new Map([...byId].map(([i, n]) => [n, i]));
   const full = raw => {
     const m = /^((?:[A-Z][a-z]?\.)+)\s*(.+)$/.exec(String(raw || '').trim()); if (!m) return raw;
     const pre = m[1].split('.')[0].toLowerCase(), sur = surname(m[2]), sf = sfx(m[2]);

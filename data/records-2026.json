@@ -1148,7 +1148,7 @@
   }
  ],
  "nameResolve": {
-  "resolved": 140,
+  "resolved": 143,
   "kept": [
    "K.Jackson",
    "T.de Leede (ambiguous: Tim de Leede, Tom de Leede)",
@@ -1164,12 +1164,11 @@
    "A.Nijhuis",
    "T.de Leede (ambiguous: Tim de Leede, Tom de Leede)",
    "E.Rohlfs (ambiguous: Ernst-Jan Rohlfs, Ernst Rohlfs)",
-   "W.Khan (ambiguous: Waqar Khan, Waqas Khan, Waseem Khan)",
+   "W.Khan (ambiguous: Waqas Khan, Waseem Khan)",
    "W.Hargan",
    "M.Mieras (ambiguous: Martin Mieras, Marion Mieras)",
    "G. Beekhof jr. (ambiguous: Guus Beekhof jr., Gert Swanepoel jr)",
    "G. Beekhof jr. (ambiguous: Guus Beekhof jr., Gert Swanepoel jr)",
-   "M. Ghori (ambiguous: Muhammad Fahad Ghori, Muhammad Fahad J Ghori)",
    "R.v.Oorschot",
    "J.P.Moran",
    "S.Sukdeo",
@@ -1177,7 +1176,7 @@
    "J.P.Moran",
    "S.Jurawon",
    "R.Butt (ambiguous: Rizwan Butt, Rehan Butt)",
-   "J.M.v.Thuijl (ambiguous: Jan Melle van Thuijl, Jan van Thuijl, Joop van Thuijl)",
+   "J.M.v.Thuijl (ambiguous: Jan van Thuijl, Joop van Thuijl)",
    "R.Jharap (ambiguous: Robert Jharap, Radjin Jharap)",
    "A.Nijhuis",
    "E.Rohlfs (ambiguous: Ernst-Jan Rohlfs, Ernst Rohlfs)",
@@ -1185,8 +1184,6 @@
    "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)",
    "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)",
    "S.Butt (ambiguous: Saqib Butt, Samir Butt)",
-   "M.Qadar (ambiguous: Mo Qadar, Mohammad Qadar)",
-   "M.Qadar (ambiguous: Mo Qadar, Mohammad Qadar)",
    "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)",
    "K.Khan (ambiguous: Kanwez Khan, Kashif Khan)"
   ]
@@ -1750,7 +1747,7 @@
     "a": "G. Beekhof jr.",
     "ar": 71,
     "ao": false,
-    "b": "M. Ghori",
+    "b": "Muhammad Fahad J Ghori",
     "br": 48,
     "bo": false
    },
@@ -2432,7 +2429,7 @@
     "wkt": 1,
     "from": 0,
     "to": 92,
-    "a": "M.Qadar",
+    "a": "Mohammad Qadar",
     "ar": 42,
     "ao": false,
     "b": "Sander van Wissen",
@@ -2447,7 +2444,7 @@
     "wkt": 2,
     "from": 1,
     "to": 54,
-    "a": "M.Qadar",
+    "a": "Mohammad Qadar",
     "ar": 21,
     "ao": false,
     "b": "Yves Nota",
