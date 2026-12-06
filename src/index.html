@@ -1693,7 +1693,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       <p class="sub">How each batter's runs were made: ones, twos and threes together (the scorecard does not split them), fours and sixes. Click a column to rank by it. Sorted on sixes first, then fours.</p><div class="mixtbl">${t}</div></section>`;
   }
 
-  // Wagon wheel (test): shot_angle / shot_length of one 2024 match from the ball-by-ball endpoint.
+  // Wagon wheel: shot_angle / shot_length of one 2024 match from the ball-by-ball endpoint.
   // Orientation: batter at the top end of the pitch, 0 degrees = behind the batter, 180 = straight down the pitch, clockwise; for a right-hander
   // the off side is on the left. Length is measured from the centre of the field (60 m boundary). Handedness is not in the Matchcentre data:
   // the user switches it (the picture is mirrored for a left-hander).
@@ -1771,7 +1771,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     WW.pid = pid; const an = WW.anim, hz = WW.hz; WW.anim = null; WW.hz = null;
     const svg = wagonSvg(wagonBalls(pid), 9999, false); WW.anim = an; WW.hz = hz;
     const when = new Date(W.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    return `<div class="pf-c wide" data-ww="${pid}" style="cursor:zoom-in" tabindex="0" role="button" aria-label="Open the wagon wheel full screen"><h3>Wagon wheel (test)${IC.bat}</h3><p class="pf-sub">${esc(W.home)} v ${esc(W.away)}, ${when}. ${bs.length} balls with shot data. Click to enlarge, with timeline, autoplay, scoring zones, ball by ball and highlights.</p><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}</div></div>`;
+    return `<div class="pf-c wide" data-ww="${pid}" style="cursor:zoom-in" tabindex="0" role="button" aria-label="Open the wagon wheel full screen"><h3>Wagon wheel${IC.bat}</h3><p class="pf-sub">${esc(W.home)} v ${esc(W.away)}, ${when}. ${bs.length} balls with shot data. Click to enlarge, with timeline, autoplay, scoring zones, ball by ball and highlights.</p><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}</div></div>`;
   }
   function wagonClose() {
     clearTimeout(WW.timer); WW.timer = null; const hl = document.getElementById('ww-hl'); if (hl) hl.remove();
@@ -1812,7 +1812,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const when = new Date(W.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
     const tg = (key, label, color) => `<label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px;cursor:pointer"><input type="checkbox" data-wwf="${key}"><span style="color:${color};font-weight:700">●</span> ${label}</label>`;
     ov.innerHTML = `<div style="background:#fff;border-radius:22px;box-shadow:0 24px 80px rgba(20,24,50,.35);width:100%;height:100%;overflow:hidden;padding:20px 28px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0;font-size:clamp(22px,3vw,36px)">${esc(S.fullName(pid))}</h2><p class="sub" style="margin:4px 0 0">Wagon wheel (test) · ${esc(W.home)} v ${esc(W.away)}, ${when} · <a href="https://matchcentre.kncb.nl/match/134453-${esc(W.id)}/" target="_blank" rel="noopener">scorecard</a></p></div><button class="btn" data-wwclose>Close ✕</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0;font-size:clamp(22px,3vw,36px)">${esc(S.fullName(pid))}</h2><p class="sub" style="margin:4px 0 0">Wagon wheel · ${esc(W.home)} v ${esc(W.away)}, ${when} · <a href="https://matchcentre.kncb.nl/match/134453-${esc(W.id)}/" target="_blank" rel="noopener">scorecard</a></p></div><button class="btn" data-wwclose>Close ✕</button></div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 0"><span class="rec-seg" style="margin:0 18px 0 0"><button class="btn" data-wwhand="R">Right-handed</button><button class="btn" data-wwhand="L">Left-handed</button></span>${tg('bnd', 'All fours &amp; sixes', '#2e8b57')}${tg(1, '1 run', '#2b3a8c')}${tg(2, '2 runs', '#2b3a8c')}${tg(3, '3 runs', '#2b3a8c')}${tg(4, 'Four', '#2e8b57')}${tg(6, 'Six', '#c0392b')}${tg(0, 'Dot balls', '#9aa0b4')}${tg('wkt', 'Wicket ball', '#c0392b')}</div>
       <div style="flex:1;display:flex;gap:1.6vw;min-height:0;overflow:hidden"><div id="ww-feed" style="flex:0 0 22%;overflow:hidden"></div><div style="flex:1;display:flex;gap:1.6vw;justify-content:center;align-items:center;min-height:0;min-width:0"><div id="ww-w" style="height:100%;display:flex;align-items:center;min-width:0"></div><div id="ww-z" style="height:100%;display:flex;align-items:center;min-width:0"></div></div></div>
       <div style="display:grid;grid-template-columns:1fr 300px;column-gap:14px;row-gap:6px;align-items:center">
