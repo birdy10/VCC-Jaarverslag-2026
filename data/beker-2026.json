@@ -1,0 +1,228 @@
+{
+ "year": 2026,
+ "from": 2023,
+ "senior": [
+  {
+   "pid": 11381391,
+   "name": "Kaushal Marthi",
+   "prevInns": 34,
+   "prevRuns": 647,
+   "prevAvg": 24.88,
+   "inns": 12,
+   "runs": 448,
+   "avg": 44.8,
+   "diff": 19.92
+  },
+  {
+   "pid": 11193417,
+   "name": "Tom de Leede",
+   "prevInns": 61,
+   "prevRuns": 766,
+   "prevAvg": 14.73,
+   "inns": 19,
+   "runs": 448,
+   "avg": 32,
+   "diff": 17.27
+  },
+  {
+   "pid": 11193419,
+   "name": "Babette J de Leede",
+   "prevInns": 34,
+   "prevRuns": 767,
+   "prevAvg": 30.68,
+   "inns": 13,
+   "runs": 379,
+   "avg": 47.38,
+   "diff": 16.7
+  },
+  {
+   "pid": 11756564,
+   "name": "Shujat Ali",
+   "prevInns": 47,
+   "prevRuns": 1416,
+   "prevAvg": 32.93,
+   "inns": 15,
+   "runs": 644,
+   "avg": 49.54,
+   "diff": 16.61
+  },
+  {
+   "pid": 11193416,
+   "name": "Rosalie Lawrence",
+   "prevInns": 25,
+   "prevRuns": 557,
+   "prevAvg": 32.76,
+   "inns": 13,
+   "runs": 384,
+   "avg": 48,
+   "diff": 15.24
+  },
+  {
+   "pid": 11854467,
+   "name": "Noah R Croes",
+   "prevInns": 56,
+   "prevRuns": 1646,
+   "prevAvg": 33.59,
+   "inns": 16,
+   "runs": 611,
+   "avg": 47,
+   "diff": 13.41
+  },
+  {
+   "pid": 11193413,
+   "name": "Cedric de Lange",
+   "prevInns": 89,
+   "prevRuns": 2163,
+   "prevAvg": 27.04,
+   "inns": 27,
+   "runs": 970,
+   "avg": 37.31,
+   "diff": 10.27
+  },
+  {
+   "pid": 11539546,
+   "name": "Saif Saifullah",
+   "prevInns": 30,
+   "prevRuns": 73,
+   "prevAvg": 3.32,
+   "inns": 11,
+   "runs": 52,
+   "avg": 10.4,
+   "diff": 7.08
+  },
+  {
+   "pid": 11381353,
+   "name": "Ayub Ahmed",
+   "prevInns": 30,
+   "prevRuns": 247,
+   "prevAvg": 9.5,
+   "inns": 13,
+   "runs": 149,
+   "avg": 16.56,
+   "diff": 7.06
+  },
+  {
+   "pid": 11756563,
+   "name": "Nissar Ali",
+   "prevInns": 57,
+   "prevRuns": 1599,
+   "prevAvg": 31.35,
+   "inns": 17,
+   "runs": 575,
+   "avg": 38.33,
+   "diff": 6.98
+  }
+ ],
+ "youth": [
+  {
+   "pid": 11193384,
+   "name": "Pragnay Gupta",
+   "prevInns": 33,
+   "prevRuns": 826,
+   "prevAvg": 41.3,
+   "inns": 11,
+   "runs": 436,
+   "avg": 87.2,
+   "diff": 45.9
+  },
+  {
+   "pid": 11193558,
+   "name": "Harsh Rathore",
+   "prevInns": 28,
+   "prevRuns": 882,
+   "prevAvg": 46.42,
+   "inns": 6,
+   "runs": 310,
+   "avg": 77.5,
+   "diff": 31.08
+  },
+  {
+   "pid": 11193537,
+   "name": "Enrique Knops",
+   "prevInns": 18,
+   "prevRuns": 120,
+   "prevAvg": 10,
+   "inns": 6,
+   "runs": 70,
+   "avg": 23.33,
+   "diff": 13.33
+  },
+  {
+   "pid": 11193469,
+   "name": "Samanth Rajagopalan",
+   "prevInns": 22,
+   "prevRuns": 198,
+   "prevAvg": 11.65,
+   "inns": 7,
+   "runs": 121,
+   "avg": 24.2,
+   "diff": 12.55
+  },
+  {
+   "pid": 11193503,
+   "name": "Hridhaan Waghela",
+   "prevInns": 18,
+   "prevRuns": 49,
+   "prevAvg": 3.27,
+   "inns": 7,
+   "runs": 79,
+   "avg": 11.29,
+   "diff": 8.02
+  },
+  {
+   "pid": 11482936,
+   "name": "Karthik Balakumaran",
+   "prevInns": 19,
+   "prevRuns": 87,
+   "prevAvg": 9.67,
+   "inns": 8,
+   "runs": 55,
+   "avg": 9.17,
+   "diff": -0.5
+  },
+  {
+   "pid": 11193441,
+   "name": "Geronimo Nota",
+   "prevInns": 22,
+   "prevRuns": 244,
+   "prevAvg": 13.56,
+   "inns": 7,
+   "runs": 74,
+   "avg": 12.33,
+   "diff": -1.22
+  },
+  {
+   "pid": 11618951,
+   "name": "Aadriyan M Podder",
+   "prevInns": 22,
+   "prevRuns": 232,
+   "prevAvg": 16.57,
+   "inns": 5,
+   "runs": 53,
+   "avg": 10.6,
+   "diff": -5.97
+  },
+  {
+   "pid": 11193479,
+   "name": "Tavish Sharma",
+   "prevInns": 30,
+   "prevRuns": 556,
+   "prevAvg": 29.26,
+   "inns": 11,
+   "runs": 174,
+   "avg": 21.75,
+   "diff": -7.51
+  },
+  {
+   "pid": 11193538,
+   "name": "Aurelio Knops",
+   "prevInns": 20,
+   "prevRuns": 155,
+   "prevAvg": 31,
+   "inns": 8,
+   "runs": 114,
+   "avg": 19,
+   "diff": -12
+  }
+ ]
+}

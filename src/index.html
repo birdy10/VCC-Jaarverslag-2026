@@ -2467,6 +2467,12 @@ footer p { margin: 0; max-width: 90ch; }
     return `${roundName(s, m.round)} ${res} v ${them ? them[0] : '?'}`;
   };
   // ---- Jaarverslag status dashboard ---------------------------------------
+  function bekerCard(B) {
+    const tbl = rows => `<div class="tablewrap"><table class="pf-tb"><thead><tr><th>#</th><th>Player</th><th>Inn ${B.from}-${String(B.year - 1).slice(2)}</th><th>Avg ${B.from}-${String(B.year - 1).slice(2)}</th><th>Inn ${B.year}</th><th>Avg ${B.year}</th><th>Progression</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.prevInns}</td><td>${n1(r.prevAvg)}</td><td>${r.inns}</td><td>${n1(r.avg)}</td><td><b>${r.diff > 0 ? '+' : ''}${n1(r.diff)}</b></td></tr>`).join('')}</tbody></table></div>`;
+    return `<section class="card"><div class="card-head"><h2>Joop van Tuijl Beker (best progressing)</h2></div>
+      <p class="sub">Batting average in ${B.year} against the average over ${B.from}-${B.year - 1}. At least 5 innings in each of those four seasons; average is runs per dismissal; players with no dismissals in a period are left out. Youth counts youth-team innings only.</p>
+      <h3 class="jv-h">Senior &amp; Women</h3>${tbl(B.senior)}<h3 class="jv-h" style="margin-top:14px">Youth</h3>${tbl(B.youth)}</section>`;
+  }
   function renderJv() {
     const JV = window.VCC_JV || {}, st = JV.status, cn = JV.counts || { team: {}, stand: {}, special: {} };
     const root = $('#view-jv');
@@ -2537,6 +2543,7 @@ footer p { margin: 0; max-width: 90ch; }
         <p class="jv-barnote"><b>${overall}%</b> of the work items are in (${got.length} of ${need.length} texts received, ${tabDone.length} of ${tabRel.length} table sets ready).</p>
         <ol class="jv-stages">${stages.map((g, i) => `<li class="jv-${g.state}"><span class="jv-n">Step ${i + 1}</span><b>${esc(g.label)}</b><span class="jv-st">${label[g.state]}</span><small>${esc(g.note)}</small></li>`).join('')}</ol>
       </section>
+      ${JV.beker ? bekerCard(JV.beker) : ''}
       <section class="card adv"><div class="card-head"><h2>What needs attention</h2></div>
         <div class="jv-two">
           <div><h3 class="jv-h">Risks</h3>${(st.risks || []).map(r => `<div class="jv-risk jv-l-${esc(r.level)}"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>
