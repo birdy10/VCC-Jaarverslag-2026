@@ -1693,6 +1693,21 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       <p class="sub">How each batter's runs were made: ones, twos and threes together (the scorecard does not split them), fours and sixes. Click a column to rank by it. Sorted on sixes first, then fours.</p><div class="mixtbl">${t}</div></section>`;
   }
 
+  // Wagon wheel (test): shot_angle / shot_length of one 2024 match from the ball-by-ball endpoint.
+  // Assumption: 0 degrees = towards the bowler's end (top), clockwise; length scaled to a 60 m boundary. Not yet checked against a scorecard.
+  function wagonCard(pid) {
+    const W = (window.VCC_JV || {}).wagon; if (!W) return '';
+    const bs = W.balls.filter(b => b.p === pid); if (!bs.length) return '';
+    const R = 130, C = 150, rad = a => a * Math.PI / 180, col = x => x >= 6 ? '#c0392b' : x >= 4 ? '#2e8b57' : x > 0 ? '#2b3a8c' : '#9aa0b4';
+    const pt = b => { const r = Math.min(b.l, 60) / 60 * R; return [C + r * Math.sin(rad(b.a)), C - r * Math.cos(rad(b.a))]; };
+    const lines = bs.map(b => { const [x, y] = pt(b); return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col(b.r)}" stroke-width="${b.r >= 4 ? 1.8 : 1}" opacity="${b.r > 0 ? .75 : .35}"><title>${b.r} run(s), over ${b.o}.${b.n}</title></line>`; }).join('');
+    const cnt = f => bs.filter(f).length, runs = bs.reduce((t, b) => t + b.r, 0);
+    const svg = `<svg viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Wagon wheel"><circle cx="${C}" cy="${C}" r="${R}" fill="#eaf3e6" stroke="#9ab59a"/><circle cx="${C}" cy="${C}" r="${R / 2}" fill="none" stroke="#9ab59a" stroke-dasharray="3 3"/><rect x="${C - 3}" y="${C - 14}" width="6" height="28" fill="#d9c7a0"/>${lines}</svg>`;
+    const when = new Date(W.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    return pfCard('Wagon wheel (test)', `${W.home} v ${W.away}, ${when}. ${bs.length} balls with shot data, ${runs} runs. Test with one 2024 match.`,
+      `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}<div class="note"><p><span style="color:#9aa0b4">●</span> dot ${cnt(b => b.r === 0)} · <span style="color:#2b3a8c">●</span> 1-3 runs ${cnt(b => b.r > 0 && b.r < 4)} · <span style="color:#2e8b57">●</span> four ${cnt(b => b.r === 4)} · <span style="color:#c0392b">●</span> six ${cnt(b => b.r >= 6)}</p><p>Top of the circle = towards the bowler (assumed). Outer ring = 60 m.</p><p><a href="https://matchcentre.kncb.nl/match/134453-${esc(W.id)}/" target="_blank" rel="noopener">Scorecard on the Matchcentre</a></p></div></div>`, true);
+  }
+
   function playerProfile(r, pid) {
     const apps = r.apps.filter(a => a.pid === pid);
     const ms = [...new Map(apps.map(a => [a.m.id, a])).values()].sort((a, b) => a.m.date - b.m.date);
@@ -1786,6 +1801,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       `<div class="rs">${ms.map(a => { const o = outcome(a); return `<a class="rs-c ${o}" href="${scorecard(a.m)}" target="_blank" rel="noopener" data-tip="${esc(`${shortDate(a.m.date)} v ${a.m.opp}: ${a.m.leader || a.m.score || ''}`)}"><b>${o === 'T' ? '–' : o}</b><small>${esc(shortDate(a.m.date))}</small><small>${esc(oppShort(a.m.opp))}</small></a>`; }).join('')}</div>`, true));
     const byMonth = [...bats.reduce((m, b) => m.set(b.m.month, (m.get(b.m.month) || 0) + b.runs), new Map())].sort((a, b) => a[0] - b[0]);
     if (byMonth.length > 1) cards.push(pfCard('Runs per month', '', hbars(byMonth.map(([mo, v]) => ({ label: new Date(2026, mo, 1).toLocaleDateString('en-GB', { month: 'long' }), value: v })))));
+    { const w = wagonCard(pid); if (w) cards.push(w); }
     return `<div class="pf"><div class="pf-tiles">${tiles.join('')}</div><div class="pf-cards">${cards.join('')}</div></div>`;
   }
 

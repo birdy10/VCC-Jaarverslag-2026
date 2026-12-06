@@ -40,7 +40,7 @@ for (const t of jvExport.tables || []) {
   else if ((m = /^stand-(\d+)-\d+$/.exec(t.key))) jvCounts.stand[m[1]] = (jvCounts.stand[m[1]] || 0) + 1;
   else if (t.key.startsWith('special-')) jvCounts.special[t.key] = (t.groups || []).reduce((n, g) => n + (g.rows || []).length, 0);
 }
-const jv = { status: jvStatus, counts: jvCounts, beker: await readJson(`beker-${year}.json`, null), milestones: await readJson(`milestones-${year}.json`, null), records: await readJson(`records-${year}.json`, null) };
+const jv = { status: jvStatus, counts: jvCounts, beker: await readJson(`beker-${year}.json`, null), milestones: await readJson(`milestones-${year}.json`, null), records: await readJson(`records-${year}.json`, null), wagon: await readJson('wagonwheel-test.json', null) };
 // Jaarverslag document tab: the report fragment (node scripts/build-jaarverslag.mjs --embed). Missing file = empty tab.
 let jvDoc = '';
 try { jvDoc = await fs.readFile(path.join(ROOT, 'data', `jaarverslag-${year}-doc.html`), 'utf8'); } catch {}
