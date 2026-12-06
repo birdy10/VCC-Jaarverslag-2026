@@ -92,7 +92,7 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   out.opening = [...op.values()].filter(e => e.n >= 5).sort((a, b) => b.hs - a.hs || b.n - a.n).slice(0, 10)
     .map((e, i) => ({ rank: i + 1, name: nm(e.pid), n: e.n, hs: `${e.hs}${e.hsNo ? '*' : ''}`, runs: e.runs }));
   // note: the highest opening score of the year in T20 competitions
-  const t20 = S.rows.bat.filter(r => r.side === 'v' && r.pos <= 2 && /T20/i.test(r.m.teamObj.grade) && r.m.teamObj.group !== 'Youth').sort((a, b) => b.runs - a.runs)[0];
+  const t20 = S.rows.bat.filter(r => r.side === 'v' && r.pos <= 2 && /T20/i.test(r.m.teamObj.grade) && r.m.teamObj.group === 'Senior').sort((a, b) => b.runs - a.runs)[0];
   out.openingT20 = t20 ? { name: nm(t20.pid), runs: `${t20.runs}${t20.out ? '' : '*'}`, balls: t20.balls, opp: t20.m.oppClub, date: fmtDate(t20.m.date), grade: t20.m.teamObj.grade } : null;
   // Bowlingbeker: most wickets
   const bw = new Map();

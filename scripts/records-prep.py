@@ -19,6 +19,6 @@ for e in els[start:end]:
         c = [x.text.strip() for x in r.cells]
         if re.match(r'^VCC', c[0]) and not any(c[1:]): team = c[0]; teams[team] = []; continue
         if c[0] == 'date' or not team or not re.match(r'\d\d\.\d\d\.\d\d', c[0]): continue
-        teams[team].append({'date': c[0], 'opp': c[1], 'runs': num(c[2]), 'notout': c[3] in ('*',) , 'wkt': num(c[4]), 'from': num(c[5]), 'to': num(c[6]), 'a': c[7], 'ar': num(c[8]), 'ao': c[9] == '*', 'b': c[10], 'br': num(c[11]), 'bo': c[12] == '*'})
+        teams[team].append({'date': c[0], 'opp': c[1], 'runs': num(c[2]) or ((num(c[6]) or 0) - (num(c[5]) or 0) or None), 'notout': c[3] in ('*',) , 'wkt': num(c[4]), 'from': num(c[5]), 'to': num(c[6]), 'a': c[7], 'ar': num(c[8]), 'ao': c[9] == '*', 'b': c[10], 'br': num(c[11]), 'bo': c[12] == '*'})
 json.dump({'source': 'JV 2025, Record partnerships sinds 1932', 'teams': teams}, open('data/record-partnerships-2025.json', 'w'), indent=1, ensure_ascii=False)
 for k, v in teams.items(): print(k, len(v), [x['wkt'] for x in v])

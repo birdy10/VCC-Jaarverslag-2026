@@ -1790,7 +1790,7 @@
    {
     "date": "05.07.12",
     "opp": "Quick H zomi",
-    "runs": null,
+    "runs": 190,
     "notout": false,
     "wkt": 2,
     "from": 2,
@@ -4148,12 +4148,12 @@
   }
  ],
  "openingT20": {
-  "name": "Babette J de Leede",
-  "runs": "116*",
-  "balls": 42,
-  "opp": "HCC",
-  "date": "7-8-2026",
-  "grade": "Inspire Women's T20 Topklasse"
+  "name": "Farhaan Khawaja",
+  "runs": "84",
+  "balls": 53,
+  "opp": "Quick",
+  "date": "19-7-2026",
+  "grade": "Hoofdklasse T20 Men"
  },
  "bowling": [
   {
