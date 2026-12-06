@@ -2468,6 +2468,17 @@ footer p { margin: 0; max-width: 90ch; }
     return `${roundName(s, m.round)} ${res} v ${them ? them[0] : '?'}`;
   };
   // ---- Jaarverslag status dashboard ---------------------------------------
+  let msAll = false;
+  function milestoneCard(M) {
+    const nl = n => n.toLocaleString('nl-NL');
+    const text = r => r.cat === 'runs' ? `De ${nl(r.milestone)}<sup>e</sup> run van ${esc(r.name)}` : r.cat === 'wkts' ? `Het ${nl(r.milestone)}<sup>e</sup> wicket van ${esc(r.name)}` : `De ${nl(r.milestone)}<sup>e</sup> catch van ${esc(r.name)}`;
+    const SEC = { gents: 'Senioren', dames: 'Dames' }, CAT = { runs: 'Batten', wkts: 'Bowlen', ct: 'Fielden' };
+    const rows = msAll ? M.rows : M.rows.slice(0, 25);
+    return `<section class="card" id="ms-card"><div class="card-head"><h2>Mijlpalen ${M.year}: career milestones passed</h2><span class="club">${M.rows.length} milestones</span></div>
+      <p class="sub">Cumulative totals through ${M.year - 1} from the manual workbooks plus ${M.year} from the Matchcentre. Every 1,000 runs, every 50 wickets, every 50 catches; one line per player and category, at the highest round number passed. Senior men without T20 competitions and friendlies; women without T20. Highest milestone first.</p>
+      <div class="tablewrap"><table class="pf-tb"><thead><tr><th>Group</th><th></th><th>Milestone</th><th>Before</th><th>Now</th></tr></thead><tbody>${rows.map(r => `<tr><td>${SEC[r.sec]}</td><td>${CAT[r.cat]}</td><td>${text(r)}</td><td>${nl(r.before)}</td><td>${nl(r.after)}</td></tr>`).join('')}</tbody></table></div>
+      ${M.rows.length > 25 ? `<p style="margin-top:10px"><button class="btn" data-ms-toggle>${msAll ? 'Show top 25' : `Show all ${M.rows.length}`}</button></p>` : ''}</section>`;
+  }
   function bekerCard(B) {
     const tbl = rows => `<div class="tablewrap"><table class="pf-tb"><thead><tr><th>#</th><th>Player</th><th>Inn ${B.from}-${String(B.year - 1).slice(2)}</th><th>Avg ${B.from}-${String(B.year - 1).slice(2)}</th><th>Inn ${B.year}</th><th>Avg ${B.year}</th><th>Progression</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.prevInns}</td><td>${n1(r.prevAvg)}</td><td>${r.inns}</td><td>${n1(r.avg)}</td><td><b>${r.diff > 0 ? '+' : ''}${n1(r.diff)}</b></td></tr>`).join('')}</tbody></table></div>`;
     return `<section class="card"><div class="card-head"><h2>Joop van Tuijl Beker (best progressing)</h2></div>
@@ -2545,6 +2556,7 @@ footer p { margin: 0; max-width: 90ch; }
         <ol class="jv-stages">${stages.map((g, i) => `<li class="jv-${g.state}"><span class="jv-n">Step ${i + 1}</span><b>${esc(g.label)}</b><span class="jv-st">${label[g.state]}</span><small>${esc(g.note)}</small></li>`).join('')}</ol>
       </section>
       ${JV.beker ? bekerCard(JV.beker) : ''}
+      ${JV.milestones ? milestoneCard(JV.milestones) : ''}
       <section class="card adv"><div class="card-head"><h2>What needs attention</h2></div>
         <div class="jv-two">
           <div><h3 class="jv-h">Risks</h3>${(st.risks || []).map(r => `<div class="jv-risk jv-l-${esc(r.level)}"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>
@@ -4082,6 +4094,7 @@ footer p { margin: 0; max-width: 90ch; }
     if (t.dataset.pick) { state.tab = 'highlights'; return pickPlayer(+t.dataset.pick); } // the profile is on Highlights
     if (t.dataset.team) { state.teams = [t.dataset.team]; resetPaging(); return render({ filters: true }); }
     if (t.dataset.opp) { state.opps = [t.dataset.opp]; resetPaging(); render({ filters: true }); return $('#scope').scrollIntoView({ block: 'start' }); }
+    if (t.hasAttribute('data-ms-toggle')) { msAll = !msAll; return renderJv(); }
     if (t.hasAttribute('data-clear-player')) { state.player = null; return render({ filters: true }); }
     if (t.hasAttribute('data-reset')) {
       Object.assign(state, { teams: [], result: 'all', venue: 'all', toss: 'all', months: [], opps: [], player: null, side: 'v', limits: {} });
