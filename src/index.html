@@ -1154,7 +1154,9 @@ footer p { margin: 0; max-width: 90ch; }
   }
   const ctxHtml = (m, side) => `<span class="ctx"><a href="${scorecard(m)}" target="_blank" rel="noopener">${esc(ctx(m, side))}</a></span>`;
   const clubTag = (row) => (row.side === 'o' && state.side !== 'o' ? `<span class="club">${esc(row.m ? row.m.oppClub : '')}</span>` : '');
-  const playerBtn = pid => `<button class="pl" data-pid="${pid}" title="Show only ${esc(S.fullName(pid))}'s matches">${esc(name(pid))}</button>`;
+  let _vp = null;
+  const vccPids = () => _vp || (_vp = new Set(S.rows.apps.filter(a => a.side === 'v').map(a => a.pid)));
+  const playerBtn = pid => !vccPids().has(pid) ? esc(name(pid)) : `<button class="pl" data-pid="${pid}" title="Show only ${esc(S.fullName(pid))}'s matches">${esc(name(pid))}</button>`;
 
   // ---- copy registry ---------------------------------------------------------
   const copyReg = {};
@@ -1368,7 +1370,6 @@ footer p { margin: 0; max-width: 90ch; }
       `<div><span class="mini">Ground</span>${seg('venue', [['all', 'Home &amp; away'], ['home', 'Home'], ['away', 'Away']], state.venue, 'Ground')}</div>` +
       `<div><span class="mini">VCC batted</span>${seg('toss', [['all', 'Either'], ['first', 'First'], ['chase', 'Second']], state.toss, 'VCC batted')}</div>`;
     $('#f-show').innerHTML =
-      `<div><span class="mini">Performances by</span>${seg('side', [['v', 'VCC players'], ['o', 'Opponents'], ['both', 'Both teams']], state.side, 'Performances by')}</div>` +
       `<div><span class="mini">Names</span>${seg('names', [['full', 'Full names'], ['short', 'Short names']], state.names, 'Names')}</div>`;
   }
   function baseMatches() {
@@ -3937,6 +3938,8 @@ footer p { margin: 0; max-width: 90ch; }
     mark();
   }
   function render(opts = {}) {
+    state.side = 'v';
+    if (state.player != null && !vccPids().has(state.player)) state.player = null;
     showPanels();
     current = V.apply(S, filter());
     if (opts.filters) renderFilters();
@@ -3963,7 +3966,8 @@ footer p { margin: 0; max-width: 90ch; }
   addEventListener('hashchange', () => {
     if (location.hash === urlHash()) return;
     readHash();
-    if (state.player != null && !D.players[state.player]) state.player = null;
+    state.side = 'v'; // the page only shows VCC players
+    if (state.player != null && !vccPids().has(state.player)) state.player = null;
     render({ filters: true, dynamic: true });
   });
 
