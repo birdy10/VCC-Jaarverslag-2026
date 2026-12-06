@@ -44,7 +44,10 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   const cands = [...known].filter(n => /\s/.test(n) && !/^[A-Z]\.\s/.test(n)).map(n => ({ n, sur: surname(n), first: n.trim().split(/\s+/)[0].toLowerCase(), sfx: sfx(n) }));
   out.nameResolve = { resolved: 0, kept: [] };
   const idOf = new Map([...byId].map(([i, n]) => [n, i]));
+  // confirmed by Harold (sheet 'Names to complete')
+  const FIXED = { 'K.Jackson': 'Kenny Jackson', 'T.de Leede': 'Tim de Leede', 'A.Zaidi': 'Abbass Zaidi', 'G. Beekhof jr.': 'Guus Beekhof jr.' };
   const full = raw => {
+    if (FIXED[String(raw || '').trim()]) return FIXED[String(raw).trim()];
     const m = /^((?:[A-Z][a-z]?\.)+)\s*(.+)$/.exec(String(raw || '').trim()); if (!m) return raw;
     const pre = m[1].split('.')[0].toLowerCase(), sur = surname(m[2]), sf = sfx(m[2]);
     const hit = cands.filter(c => c.sur === sur && c.first.startsWith(pre) && c.sfx === sf);
