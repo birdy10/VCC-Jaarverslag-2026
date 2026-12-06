@@ -47,11 +47,13 @@ try { jvDoc = await fs.readFile(path.join(ROOT, 'data', `jaarverslag-${year}-doc
 
 // Keep "</script>" inside the JSON from closing the script tag.
 const safe = s => s.replace(/<\/(script)/gi, '<\\/$1');
+const historyJson = await readJson('history.json', null).then(h => (h ? JSON.stringify(h) : ''));
 const page = tpl
   .replace('/*__STATS__*/', () => stats)
   .replace('/*__DATA__*/null', () => safe(data))
   .replace('/*__FIXES__*/null', () => safe(JSON.stringify(fixes)))
   .replace('/*__JV__*/null', () => safe(JSON.stringify(jv)))
+  .replace('/*__HISTORY__*/', () => safe(historyJson))
   .replace('<!--__DOC__-->', () => safe(jvDoc))
   .replace(/VCC Season Facts 2026/g, `VCC Season Facts ${year}`);
 
