@@ -1802,7 +1802,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     if (fld) facts.push(['Fielding', `${plural(fld.ct, 'catch', 'catches')}${fld.st ? `, ${plural(fld.st, 'stumping')}` : ''}${fld.ro ? `, ${plural(fld.ro, 'run out')}` : ''}`]);
     copyReg.player = { what: 'the player summary', lines: [S.fullName(pid), ...facts.map(f => `${f[0]}: ${f[1]}`)] };
     return `<section class="card"><div class="card-head"><h2>${esc(S.fullName(pid))}</h2><div class="head-tools">${copyBtn('player')}<button class="btn" data-clear-player>Show everyone</button></div></div>
-      ${pid > 0 ? `<p class="sub">Matchcentre profile ID <b>${pid}</b> · <a href="https://matchcentre.kncb.nl/player/${pid}/0/" target="_blank" rel="noopener">View profile on the Matchcentre</a></p>` : '<p class="sub">No Matchcentre profile (match-local player).</p>'}
+      ${pid > 0 ? `<p class="sub">Matchcentre profile ID <b>${pid}</b> · <a href="https://matchcentre.kncb.nl/player/${pid}/21" target="_blank" rel="noopener">View profile on the Matchcentre (2026)</a> · ${[[2025, 19], [2024, 17], [2023, 15], [2022, 13], [2021, 12], [2020, 11]].map(([y, sid]) => `<a href="https://matchcentre.kncb.nl/player/${pid}/${sid}" target="_blank" rel="noopener">${y}</a>`).join(' · ')}</p>` : '<p class="sub">No Matchcentre profile (match-local player).</p>'}
       ${playerProfile(r, pid)}</section>`;
   }
 
