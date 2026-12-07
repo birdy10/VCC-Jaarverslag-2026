@@ -32,6 +32,7 @@ for (let y = 2020; y <= last; y++) {
 try {
   const old = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'history-old.json'), 'utf8')).rows, pm = new Map();
   for (const e of old) {
+    e.team = { 'VCC Zami': 'VCC Zami 1' }[e.team] || e.team; // the one Zami team before 2020 = VCC Zami 1 now
     if (!teamIdx.has(e.team)) { teamIdx.set(e.team, teams.length); teams.push(e.team); }
     const k = e.year + '|' + e.team; if (!pm.has(k)) { pm.set(k, matches.length); matches.push([-(e.year * 100 + teamIdx.get(e.team)), Date.UTC(e.year, 8, 30), teamIdx.get(e.team), 0, 4, '', e.year]); }
     let pid = e.id ? (MERGE[e.id] || e.id) : e.key;

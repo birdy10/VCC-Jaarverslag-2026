@@ -22,13 +22,24 @@ const fixes = (await readJson(`fixes-${year}.json`, { fixes: [] })).fixes || [];
 const jv = { beker: await readJson(`beker-${year}.json`, null), milestones: await readJson(`milestones-${year}.json`, null), records: await readJson(`records-${year}.json`, null) };
 const history = await readJson('history.json', null), widx = await readJson('wagon-index.json', []);
 const years = (await fs.readdir(path.join(ROOT, 'data'))).map(f => /^season-(\d{4})\.json$/.exec(f)).filter(Boolean).map(m => +m[1]).sort();
+// Partnership checks: innings with a retirement where the ball-by-ball does not fit the scorecard (scripts/build-pships.mjs)
+const pcache = await readJson('pships.json', {}), pflags = [];
+for (const y of years) {
+  const d = JSON.parse(await read(`data/season-${y}.json`)), tn = new Map(d.teams.map(t => [t.id, t.name || t.label || '']));
+  const nm = id => (d.players[id] && (d.players[id][1] || d.players[id][0])) || (id < 0 ? 'an unknown player' : `player ${id}`);
+  for (const m of d.matches) for (const inn of m.innings || []) {
+    const c = pcache[`${m.id}|${inn.order}`]; if (!c || c.ok || !c.flags) continue;
+    pflags.push([y, m.id, inn.order, inn.side, m.date, m.opp, m.oppClub, c.flags.map(f => f.replace(/-?\d{6,}/g, x => nm(+x)))]);
+  }
+}
+
 
 const page = tpl
   .replace('/*__STATS__*/', () => stats)
   .replace('/*__WAGON__*/', () => wagon)
   .replace('/*__CLASSIC__*/', () => classic)
   .replace('/*__APP__*/', () => app)
-  .replace('/*__BOOT__*/null', () => safe(JSON.stringify({ year: +year, years, fixes, jv, wagon: widx })))
+  .replace('/*__BOOT__*/null', () => safe(JSON.stringify({ year: +year, years, fixes, jv, wagon: widx, pflags })))
   .replace('/*__DATA__*/', () => safe(data))
   .replace('/*__HISTORY__*/', () => safe(history ? JSON.stringify(history) : ''));
 
