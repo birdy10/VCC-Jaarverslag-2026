@@ -17,7 +17,7 @@ const read = f => fs.readFile(path.join(ROOT, f), 'utf8');
 const readJson = async (f, empty) => { try { return JSON.parse(await read(path.join('data', f))); } catch { return empty; } };
 const safe = s => s.replace(/<\/(script)/gi, '<\\/$1');
 
-const [tpl, stats, app, wagon, data] = await Promise.all([read('src/v2.html'), read('src/stats.js'), read('src/v2.js'), read('src/v2-wagon.js'), read(`data/season-${year}.json`)]);
+const [tpl, stats, app, wagon, classic, data] = await Promise.all([read('src/v2.html'), read('src/stats.js'), read('src/v2.js'), read('src/v2-wagon.js'), read('src/v2-classic.js'), read(`data/season-${year}.json`)]);
 const fixes = (await readJson(`fixes-${year}.json`, { fixes: [] })).fixes || [];
 const jv = { beker: await readJson(`beker-${year}.json`, null), milestones: await readJson(`milestones-${year}.json`, null), records: await readJson(`records-${year}.json`, null) };
 const history = await readJson('history.json', null), widx = await readJson('wagon-index.json', []);
@@ -26,6 +26,7 @@ const years = (await fs.readdir(path.join(ROOT, 'data'))).map(f => /^season-(\d{
 const page = tpl
   .replace('/*__STATS__*/', () => stats)
   .replace('/*__WAGON__*/', () => wagon)
+  .replace('/*__CLASSIC__*/', () => classic)
   .replace('/*__APP__*/', () => app)
   .replace('/*__BOOT__*/null', () => safe(JSON.stringify({ year: +year, years, fixes, jv, wagon: widx })))
   .replace('/*__DATA__*/', () => safe(data))
