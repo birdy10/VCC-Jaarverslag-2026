@@ -10,7 +10,7 @@ for r in wb['Master Code & HS'].iter_rows(min_row=2, values_only=True):
     namemap[r[2]] = r[3]
     if r[0] and isinstance(r[1], (int, float)) and r[1] >= 0.8: idmap[r[2]] = int(r[0])
 idmap.update({'VCC-1745': 11376518, 'VCC-1807': 11394540})
-TEAM = {'VCC1': 'VCC 1', 'VCC2': 'VCC 2', 'VCC3': 'VCC 3', 'VCC4': 'VCC 4', 'VCC5': 'VCC 5', 'VCC6': 'VCC 6', 'ZAMI': 'VCC zami', 'ZAMI1': 'VCC zami 1', 'ZAMI2': 'VCC zami 2', 'ZOMI': 'VCC zomi', 'VET': 'VCC Veteranen'}
+TEAM = {'VCC1': 'VCC 1', 'VCC2': 'VCC 2', 'VCC3': 'VCC 3', 'VCC4': 'VCC 4', 'VCC5': 'VCC 5', 'VCC6': 'VCC 6', 'ZAMI': 'VCC Zami', 'ZAMI1': 'VCC Zami 1', 'ZAMI2': 'VCC Zami 2', 'ZOMI': 'VCC Zomi', 'VET': 'VCC Veteranen'}
 d = collections.OrderedDict()
 def ent(key, name, team, yr):
     k = (key, team, yr)

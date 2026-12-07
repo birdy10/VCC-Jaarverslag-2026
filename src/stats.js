@@ -310,8 +310,21 @@
     return n;
   }
 
+  // ---- one name per team across seasons --------------------------------------------------------
+  // Older seasons label several teams 'VCC 1' (youth, Zami): canonTeam gives a stable label and fixes the group
+  // ('VCC U15 1', 'VCC Zami 1', 'VCC Zomi'). Used by the v2 pages, history.json and the wagon index; the classic page keeps its labels.
+  function canonTeam(t) {
+    const lab = String(t.label || t.teamName || ''), g = String(t.grade || '');
+    const age = /\bU\s?(\d{1,2})/i.exec(g) || /\bU\s?(\d{1,2})/i.exec(lab);
+    const num = (/\s(\d|[A-Z])$/.exec(lab.replace(/U\d+\w*/i, '').replace(/\s+/g, ' ').trim()) || [])[1];
+    if (age || t.group === 'Youth' || /Flamingo|Jeugd|Junior/i.test(g)) return { label: `VCC ${age ? 'U' + age[1] : 'Youth'}${num ? ' ' + num : ''}`, group: 'Youth' };
+    if (/zami/i.test(g) || /\b(zami|ZA)\b/i.test(lab)) return { label: `VCC Zami${num ? ' ' + num : ''}`, group: 'Senior' };
+    if (/zomi/i.test(g)) return { label: 'VCC Zomi', group: 'Senior' };
+    return { label: lab, group: t.group };
+  }
+
   root.VCCStats = {
-    prepare, apply, applyFixes, matchFilter, batting, bowling, fielding, fieldingByMatch, summary, partnerships,
+    prepare, apply, applyFixes, matchFilter, batting, bowling, fielding, fieldingByMatch, summary, partnerships, canonTeam,
     toBalls, toOvers, HOW, NOT_OUT,
   };
   if (typeof module !== 'undefined') module.exports = root.VCCStats;

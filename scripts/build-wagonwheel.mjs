@@ -39,16 +39,32 @@ for (let y = 2020; y <= last; y++) {
   }
 }
 fs.writeFileSync(logF, JSON.stringify(log));
-// index of every match file: who batted, runs, balls, balls with shot data
-const idx = [];
+// index of every match file: who batted, runs, balls, balls with shot data. Team label and group come from the season data
+// (the getballs team name is 'VCC' for several teams).
+const seasons = {}, teamOf = (y, id) => {
+  if (!seasons[y]) { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `season-${y}.json`), 'utf8')), T = new Map(d.teams.map(t => [t.id, Object.assign(t, V.canonTeam(t))])); seasons[y] = new Map(d.matches.map(m => [String(m.id), T.get(m.team)])); }
+  return seasons[y].get(String(id));
+};
+const idx = [], agg = new Map(), SAMPLE = 700;
+const bump = (key, m, bs) => {
+  let a = agg.get(key); if (!a) agg.set(key, a = { n: 0, shots: 0, runs: 0, f4: 0, f6: 0, z: Array(8).fill(0), zc: Array(8).fill(0), all: [] });
+  a.n++; for (const b of bs) { a.shots++; a.runs += b.r; if (b.r === 4) a.f4++; if (b.r >= 5) a.f6++; const z = Math.floor(b.a / 45) % 8; a.z[z] += b.r; a.zc[z]++; a.all.push([Math.round(b.a), Math.round(b.l), b.r]); }
+};
 for (const f of fs.readdirSync(OUT)) {
-  const m = JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')), pl = new Map();
+  const m = JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')), pl = new Map(), t = teamOf(m.year, m.id) || {};
   for (const b of m.balls) {
     let e = pl.get(b.p); if (!e) pl.set(b.p, e = [b.p, m.names[b.p] || '', 0, 0, 0]);
     e[2] += b.r; if (!b.x || /^(nb|no)/i.test(b.x)) e[3]++; if (b.a != null) e[4]++;
   }
-  idx.push({ id: m.id, year: m.year, date: m.date, team: m.team, home: m.home, away: m.away, vid: !!(m.video && (m.video.id || m.video.frog)), players: [...pl.values()].filter(e => e[4] > 0) });
+  const label = t.label || m.team;
+  idx.push({ id: m.id, year: m.year, date: m.date, team: label, group: t.group || '', grade: t.grade || '', home: m.home, away: m.away, vid: !!(m.video && (m.video.id || m.video.frog)), players: [...pl.values()].filter(e => e[4] > 0) });
+  const shots = m.balls.filter(b => b.a != null && b.r > 0);
+  for (const k of [`c|all`, `c|${m.year}`, `t|${label}|all`, `t|${label}|${m.year}`]) bump(k, m, shots);
 }
 idx.sort((a, b) => b.date - a.date);
 fs.writeFileSync(path.join(ROOT, 'data', 'wagon-index.json'), JSON.stringify(idx));
-console.log('probed', probed, 'built', built, 'matches', idx.length, 'index', Math.round(fs.statSync(path.join(ROOT, 'data', 'wagon-index.json')).size / 1024) + 'KB');
+// aggregated wheels per club / team and season: zone totals over every shot + an even sample of lines
+const out = {};
+for (const [k, a] of agg) { const step = Math.max(1, Math.ceil(a.all.length / SAMPLE)); out[k] = { n: a.n, shots: a.shots, runs: a.runs, f4: a.f4, f6: a.f6, z: a.z, zc: a.zc, s: a.all.filter((_, i) => i % step === 0) }; }
+fs.writeFileSync(path.join(ROOT, 'data', 'wagon-agg.json'), JSON.stringify(out));
+console.log('probed', probed, 'built', built, 'matches', idx.length, 'index', Math.round(fs.statSync(path.join(ROOT, 'data', 'wagon-index.json')).size / 1024) + 'KB', 'agg', Math.round(fs.statSync(path.join(ROOT, 'data', 'wagon-agg.json')).size / 1024) + 'KB');

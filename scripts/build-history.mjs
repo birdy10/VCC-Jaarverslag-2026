@@ -13,6 +13,7 @@ for (let y = 2020; y <= last; y++) {
   const f = path.join(ROOT, 'data', `season-${y}.json`); if (!fs.existsSync(f)) continue;
   const d = JSON.parse(fs.readFileSync(f, 'utf8'));
   if (y === last) { try { V.applyFixes(d, JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `fixes-${y}.json`), 'utf8')).fixes || []); } catch {} }
+  d.teams.forEach(t => Object.assign(t, V.canonTeam(t))); // one name per team across seasons
   const S = V.prepare(d), per = new Map(), mIdx = new Map();
   const get = (m, pid) => { pid = MERGE[pid] || pid; if (!(pid > 0)) return null; const k = m.id + '|' + pid; let e = per.get(k); if (!e) { e = { m, pid, i: 0, no: 0, runs: 0, balls: 0, hs: -1, hsno: 0, w: 0, bruns: 0, bballs: 0, bw: 0, br: 0, ct: 0, st: 0, ro: 0, f4: 0, f6: 0 }; per.set(k, e); } return e; };
   for (const a of S.rows.apps) if (a.side === 'v') get(a.m, a.pid);
