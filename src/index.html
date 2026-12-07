@@ -868,6 +868,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     <button class="tab" role="tab" id="tab-data" aria-controls="view-data" data-tab="data">Data issues</button>
     <button class="tab" role="tab" id="tab-rec" aria-controls="view-rec" data-tab="rec">Records &amp; bekers</button>
     <button class="tab" role="tab" id="tab-hist" aria-controls="view-hist" data-tab="hist">History</button>
+    <button class="tab" role="tab" id="tab-wagon" aria-controls="view-wagon" data-tab="wagon">Wagon wheels</button>
     <button class="tab" role="tab" id="tab-jv" aria-controls="view-jv" data-tab="jv">Jaarverslag status</button>
     <button class="tab" role="tab" id="tab-doc" aria-controls="view-doc" data-tab="doc">Jaarverslag document</button>
     <button class="tab" role="tab" id="tab-help" aria-controls="view-help" data-tab="help">Help</button>
@@ -923,6 +924,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   <div id="view-standings" role="tabpanel" aria-labelledby="tab-standings" hidden></div>
   <div id="view-rec" role="tabpanel" aria-labelledby="tab-rec" hidden></div>
   <div id="view-hist" role="tabpanel" aria-labelledby="tab-hist" hidden></div>
+  <div id="view-wagon" role="tabpanel" aria-labelledby="tab-wagon" hidden></div>
   <div id="view-jv" role="tabpanel" aria-labelledby="tab-jv" hidden></div>
   <div id="view-doc" role="tabpanel" aria-labelledby="tab-doc" hidden>
     <div class="docwrap">
@@ -1117,7 +1119,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   // ---- shareable link ----------------------------------------------------------
   // The address holds the tab and every filter that differs from the default: #matches?teams=71378-1&player=123.
   // Lists are comma separated; the rest (milestone limits, fact finder, sort orders) travels as one JSON blob, x=.
-  const TABS = ['highlights', 'finder', 'matches', 'standings', 'rec', 'hist', 'jv', 'doc', 'data', 'help'];
+  const TABS = ['highlights', 'finder', 'matches', 'standings', 'rec', 'hist', 'wagon', 'jv', 'doc', 'data', 'help'];
   const URL_SCALAR = ['mode', 'result', 'venue', 'toss', 'side', 'names', 'top', 'mixMin', 'squadCounts', 'issueGroup', 'issueOpp', 'issueSaved'];
   const URL_LIST = ['teams', 'months', 'opps', 'issueOff', 'issueMatches'];
   const URL_JSON = ['ms', 'finder', 'sorts', 'limits'];
@@ -1769,17 +1771,12 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     }
     return `<div class="sub" style="font-weight:700;margin-bottom:4px">Ball by ball</div>${rows.join('') || '<div class="sub">Before the first ball.</div>'}`;
   }
-  function wagonCard(pid) {
-    const ents = wagonAll().map(m => ({ m, e: m.players.find(x => x[0] === pid) })).filter(x => x.e); if (!ents.length) return '';
-    const years = [...new Set(ents.map(x => x.m.year))].sort((a, b) => b - a), balls = ents.reduce((n, x) => n + x.e[4], 0);
-    const fmt = ms => new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    const blocks = years.map((y, i) => {
-      const L = ents.filter(x => x.m.year === y), runs = L.reduce((n, x) => n + x.e[2], 0);
-      return `<details${i === 0 ? ' open' : ''} style="margin:6px 0"><summary style="cursor:pointer"><b>${y}</b> · ${L.length} match${L.length === 1 ? '' : 'es'} · ${runs} runs</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${L.map(x => `<button type="button" class="btn" data-ww="${pid}" data-wm="${x.m.id}" aria-label="Open the wagon wheel">${fmt(x.m.date)} · ${esc(x.m.home)} v ${esc(x.m.away)} · ${x.e[2]} (${x.e[3]})</button>`).join('')}</div></details>`;
-    }).join('');
-    return `<div class="pf-c wide"><h3>Wagon wheels${IC.bat}</h3><p class="pf-sub">${ents.length} match${ents.length === 1 ? '' : 'es'} with shot data since 2020 (${balls} balls). Pick a match: runs (balls faced). It opens full screen with timeline, autoplay, scoring zones, ball by ball and highlights.</p>${blocks}</div>`;
-  }
   const WGC = {};
+  function wagonCard(pid) {
+    const ents = wagonAll().filter(m => m.players.some(x => x[0] === pid)); if (!ents.length) return '';
+    const balls = ents.reduce((n, m) => n + m.players.find(x => x[0] === pid)[4], 0);
+    return `<div class="pf-c wide"><h3>Wagon wheels${IC.bat}</h3><p class="pf-sub">${ents.length} match${ents.length === 1 ? '' : 'es'} with shot data since 2020 (${balls} balls): previews per match and the combined wheel per season or career.</p><p><button type="button" class="btn" data-hwopen="${pid}">Open the wagon wheels</button></p></div>`;
+  }
   async function wagonModal(pid, mid) {
     try {
       if (!WGC[mid]) { document.body.style.cursor = 'progress'; const r = await fetch(`wagon/${mid}.json`); if (!r.ok) throw new Error(r.status); WGC[mid] = await r.json(); }
@@ -2880,6 +2877,105 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       let raf = 0; root.addEventListener('input', e => { if (e.target.dataset.hslide != null) { HS.idx = +e.target.value; cancelAnimationFrame(raf); raf = requestAnimationFrame(histBody); } });
     }
     histBody();
+  }
+
+  // ---- Wagon wheels tab: previews per match and aggregated wheels (player, team, VCC as club; career or one season) ---------------------
+  const HW = { mode: 'player', pid: null, team: '', period: 'all', hand: 'R', on: { 1: true, 2: true, 3: true, 4: true, 6: true }, bound: false, tok: 0 };
+  const HW_Z = a => Math.floor(a / 45);
+  const hwAng = b => (HW.hand === 'L' ? (360 - b.a) % 360 : b.a);
+  const hwGrp = r => (r >= 6 || r === 5 ? 6 : r);   // 5 = four plus overthrow-type values count with the sixes' colour only when 6; keep 1-4 and 6
+  function hwList() {
+    const idx = wagonAll();
+    return idx.filter(m => (HW.period === 'all' || m.year === +HW.period) && (HW.mode === 'club' || (HW.mode === 'team' ? m.team === HW.team : m.players.some(p => p[0] === HW.pid))));
+  }
+  async function hwLoad(list, onStep) {
+    const todo = list.filter(m => !WGC[m.id]); let i = 0, fail = 0;
+    const worker = async () => { while (i < todo.length) { const m = todo[i++]; try { const r = await fetch(`wagon/${m.id}.json`); if (!r.ok) throw 0; WGC[m.id] = await r.json(); } catch { fail++; } onStep(); } };
+    await Promise.all(Array.from({ length: Math.min(6, todo.length) }, worker)); return fail;
+  }
+  const hwBalls = (m, all) => (WGC[m.id] ? WGC[m.id].balls.filter(b => b.a != null && (all || b.p === HW.pid)) : []);
+  // One wheel: every ball a line from the top of the pitch (fours to the boundary, sixes just past it). Many balls: lines get fainter.
+  function hwWheel(bs, size, big) {
+    const S = 400, C = 200, R = 172, half = 26, O = [C, C - half], rad = a => a * Math.PI / 180, at = (a, r) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
+    const col = r => r >= 6 ? '#c0392b' : r >= 4 ? '#2e8b57' : r > 0 ? '#2b3a8c' : '#9aa0b4';
+    let sel = bs.filter(b => b.r > 0 && HW.on[hwGrp(b.r)] !== false); const step = Math.ceil(sel.length / 2500); if (step > 1) sel = sel.filter((b, i) => i % step === 0); const n = sel.length, base = Math.max(.07, Math.min(.85, 14 / Math.sqrt(Math.max(1, n))));
+    sel.sort((a, b) => a.r - b.r);
+    let lines = '';
+    for (const b of sel) {
+      const g = hwGrp(b.r), len = g === 6 ? R + 14 : g === 4 ? R : Math.min(b.l, 60) / 60 * R, [x, y] = at(hwAng(b), len);
+      lines += `<path d="M${O[0]} ${O[1]}L${x.toFixed(0)} ${y.toFixed(0)}" fill="none" stroke="${col(b.r)}" stroke-width="${g >= 4 ? (big ? 2 : 3) : (big ? 1.3 : 2.4)}" stroke-linecap="round" opacity="${(g >= 4 ? Math.min(.9, base * 1.8) : base).toFixed(2)}"/>`;
+    }
+    const sw = big ? 3 : 5;
+    return `<svg viewBox="0 0 ${S} ${S}" ${size ? `width="${size}" height="${size}"` : 'style="width:100%;height:auto;max-width:460px"'} role="img" aria-label="Wagon wheel"><circle cx="${C}" cy="${C}" r="${R}" fill="#eaf3e6" stroke="#7fa07f" stroke-width="${sw}"/><circle cx="${C}" cy="${C}" r="${R * .5}" fill="none" stroke="#7fa07f" stroke-width="${big ? 1.5 : 3}" stroke-dasharray="5 6" opacity=".7"/><rect x="${C - 11}" y="${C - half - 4}" width="22" height="${half * 2 + 8}" rx="3" fill="#d9c9a3" stroke="#b9a77a"/>${lines}</svg>`;
+  }
+  function hwZones(bs) {
+    const S = 400, C = 200, R = 172, rad = a => a * Math.PI / 180, z = Array(8).fill(0);
+    for (const b of bs) if (b.r > 0) z[HW_Z(hwAng(b))] += b.r;
+    const mx = Math.max(1, ...z), tot = z.reduce((t, v) => t + v, 0), pt = (a, r) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
+    const mix = f => { const a = [230, 233, 242], c = [43, 58, 140]; return `rgb(${a.map((v, i) => Math.round(v + (c[i] - v) * f)).join(',')})`; };
+    let out = '';
+    z.forEach((v, i) => {
+      const [x0, y0] = pt(i * 45, R), [x1, y1] = pt(i * 45 + 45, R), f = v / mx, [lx, ly] = pt(i * 45 + 22.5, R * .64);
+      out += `<path d="M${C} ${C} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${mix(f)}" stroke="#fff" stroke-width="3"><title>${v} runs${tot ? ` (${Math.round(v / tot * 100)}%)` : ''}</title></path><text pointer-events="none" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="28" font-weight="700" fill="${f > .55 ? '#fff' : '#3a4060'}">${v}</text>${tot && v ? `<text pointer-events="none" x="${lx.toFixed(1)}" y="${(ly + 21).toFixed(1)}" text-anchor="middle" font-size="14" fill="${f > .55 ? '#e6e9f2' : '#6a7090'}">${Math.round(v / tot * 100)}%</text>` : ''}`;
+    });
+    return `<svg viewBox="0 0 ${S} ${S}" style="width:100%;height:auto;max-width:460px" role="img" aria-label="Scoring zones">${out}</svg>`;
+  }
+  const hwFmt = ms => new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  function hwPaint(list, expect) {
+    const all = HW.mode !== 'player', loaded = list.filter(m => WGC[m.id]), bs = loaded.flatMap(m => hwBalls(m, all));
+    const runs = bs.reduce((t, b) => t + b.r, 0), bd = bs.filter(b => b.r >= 4).length;
+    const who = HW.mode === 'player' ? (HW.pid != null ? esc(((wagonAll().flatMap(m => m.players).find(p => p[0] === HW.pid)) || [0, ''])[1]) : '') : HW.mode === 'team' ? esc(HW.team) : 'VCC as a club';
+    const tile = (l, v) => `<div class="pf-t"><span>${l}</span><b>${v}</b></div>`;
+    const agg = document.getElementById('hw-agg'); if (!agg) return;
+    const pct = expect ? Math.round(loaded.length / expect * 100) : 100;
+    agg.innerHTML = `<div class="pf-tiles">${tile('Matches', loaded.length + (loaded.length < expect ? ` of ${expect}` : ''))}${tile('Scoring shots', bs.length)}${tile('Runs', runs)}${tile('Fours & sixes', bd)}</div>
+      ${loaded.length < expect ? `<p class="sub">Loading the matches… ${pct}%</p>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start"><div><div class="sub" style="font-weight:700">${HW.hand === 'L' ? 'LEG SIDE' : 'OFF SIDE'} on the left</div>${hwWheel(bs, 0, true)}</div><div><div class="sub" style="font-weight:700;text-align:right">${HW.hand === 'L' ? 'OFF SIDE' : 'LEG SIDE'} on the right · runs per zone</div>${hwZones(bs)}</div></div>`;
+    const grid = document.getElementById('hw-grid'); if (!grid) return;
+    grid.innerHTML = list.map(m => {
+      const w = WGC[m.id], mb = w ? hwBalls(m, all) : null, e = all ? null : m.players.find(p => p[0] === HW.pid), r = mb ? mb.reduce((t, b) => t + b.r, 0) : 0;
+      const cap = `<div style="font-size:13px;line-height:1.3"><b>${hwFmt(m.date)}</b><br>${esc(m.home)} v ${esc(m.away)}<br>${all ? `${m.players.reduce((t, p) => t + p[2], 0)} runs for ${m.players.length} batters` : `${e[2]} runs (${e[3]} balls)`}</div>`;
+      const inner = `<div style="width:150px;height:150px;margin:0 auto">${mb ? hwWheel(mb, 150, false) : '<div class="sub" style="padding:60px 0;text-align:center">…</div>'}</div>${cap}`;
+      return all ? `<a class="pf-c" style="display:block;min-width:0;padding:10px;text-decoration:none;color:inherit" href="https://matchcentre.kncb.nl/match/134453-${m.id}/" target="_blank" rel="noopener" aria-label="Scorecard on Matchcentre">${inner}</a>`
+        : `<button type="button" class="pf-c" data-ww="${HW.pid}" data-wm="${m.id}" style="display:block;min-width:0;padding:10px;text-align:left;cursor:zoom-in;font:inherit" aria-label="Open the wagon wheel full screen">${inner}</button>`;
+    }).join('');
+  }
+  async function hwRun() {
+    const my = ++HW.tok, list = hwList(); hwPaint(list, list.length);
+    let tick = 0; const step = () => { if (my !== HW.tok) return; if (++tick % 4 === 0) hwPaint(list, list.length); };
+    const fail = await hwLoad(list, step); if (my !== HW.tok) return; hwPaint(list, list.length - fail);
+    if (fail) { const a = document.getElementById('hw-agg'); if (a) a.insertAdjacentHTML('afterbegin', `<p class="sub" style="color:#c0392b">${fail} match files could not be loaded. The data is fetched per match from the website, so this does not work from a file opened on your computer.</p>`); }
+  }
+  function renderWagon() {
+    const root = document.getElementById('view-wagon'), idx = wagonAll();
+    if (!idx.length) { root.innerHTML = '<section class="card"><p class="sub">No wagon wheel data in this build.</p></section>'; return; }
+    if (HW.pid == null && state.player && idx.some(m => m.players.some(p => p[0] === state.player))) HW.pid = state.player;
+    const names = new Map(); idx.forEach(m => m.players.forEach(p => names.set(p[0], p[1])));
+    const years = [...new Set(idx.map(m => m.year))].sort((a, b) => b - a), teams = [...new Set(idx.map(m => m.team))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
+    const pl = HW.pid != null ? names.get(HW.pid) || '' : '', seg = (k, l, cur, attr) => `<button class="btn" ${attr}="${k}" aria-pressed="${cur === k}">${cur === k ? '● ' : ''}${l}</button>`;
+    const tg = (k, l, c) => `<label style="display:inline-flex;gap:5px;align-items:center;margin-right:12px;cursor:pointer"><input type="checkbox" data-hwf="${k}"${HW.on[k] ? ' checked' : ''}><span style="color:${c};font-weight:700">●</span> ${l}</label>`;
+    root.innerHTML = `<section class="card" data-toc="Wagon wheel overview"><div class="card-head"><h2>Wagon wheels</h2></div>
+      <p class="sub">Where the runs went: every scoring shot with shot data from the Matchcentre since 2020 (${idx.length} matches; large selections draw a sample of the lines, the zone numbers always count every shot). Choose a player, a team or VCC as a club, and a season or the whole period. Handedness is not in the data, so use the switch (it also swaps off side and leg side).</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0"><span class="rec-seg" style="margin:0">${seg('player', 'Player', HW.mode, 'data-hwmode')}${seg('team', 'Team', HW.mode, 'data-hwmode')}${seg('club', 'VCC as a club', HW.mode, 'data-hwmode')}</span>
+        ${HW.mode === 'player' ? `<input class="btn" list="hw-players" data-hwplayer value="${esc(pl)}" placeholder="Search a player…" style="min-width:220px"><datalist id="hw-players">${[...names].sort((a, b) => a[1].localeCompare(b[1], 'nl')).map(([, n]) => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
+        ${HW.mode === 'team' ? `<select class="btn" data-hwteam aria-label="Team"><option value="">Pick a team…</option>${teams.map(t => `<option${t === HW.team ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
+        <select class="btn" data-hwperiod aria-label="Period"><option value="all"${HW.period === 'all' ? ' selected' : ''}>Whole period (since 2020)</option>${years.map(y => `<option value="${y}"${String(y) === String(HW.period) ? ' selected' : ''}>Season ${y}</option>`).join('')}</select>
+        <span class="rec-seg" style="margin:0"><button class="btn" data-hwh="R" aria-pressed="${HW.hand === 'R'}">${HW.hand === 'R' ? '● ' : ''}Right-handed</button><button class="btn" data-hwh="L" aria-pressed="${HW.hand === 'L'}">${HW.hand === 'L' ? '● ' : ''}Left-handed</button></span></div>
+      <div style="margin:4px 0 10px">${tg(1, '1 run', '#2b3a8c')}${tg(2, '2 runs', '#2b3a8c')}${tg(3, '3 runs', '#2b3a8c')}${tg(4, 'Fours', '#2e8b57')}${tg(6, 'Sixes', '#c0392b')}</div>
+      ${HW.mode === 'player' && HW.pid == null ? '<p class="sub">Pick a player to see their wagon wheel.</p>' : HW.mode === 'team' && !HW.team ? '<p class="sub">Pick a team.</p>' : `<h3 class="jv-h">${HW.mode === 'player' ? esc(pl) : HW.mode === 'team' ? esc(HW.team) : 'VCC as a club'}: all shots ${HW.period === 'all' ? 'since 2020' : 'in ' + HW.period}</h3><div id="hw-agg"></div>`}</section>
+      ${(HW.mode === 'player' && HW.pid == null) || (HW.mode === 'team' && !HW.team) ? '' : `<section class="card" data-toc="Wagon wheel per match"><div class="card-head"><h2>Per match</h2></div><p class="sub">${HW.mode === 'player' ? 'Click a match for the full screen wagon wheel with timeline, autoplay, ball by ball and highlights.' : 'The whole VCC innings per match, all batters together. Click for the scorecard on Matchcentre.'}</p><div id="hw-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px"></div></section>`}`;
+    if (!HW.bound) {
+      HW.bound = true;
+      root.addEventListener('click', e => { const b = e.target.closest('[data-hwmode],[data-hwh]'); if (!b) return; if (b.dataset.hwmode) HW.mode = b.dataset.hwmode; else HW.hand = b.dataset.hwh; renderWagon(); });
+      root.addEventListener('change', e => {
+        const t = e.target;
+        if (t.dataset.hwplayer != null) { const v = t.value.trim().toLowerCase(), hit = wagonAll().flatMap(m => m.players).find(p => p[1].toLowerCase() === v); HW.pid = hit ? hit[0] : null; renderWagon(); }
+        else if (t.dataset.hwteam != null) { HW.team = t.value; renderWagon(); }
+        else if (t.dataset.hwperiod != null) { HW.period = t.value; renderWagon(); }
+        else if (t.dataset.hwf != null) { HW.on[t.dataset.hwf] = t.checked; hwRun(); }
+      });
+    }
+    if (document.getElementById('hw-agg')) hwRun();
   }
 
   function renderRec() {
@@ -4346,12 +4442,12 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   let current, issuesFor = null;
   function showPanels() {
     // Done first and with an inline style, so a failure further down can never leave the old tab on screen.
-    ['highlights', 'finder', 'matches', 'standings', 'rec', 'hist', 'jv', 'doc', 'data', 'help'].forEach(k => {
+    ['highlights', 'finder', 'matches', 'standings', 'rec', 'hist', 'wagon', 'jv', 'doc', 'data', 'help'].forEach(k => {
       const el = $('#view-' + k), off = state.tab !== k;
       el.hidden = off; el.style.display = off ? 'none' : '';
     });
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
-    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv' || state.tab === 'rec' || state.tab === 'hist' || state.tab === 'doc');
+    document.querySelector('.layout').classList.toggle('no-filters', state.tab === 'jv' || state.tab === 'rec' || state.tab === 'hist' || state.tab === 'wagon' || state.tab === 'doc');
     document.querySelector('.layout').classList.toggle('doc-tab', state.tab === 'doc');
   }
   // Basic hides the explanations and shows them as a tooltip on the heading; Advanced shows everything.
@@ -4424,6 +4520,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     if (state.tab === 'jv') renderJv();
     if (state.tab === 'rec') renderRec();
     if (state.tab === 'hist') renderHist();
+    if (state.tab === 'wagon') renderWagon();
     if (state.tab === 'doc') renderDoc();
     // Only when the team choice changes, so open lists stay open while the rest of the page updates.
     if (issuesFor !== state.teams.join()) { issuesFor = state.teams.join(); renderIssues(); }
@@ -4541,6 +4638,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   }
   document.addEventListener('click', e => {
     const sth = e.target.closest('table.sortable th'); if (sth) return sortTable(sth);
+    const hwo = e.target.closest('[data-hwopen]'); if (hwo) { HW.mode = 'player'; HW.pid = +hwo.dataset.hwopen; HW.period = 'all'; state.tab = 'wagon'; render(); return scrollTo(0, 0); }
     const wwEl = e.target.closest('[data-ww]'); if (wwEl) return wagonModal(+wwEl.dataset.ww, wwEl.dataset.wm);
     const t = e.target.closest('button, [data-tab]');
     // A click anywhere on a match row (not on a link or button) opens its highlights.
