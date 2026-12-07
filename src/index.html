@@ -2767,49 +2767,54 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const t = { m: 0, i: 0, no: 0, runs: 0, balls: 0, hs: -1, hsno: 0, f50: 0, f100: 0, w: 0, bruns: 0, bballs: 0, bw: 0, br: 0, five: 0, ct: 0, st: 0, ro: 0 };
     for (const r of rows) {
       if (!ok(d.matches[r[0]])) continue;
-      t.m++; t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5];
+      const old = d.matches[r[0]][4] & 4; if (old) t.old = (t.old || 0) + 1; else t.m++;
+      t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5];
       if (r[2] && (r[6] > t.hs || (r[6] === t.hs && r[7]))) { t.hs = r[6]; t.hsno = r[7]; }
-      if (r[6] >= 100) t.f100++; else if (r[6] >= 50) t.f50++;
+      if (!old) { if (r[6] >= 100) t.f100++; else if (r[6] >= 50) t.f50++; }
       t.w += r[8]; t.bruns += r[9]; t.bballs += r[10];
-      if (r[11] > t.bw || (r[11] === t.bw && r[11] > 0 && r[12] < t.br)) { t.bw = r[11]; t.br = r[12]; }
-      if (r[11] >= 5) t.five++; t.ct += r[13]; t.st += r[14]; t.ro += r[15];
+      if (!old && (r[11] > t.bw || (r[11] === t.bw && r[11] > 0 && r[12] < t.br))) { t.bw = r[11]; t.br = r[12]; }
+      if (!old && r[11] >= 5) t.five++; t.ct += r[13]; t.st += r[14]; t.ro += r[15];
     }
     return t;
   }
+  const hY = y => (y === 2004 ? '≤2004' : String(y));
+  const dash = (t, v) => (t.old && !t.m ? '–' : v);
   const hN = (v, dp = 2) => (v == null || !isFinite(v) ? '–' : v.toFixed(dp));
   const HCOL = [
-    ['Mat', t => t.m, 1], ['Inn', t => t.i, 1], ['NO', t => t.no, 0], ['Runs', t => t.runs, 1], ['HS', t => (t.hs < 0 ? '–' : t.hs + (t.hsno ? '*' : '')), 1, t => t.hs],
+    ['Mat', t => dash(t, t.m), 1], ['Inn', t => t.i, 1], ['NO', t => t.no, 0], ['Runs', t => t.runs, 1], ['HS', t => (t.hs < 0 ? '–' : t.hs + (t.hsno ? '*' : '')), 1, t => t.hs],
     ['Avg', t => hN(t.i - t.no > 0 ? t.runs / (t.i - t.no) : null), 1, t => (t.i - t.no > 0 ? t.runs / (t.i - t.no) : null)], ['SR', t => hN(t.balls ? t.runs / t.balls * 100 : null, 1), 1, t => (t.balls ? t.runs / t.balls * 100 : null)],
-    ['50/100', t => `${t.f50}/${t.f100}`, 1, t => t.f50 + t.f100], ['Wkts', t => t.w, 1], ['Best', t => (t.bw ? `${t.bw}/${t.br}` : '–'), 1, t => t.bw],
+    ['50/100', t => (t.old && !t.m ? '–' : `${t.f50}/${t.f100}`), 1, t => t.f50 + t.f100], ['Wkts', t => t.w, 1], ['Best', t => (t.bw ? `${t.bw}/${t.br}` : '–'), 1, t => t.bw],
     ['B avg', t => hN(t.w ? t.bruns / t.w : null), -1, t => (t.w ? t.bruns / t.w : null)], ['Econ', t => hN(t.bballs ? t.bruns / (t.bballs / 6) : null), -1, t => (t.bballs ? t.bruns / (t.bballs / 6) : null)],
     ['Ct', t => t.ct, 1], ['St', t => t.st, 1],
   ];
   const hOk = () => { const f = HSCOPE[HS.scope][1], d = HS.d, lim = HS.idx == null ? Infinity : d.matches[HS.idx][1]; return m => f(m) && m[1] <= lim; };
   const hTbl = (head, rows, cls = '') => `<div class="tablewrap"><table class="pf-tb ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${r.cls ? ` class="${r.cls}"` : ''}>${(r.cells || r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   function hSeasonTotals(d, year, teamIdx, ok) {
-    const ms = new Set(); const per = new Map(); const t = { m: 0, w: 0, l: 0, runs: 0, wk: 0, ct: 0, f50: 0, f100: 0, five: 0 };
+    const ms = new Set(); const per = new Map(); const t = { old: 0, m: 0, w: 0, l: 0, runs: 0, wk: 0, ct: 0, f50: 0, f100: 0, five: 0 };
     for (const r of d.rows) {
       const m = d.matches[r[0]]; if (m[6] !== year || !ok(m) || (teamIdx != null && m[2] !== teamIdx)) continue;
-      if (!ms.has(r[0])) { ms.add(r[0]); t.m++; if (m[5] === 'W') t.w++; else if (m[5] === 'L') t.l++; }
-      t.runs += r[4]; t.wk += r[8]; t.ct += r[13] + r[14]; if (r[6] >= 100) t.f100++; else if (r[6] >= 50) t.f50++; if (r[11] >= 5) t.five++;
+      const old = m[4] & 4; if (old) t.old++;
+      if (!old && !ms.has(r[0])) { ms.add(r[0]); t.m++; if (m[5] === 'W') t.w++; else if (m[5] === 'L') t.l++; }
+      t.runs += r[4]; t.wk += r[8]; t.ct += r[13] + r[14]; if (!old) { if (r[6] >= 100) t.f100++; else if (r[6] >= 50) t.f50++; if (r[11] >= 5) t.five++; }
       const e = per.get(r[1]) || { r: 0, w: 0 }; e.r += r[4]; e.w += r[8]; per.set(r[1], e);
     }
     let tr = null, tw = null; for (const [p, e] of per) { if (!tr || e.r > tr[1]) tr = [p, e.r]; if (!tw || e.w > tw[1]) tw = [p, e.w]; }
     t.topBat = tr && tr[1] ? `${esc(d.players[tr[0]][1])} (${tr[1]})` : '–'; t.topBowl = tw && tw[1] ? `${esc(d.players[tw[0]][1])} (${tw[1]})` : '–';
     return t;
   }
-  const HGCOL = [['Matches', t => t.m, 1], ['Won', t => t.w, 1], ['Lost', t => t.l, -1], ['Runs', t => t.runs, 1], ['Wickets', t => t.wk, 1], ['Catches+st', t => t.ct, 1], ['50s', t => t.f50, 1], ['100s', t => t.f100, 1], ['5-fors', t => t.five, 1]];
+  const HGCOL = [['Matches', t => dash(t, t.m), 1], ['Won', t => dash(t, t.w), 1], ['Lost', t => dash(t, t.l), -1], ['Runs', t => t.runs, 1], ['Wickets', t => t.wk, 1], ['Catches+st', t => t.ct, 1], ['50s', t => dash(t, t.f50), 1], ['100s', t => dash(t, t.f100), 1], ['5-fors', t => dash(t, t.five), 1]];
   const hDelta = (a, b, dir) => { const x = typeof a === 'number' ? a : parseFloat(a), y = typeof b === 'number' ? b : parseFloat(b); if (!isFinite(x) || !isFinite(y)) return ''; const dl = y - x; if (!dl) return '<span class="sub">=</span>'; const good = dir === 0 ? null : (dl > 0) === (dir > 0); return `<b style="color:${good == null ? '#6a7090' : good ? '#2e8b57' : '#c0392b'}">${dl > 0 ? '+' : ''}${Math.abs(dl) % 1 ? dl.toFixed(2) : dl}</b>`; };
   function histBody() {
     const d = HS.d, body = document.getElementById('hist-body'); if (!d || !body) return;
     const ok = hOk(), asat = HS.idx == null ? d.matches[d.matches.length - 1][1] : d.matches[HS.idx][1], parts = [];
-    document.getElementById('hist-asat').textContent = hDate(asat);
+    const am = d.matches[HS.idx == null ? d.matches.length - 1 : HS.idx], asLab = am[4] & 4 ? (am[6] === 2004 ? 'up to 2004' : 'season ' + am[6]) : hDate(asat);
+    document.getElementById('hist-asat').textContent = asLab;
     if (HS.mode === 'player') {
       if (HS.pid == null) { body.innerHTML = '<p class="sub">Pick a player to see their career over time.</p>'; return; }
       const rows = d.byPlayer.get(HS.pid) || [], tot = hAgg(rows, d, ok), all = hAgg(rows, d, HSCOPE[HS.scope][1]);
       const tile = (l, v) => `<div class="pf-t"><span>${l}</span><b>${v}</b></div>`;
       const sel = HCOL.slice(0, 14).filter(c => ['Mat', 'Runs', 'HS', 'Avg', 'SR', 'Wkts', 'B avg', 'Ct'].includes(c[0]));
-      parts.push(`<div class="pf-tiles">${sel.map(c => tile(c[0], c[1](tot))).join('')}</div><p class="sub">Career up to ${hDate(asat)}: ${tot.m} of ${all.m} matches in this scope.</p>`);
+      parts.push(`<div class="pf-tiles">${sel.map(c => tile(c[0], c[1](tot))).join('')}</div><p class="sub">Career up to ${asLab}: ${tot.m} of ${all.m} matches since 2020 in this scope${tot.old ? `, plus ${tot.old} earlier season lines from the manual workbooks (totals only, no match counts)` : ''}.</p>`);
       // chart: cumulative runs and wickets over the player's matches
       const pts = []; let cr = 0, cw = 0; for (const r of rows) { const m = d.matches[r[0]]; if (!HSCOPE[HS.scope][1](m)) continue; cr += r[4]; cw += r[8]; pts.push([m[1], cr, cw]); }
       if (pts.length > 1) {
@@ -2818,24 +2823,24 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
         const cur = pts.filter(p => p[0] <= asat).slice(-1)[0]; const cx = X(asat);
         parts.push(`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Career runs and wickets over time">${yrs}${line(1, mr, '#2b3a8c')}${cw ? line(2, mw, '#2e8b57') : ''}<line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="#c0392b" stroke-width="2"/>${cur ? `<circle cx="${X(cur[0])}" cy="${H - 8 - cur[1] / mr * (H - 20)}" r="4" fill="#2b3a8c"/>` : ''}</svg><p class="sub"><span style="color:#2b3a8c">●</span> cumulative runs (max ${cr}) · <span style="color:#2e8b57">●</span> cumulative wickets (max ${cw}) · red line = the date on the slider</p>`);
       }
-      const seasonRows = d.years.map(y => { const t = hAgg(rows, d, m => ok(m) && m[6] === y); return t.m ? [String(y), ...HCOL.map(c => c[1](t))] : null; }).filter(Boolean);
+      const seasonRows = d.years.map(y => { const t = hAgg(rows, d, m => ok(m) && m[6] === y); return t.m || t.old ? [hY(y), ...HCOL.map(c => c[1](t))] : null; }).filter(Boolean);
       parts.push(`<h3 class="jv-h">Per season (up to the slider date)</h3>${hTbl(['Season', ...HCOL.map(c => c[0])], seasonRows)}`);
-      const ys = d.years.filter(y => hAgg(rows, d, m => HSCOPE[HS.scope][1](m) && m[6] === y).m); if (ys.length > 1) {
+      const ys = d.years.filter(y => { const q = hAgg(rows, d, m => HSCOPE[HS.scope][1](m) && m[6] === y); return q.m || q.old; }); if (ys.length > 1) {
         if (!ys.includes(HS.a)) HS.a = ys[Math.max(0, ys.length - 2)]; if (!ys.includes(HS.b)) HS.b = ys[ys.length - 1];
         const A = hAgg(rows, d, m => HSCOPE[HS.scope][1](m) && m[6] === HS.a), B = hAgg(rows, d, m => HSCOPE[HS.scope][1](m) && m[6] === HS.b);
-        const opt = v => ys.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join('');
-        parts.push(`<h3 class="jv-h">Compare two seasons</h3><p><select class="btn" data-hcmp="a">${opt(HS.a)}</select> against <select class="btn" data-hcmp="b">${opt(HS.b)}</select></p>${hTbl(['Stat', String(HS.a), String(HS.b), 'Change'], HCOL.map(c => [c[0], c[1](A), c[1](B), hDelta(c[3] ? c[3](A) : c[1](A), c[3] ? c[3](B) : c[1](B), c[2])]))}`);
+        const opt = v => ys.map(y => `<option value="${y}"${y === v ? ' selected' : ''}>${hY(y)}</option>`).join('');
+        parts.push(`<h3 class="jv-h">Compare two seasons</h3><p><select class="btn" data-hcmp="a">${opt(HS.a)}</select> against <select class="btn" data-hcmp="b">${opt(HS.b)}</select></p>${hTbl(['Stat', hY(HS.a), hY(HS.b), 'Change'], HCOL.map(c => [c[0], c[1](A), c[1](B), hDelta(c[3] ? c[3](A) : c[1](A), c[3] ? c[3](B) : c[1](B), c[2])]))}`);
       }
     } else {
       const ti = HS.mode === 'team' ? d.teams.indexOf(HS.team) : null;
       if (HS.mode === 'team' && ti < 0) { body.innerHTML = '<p class="sub">Pick a team.</p>'; return; }
-      const ys = d.years.filter(y => y <= new Date(asat).getFullYear()), data = ys.map(y => [y, hSeasonTotals(d, y, ti, ok)]).filter(([, t]) => t.m);
-      parts.push(`<h3 class="jv-h">${HS.mode === 'team' ? esc(HS.team) : 'VCC as a club'}: per season (up to the slider date)</h3>` + hTbl(['Season', ...HGCOL.map(c => c[0]), 'Top scorer', 'Top wicket-taker'], data.map(([y, t]) => [String(y), ...HGCOL.map(c => c[1](t)), t.topBat, t.topBowl])));
-      const full = d.years.map(y => [y, hSeasonTotals(d, y, ti, HSCOPE[HS.scope][1])]).filter(([, t]) => t.m).map(([y]) => y);
+      const ys = d.years.filter(y => y <= new Date(asat).getFullYear()), data = ys.map(y => [y, hSeasonTotals(d, y, ti, ok)]).filter(([, t]) => t.m || t.old);
+      parts.push(`<h3 class="jv-h">${HS.mode === 'team' ? esc(HS.team) : 'VCC as a club'}: per season (up to the slider date)</h3>` + hTbl(['Season', ...HGCOL.map(c => c[0]), 'Top scorer', 'Top wicket-taker'], data.map(([y, t]) => [hY(y), ...HGCOL.map(c => c[1](t)), t.topBat, t.topBowl])));
+      const full = d.years.map(y => [y, hSeasonTotals(d, y, ti, HSCOPE[HS.scope][1])]).filter(([, t]) => t.m || t.old).map(([y]) => y);
       if (full.length > 1) {
         if (!full.includes(HS.a)) HS.a = full[Math.max(0, full.length - 2)]; if (!full.includes(HS.b)) HS.b = full[full.length - 1];
-        const A = hSeasonTotals(d, HS.a, ti, HSCOPE[HS.scope][1]), B = hSeasonTotals(d, HS.b, ti, HSCOPE[HS.scope][1]), opt = v => full.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join('');
-        parts.push(`<h3 class="jv-h">Compare two seasons</h3><p><select class="btn" data-hcmp="a">${opt(HS.a)}</select> against <select class="btn" data-hcmp="b">${opt(HS.b)}</select></p>${hTbl(['Stat', String(HS.a), String(HS.b), 'Change'], [...HGCOL.map(c => [c[0], c[1](A), c[1](B), hDelta(c[1](A), c[1](B), c[2])]), ['Top scorer', A.topBat, B.topBat, ''], ['Top wicket-taker', A.topBowl, B.topBowl, '']])}`);
+        const A = hSeasonTotals(d, HS.a, ti, HSCOPE[HS.scope][1]), B = hSeasonTotals(d, HS.b, ti, HSCOPE[HS.scope][1]), opt = v => full.map(y => `<option value="${y}"${y === v ? ' selected' : ''}>${hY(y)}</option>`).join('');
+        parts.push(`<h3 class="jv-h">Compare two seasons</h3><p><select class="btn" data-hcmp="a">${opt(HS.a)}</select> against <select class="btn" data-hcmp="b">${opt(HS.b)}</select></p>${hTbl(['Stat', hY(HS.a), hY(HS.b), 'Change'], [...HGCOL.map(c => [c[0], c[1](A), c[1](B), hDelta(c[1](A), c[1](B), c[2])]), ['Top scorer', A.topBat, B.topBat, ''], ['Top wicket-taker', A.topBowl, B.topBowl, '']])}`);
       }
     }
     body.innerHTML = parts.join('');
@@ -2846,13 +2851,13 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     if (HS.idx == null) HS.idx = d.matches.length - 1;
     const modes = [['player', 'Player'], ['team', 'Team'], ['club', 'VCC as a club']];
     const pl = HS.pid != null ? d.players[HS.pid][1] : '';
-    root.innerHTML = `<section class="card"><div class="card-head"><h2>History since 2020</h2></div>
-      <p class="sub">Every VCC match from 2020 to ${d.years[d.years.length - 1]} (${d.matches.length} matches, ${d.players.length} players). Drag the slider to travel back in time; the figures show everything up to that date. Players, teams and the club can be compared per season. The manual workbooks hold older seasons; this tab starts in 2020.</p>
+    root.innerHTML = `<section class="card"><div class="card-head"><h2>History since 2004</h2></div>
+      <p class="sub">Matchcentre match data from 2020 to ${d.years[d.years.length - 1]} (${d.matches.filter(m => !(m[4] & 4)).length} matches), plus season totals from the manual workbooks for 2005-2019 and everything up to 2004 (senior men without T20 and friendlies; players there have no Matchcentre profile unless linked; no matches, 50s/100s or best bowling). ${d.players.length} players in total. Drag the slider to travel back in time; the figures show everything up to that date. Players, teams and the club can be compared per season.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0"><span class="rec-seg" style="margin:0">${modes.map(([k, l]) => `<button class="btn" data-hmode="${k}" aria-pressed="${HS.mode === k}">${HS.mode === k ? '● ' : ''}${l}</button>`).join('')}</span>
         <select class="btn" data-hscope aria-label="Scope">${Object.entries(HSCOPE).map(([k, v]) => `<option value="${k}"${HS.scope === k ? ' selected' : ''}>${v[0]}</option>`).join('')}</select>
         ${HS.mode === 'player' ? `<input class="btn" list="hist-players" data-hplayer value="${esc(pl)}" placeholder="Search a player…" style="min-width:220px"><datalist id="hist-players">${d.players.map(p => `<option value="${esc(p[1])}">`).join('')}</datalist>` : ''}
         ${HS.mode === 'team' ? `<select class="btn" data-hteam aria-label="Team"><option value="">Pick a team…</option>${[...d.teams].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true })).map(t => `<option${t === HS.team ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}</div>
-      <div style="display:flex;gap:12px;align-items:center;margin:6px 0 10px"><span class="sub">2020</span><input type="range" data-hslide min="0" max="${d.matches.length - 1}" value="${HS.idx}" style="flex:1" aria-label="Travel in time"><span class="sub">${hDate(d.matches[d.matches.length - 1][1])}</span><b id="hist-asat" style="min-width:110px;text-align:right"></b></div>
+      <div style="display:flex;gap:12px;align-items:center;margin:6px 0 10px"><span class="sub">${hY(d.years[0])}</span><input type="range" data-hslide min="0" max="${d.matches.length - 1}" value="${HS.idx}" style="flex:1" aria-label="Travel in time"><span class="sub">${hDate(d.matches[d.matches.length - 1][1])}</span><b id="hist-asat" style="min-width:110px;text-align:right"></b></div>
       <div id="hist-body"></div></section>`;
     if (!HS.bound) {
       HS.bound = true;

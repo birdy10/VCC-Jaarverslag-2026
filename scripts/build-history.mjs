@@ -27,6 +27,17 @@ for (let y = 2020; y <= last; y++) {
   }
   for (const e of per.values()) rows.push([mIdx.get(e.m.id), P(e.pid, S.fullName(e.pid)), e.i, e.no, e.runs, e.balls, e.hs < 0 ? 0 : e.hs, e.hsno, e.w, e.bruns, e.bballs, e.bw, e.br, e.ct, e.st, e.ro, e.f4, e.f6]);
 }
+// Seasons before 2020: season totals from the manual workbook (data/history-old.json). One pseudo-match per team and season (flag 4 = season total, no match data).
+try {
+  const old = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'history-old.json'), 'utf8')).rows, pm = new Map();
+  for (const e of old) {
+    if (!teamIdx.has(e.team)) { teamIdx.set(e.team, teams.length); teams.push(e.team); }
+    const k = e.year + '|' + e.team; if (!pm.has(k)) { pm.set(k, matches.length); matches.push([-(e.year * 100 + teamIdx.get(e.team)), Date.UTC(e.year, 8, 30), teamIdx.get(e.team), 0, 4, '', e.year]); }
+    let pid = e.id ? (MERGE[e.id] || e.id) : e.key;
+    if (!pidx.has(pid)) { pidx.set(pid, players.length); players.push([pid, e.name]); }
+    rows.push([pm.get(k), pidx.get(pid), e.inn, e.no, e.runs, 0, e.hs, e.hsno, e.w, e.bruns, e.bballs, 0, 0, e.ct, e.st, 0, 0, 0]);
+  }
+} catch (err) { console.log('no pre-2020 data:', err.message); }
 // sort matches by date and re-index rows
 const order = matches.map((m, i) => i).sort((a, b) => matches[a][1] - matches[b][1] || a - b), remap = new Map(order.map((o, n) => [o, n]));
 const M2 = order.map(o => matches[o]); rows.forEach(r => { r[0] = remap.get(r[0]); }); rows.sort((a, b) => a[0] - b[0]);
