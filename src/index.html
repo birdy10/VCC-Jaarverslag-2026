@@ -2764,11 +2764,11 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   }
   const hDate = ms => { const x = new Date(ms); return `${String(x.getDate()).padStart(2, '0')} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getMonth()]} ${x.getFullYear()}`; };
   function hAgg(rows, d, ok) {
-    const t = { m: 0, i: 0, no: 0, runs: 0, balls: 0, hs: -1, hsno: 0, f50: 0, f100: 0, w: 0, bruns: 0, bballs: 0, bw: 0, br: 0, five: 0, ct: 0, st: 0, ro: 0 };
+    const t = { m: 0, i: 0, no: 0, runs: 0, balls: 0, rb: 0, hs: -1, hsno: 0, f50: 0, f100: 0, w: 0, bruns: 0, bballs: 0, bw: 0, br: 0, five: 0, ct: 0, st: 0, ro: 0 };
     for (const r of rows) {
       if (!ok(d.matches[r[0]])) continue;
       const old = d.matches[r[0]][4] & 4; if (old) t.old = (t.old || 0) + 1; else t.m++;
-      t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5];
+      t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5]; if (!old) t.rb += r[4];
       if (r[2] && (r[6] > t.hs || (r[6] === t.hs && r[7]))) { t.hs = r[6]; t.hsno = r[7]; }
       if (!old) { if (r[6] >= 100) t.f100++; else if (r[6] >= 50) t.f50++; }
       t.w += r[8]; t.bruns += r[9]; t.bballs += r[10];
@@ -2782,7 +2782,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   const hN = (v, dp = 2) => (v == null || !isFinite(v) ? '–' : v.toFixed(dp));
   const HCOL = [
     ['Mat', t => dash(t, t.m), 1], ['Inn', t => t.i, 1], ['NO', t => t.no, 0], ['Runs', t => t.runs, 1], ['HS', t => (t.hs < 0 ? '–' : t.hs + (t.hsno ? '*' : '')), 1, t => t.hs],
-    ['Avg', t => hN(t.i - t.no > 0 ? t.runs / (t.i - t.no) : null), 1, t => (t.i - t.no > 0 ? t.runs / (t.i - t.no) : null)], ['SR', t => hN(t.balls ? t.runs / t.balls * 100 : null, 1), 1, t => (t.balls ? t.runs / t.balls * 100 : null)],
+    ['Avg', t => hN(t.i - t.no > 0 ? t.runs / (t.i - t.no) : null), 1, t => (t.i - t.no > 0 ? t.runs / (t.i - t.no) : null)], ['SR', t => hN(t.balls ? t.rb / t.balls * 100 : null, 1), 1, t => (t.balls ? t.rb / t.balls * 100 : null)],
     ['50/100', t => (t.old && !t.m ? '–' : `${t.f50}/${t.f100}`), 1, t => t.f50 + t.f100], ['Wkts', t => t.w, 1], ['Best', t => (t.bw ? `${t.bw}/${t.br}` : '–'), 1, t => t.bw],
     ['B avg', t => hN(t.w ? t.bruns / t.w : null), -1, t => (t.w ? t.bruns / t.w : null)], ['Econ', t => hN(t.bballs ? t.bruns / (t.bballs / 6) : null), -1, t => (t.bballs ? t.bruns / (t.bballs / 6) : null)],
     ['Ct', t => t.ct, 1], ['St', t => t.st, 1],
