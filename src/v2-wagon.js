@@ -110,7 +110,7 @@
     hl.innerHTML = `<div style="background:#fff;border-radius:22px;box-shadow:0 24px 80px rgba(10,12,30,.5);width:min(100%,1100px);max-height:100%;padding:18px 22px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b id="ww-hlt" style="font-size:18px"></b><div class="sub" id="ww-hls"></div></div><button class="btn" data-hlclose>Close ✕</button></div>
       <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;max-height:58vh;margin:0 auto;width:100%" id="ww-hlv"></div>
-      <div id="ww-hlc" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center"><button class="btn" style="${sb}" data-sk="-10">−10 s</button><button class="btn" style="${sb}" data-sk="-5">−5 s</button><button class="btn" style="${sb}" data-sk="-1">−1 s</button><button class="btn" style="${sb}" data-fr="-1" title="One frame back">◀ frame</button><button class="btn" style="${sb}" data-pp>⏯</button><button class="btn" style="${sb}" data-fr="1" title="One frame forward">frame ▶</button><button class="btn" style="${sb}" data-sk="1">+1 s</button><button class="btn" style="${sb}" data-sk="5">+5 s</button><button class="btn" style="${sb}" data-sk="10">+10 s</button><select class="btn" style="${sb}" data-rate aria-label="Speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+      <div id="ww-hlc" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center"><button class="btn" style="${sb}" data-sk="-10">−10 s</button><button class="btn" style="${sb}" data-sk="-5">−5 s</button><button class="btn" style="${sb}" data-sk="-1">−1 s</button><button class="btn" style="${sb}" data-fr="-1" title="One frame back">◀ frame</button><button class="btn" style="${sb}" data-pp>⏯</button><button class="btn" style="${sb}" data-fr="1" title="One frame forward">frame ▶</button><button class="btn" style="${sb}" data-sk="1">+1 s</button><button class="btn" style="${sb}" data-sk="5">+5 s</button><button class="btn" style="${sb}" data-sk="10">+10 s</button><span class="fseg" role="group" aria-label="Speed">${[0.25, 0.5, 1, 2].map(v => `<button data-rate="${v}" aria-pressed="${v === 1}">${v}×</button>`).join('')}</span></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" data-hlprev>← Previous highlight</button><button class="btn" data-hlnext>Next highlight →</button><span style="flex:1"></span><a class="btn" id="ww-hly" target="_blank" rel="noopener">Open on YouTube</a></div></div>`;
     document.body.appendChild(hl);
     const vid = () => document.getElementById('ww-vid');
@@ -147,7 +147,7 @@
       const fr = t.closest('[data-fr]'); if (fr) { v.pause(); v.currentTime = Math.max(0, v.currentTime + +fr.dataset.fr / 25); return; }
       if (t.closest('[data-pp]')) { v.paused ? v.play() : v.pause(); }
     });
-    hl.addEventListener('change', e => { if (e.target.dataset.rate != null && vid()) vid().playbackRate = +e.target.value; });
+    hl.addEventListener('click', e => { const b = e.target.closest('[data-rate]'); if (!b) return; if (vid()) vid().playbackRate = +b.dataset.rate; hl.querySelectorAll('[data-rate]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     show();
   }
   function wagonOpen(pid, W) {

@@ -1560,8 +1560,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     };
     const vPs = S.rows.pship.filter(p => p.side === 'v' && r.matches.includes(p.m));
     const wktCols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(w => {
-      // a retirement splits a stand in two (ball-by-ball): one stand per innings and wicket
-      const ps = [...vPs.filter(p => p.wkt === w).reduce((mp, p) => { const k = p.m.id + '|' + p.inn.order, e = mp.get(k); if (e) e.runs += p.runs; else mp.set(k, { runs: p.runs }); return mp; }, new Map()).values()];
+      const ps = [...vPs.filter(p => p.wkt === w).reduce((mp, p) => { const k = p.m.id + '|' + p.inn.order, e = mp.get(k); if (e) e.runs += p.runs; else mp.set(k, { runs: p.runs }); return mp; }, new Map()).values()]; // a retirement splits a stand in two (ball-by-ball): one stand per innings and wicket
       const a = ps.length ? sum(ps, p => p.runs) / ps.length : 0;
       return { label: ord(w), segs: [{ value: Math.round(a * 10) / 10, cls: 's1' }], tip: `${ord(w)} wicket: average ${n1(a)} from ${plural(ps.length, 'stand')}${ps.length ? `, best ${Math.max(...ps.map(p => p.runs))}` : ''}` };
     });

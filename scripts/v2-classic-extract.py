@@ -59,7 +59,7 @@ const CL = (function () {
   const ctxHtml = (m, side) => `<span class="ctx"><a href="${scorecard(m)}">${esc(ctx(m, side))}</a></span>`;
   const clubTag = row => (row.side === 'o' && state.side !== 'o' ? `<span class="club">${esc(row.m ? row.m.oppClub : '')}</span>` : '');
   const vccPids = () => _vp || (_vp = new Set(S.rows.apps.filter(a => a.side === 'v').map(a => a.pid)));
-  const playerBtn = pid => `<a class="pl" href="#/player/${pid}">${esc(name(pid))}</a>`;
+  const playerBtn = pid => `<a class="pl" href="${pH(pid)}">${esc(name(pid))}</a>`;
 
 """
 foot = r"""
