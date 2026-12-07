@@ -55,7 +55,7 @@ jobs:
         # The refresh service web app (refresh-service/Code.gs). Its URL is public anyway (it's in the page).
         env:
           REFRESH_URL: https://script.google.com/macros/s/AKfycbwHI6t5WEH5vW26gxlJn7wM7XkL_3tw-imEPQlaYiSgwPtZuC5XhhXypQr93p49yu_f/exec
-        run: node scripts/export-tables.mjs "$SEASON" && node scripts/build-beker.mjs "$SEASON" && node scripts/build-milestones.mjs "$SEASON" && node scripts/build-records.mjs "$SEASON" && node scripts/build-history.mjs "$SEASON" && node scripts/build.mjs "$SEASON" --site "${{ github.server_url }}/${{ github.repository }}/actions/workflows/refresh.yml" --refresh-url "$REFRESH_URL"
+        run: node scripts/export-tables.mjs "$SEASON" && node scripts/build-beker.mjs "$SEASON" && node scripts/build-milestones.mjs "$SEASON" && node scripts/build-records.mjs "$SEASON" && node scripts/build-history.mjs "$SEASON" && node scripts/build-wagonwheel.mjs "$SEASON" && node scripts/build.mjs "$SEASON" --site "${{ github.server_url }}/${{ github.repository }}/actions/workflows/refresh.yml" --refresh-url "$REFRESH_URL"
 
       # Keep the data and the scorecard cache in the repo: the next run only downloads new matches
       # and compares with this fetch for the "Data updates" log.

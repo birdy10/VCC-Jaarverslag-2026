@@ -1770,13 +1770,21 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     return `<div class="sub" style="font-weight:700;margin-bottom:4px">Ball by ball</div>${rows.join('') || '<div class="sub">Before the first ball.</div>'}`;
   }
   function wagonCard(pid) {
-    const ms = wagonAll().filter(m => m.balls.some(b => b.p === pid && b.a != null)); if (!ms.length) return '';
-    return ms.map(m => {
-      WW.m = m; WW.pid = pid; const an = WW.anim, hz = WW.hz; WW.anim = null; WW.hz = null;
-      const svg = wagonSvg(wagonBalls(pid), 9999, false); WW.anim = an; WW.hz = hz;
-      const n = m.balls.filter(b => b.p === pid && b.a != null).length, when = new Date(m.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      return `<div class="pf-c wide" data-ww="${pid}" data-wm="${m.id}" style="cursor:zoom-in" tabindex="0" role="button" aria-label="Open the wagon wheel full screen"><h3>Wagon wheel${IC.bat}</h3><p class="pf-sub">${esc(m.home)} v ${esc(m.away)}, ${when}. ${n} balls with shot data. Click to enlarge, with timeline, autoplay, scoring zones, ball by ball and highlights.</p><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${svg}</div></div>`;
+    const ents = wagonAll().map(m => ({ m, e: m.players.find(x => x[0] === pid) })).filter(x => x.e); if (!ents.length) return '';
+    const years = [...new Set(ents.map(x => x.m.year))].sort((a, b) => b - a), balls = ents.reduce((n, x) => n + x.e[4], 0);
+    const fmt = ms => new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const blocks = years.map((y, i) => {
+      const L = ents.filter(x => x.m.year === y), runs = L.reduce((n, x) => n + x.e[2], 0);
+      return `<details${i === 0 ? ' open' : ''} style="margin:6px 0"><summary style="cursor:pointer"><b>${y}</b> · ${L.length} match${L.length === 1 ? '' : 'es'} · ${runs} runs</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${L.map(x => `<button type="button" class="btn" data-ww="${pid}" data-wm="${x.m.id}" aria-label="Open the wagon wheel">${fmt(x.m.date)} · ${esc(x.m.home)} v ${esc(x.m.away)} · ${x.e[2]} (${x.e[3]})</button>`).join('')}</div></details>`;
     }).join('');
+    return `<div class="pf-c wide"><h3>Wagon wheels${IC.bat}</h3><p class="pf-sub">${ents.length} match${ents.length === 1 ? '' : 'es'} with shot data since 2020 (${balls} balls). Pick a match: runs (balls faced). It opens full screen with timeline, autoplay, scoring zones, ball by ball and highlights.</p>${blocks}</div>`;
+  }
+  const WGC = {};
+  async function wagonModal(pid, mid) {
+    try {
+      if (!WGC[mid]) { document.body.style.cursor = 'progress'; const r = await fetch(`wagon/${mid}.json`); if (!r.ok) throw new Error(r.status); WGC[mid] = await r.json(); }
+    } catch (err) { document.body.style.cursor = ''; return alert('The wagon wheel data could not be loaded. It is fetched per match from the website, so it does not work from a file opened on your computer.'); }
+    document.body.style.cursor = ''; wagonOpen(pid, WGC[mid]);
   }
   function wagonClose() {
     clearTimeout(WW.timer); WW.timer = null; const hl = document.getElementById('ww-hl'); if (hl) hl.remove();
@@ -1855,8 +1863,8 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     hl.addEventListener('change', e => { if (e.target.dataset.rate != null && vid()) vid().playbackRate = +e.target.value; });
     show();
   }
-  function wagonModal(pid, mid) {
-    const W = wagonAll().find(m => String(m.id) === String(mid)) || wagonAll()[0]; if (!W) return; WW.m = W; const bs = wagonBalls(pid); if (!bs.length) return;
+  function wagonOpen(pid, W) {
+    if (!W) return; WW.m = W; const bs = wagonBalls(pid); if (!bs.length) return;
     wagonClose(); WW.pid = pid; WW.k = bs.length; WW.anim = 'all'; WW.hz = null;
     if (!document.getElementById('ww-css')) { const st = document.createElement('style'); st.id = 'ww-css'; st.textContent = '@keyframes wwg{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.ww-grow{stroke-dasharray:1;stroke-dashoffset:1;animation:wwg .55s ease-out forwards}#ww-pop *{scrollbar-width:none}#ww-pop *::-webkit-scrollbar{display:none}'; document.head.appendChild(st); }
     document.documentElement.style.overflow = 'hidden';

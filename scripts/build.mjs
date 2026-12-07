@@ -40,7 +40,7 @@ for (const t of jvExport.tables || []) {
   else if ((m = /^stand-(\d+)-\d+$/.exec(t.key))) jvCounts.stand[m[1]] = (jvCounts.stand[m[1]] || 0) + 1;
   else if (t.key.startsWith('special-')) jvCounts.special[t.key] = (t.groups || []).reduce((n, g) => n + (g.rows || []).length, 0);
 }
-const jv = { status: jvStatus, counts: jvCounts, beker: await readJson(`beker-${year}.json`, null), milestones: await readJson(`milestones-${year}.json`, null), records: await readJson(`records-${year}.json`, null), wagon: (await readJson('wagonwheel.json', { matches: [] })).matches };
+const jv = { status: jvStatus, counts: jvCounts, beker: await readJson(`beker-${year}.json`, null), milestones: await readJson(`milestones-${year}.json`, null), records: await readJson(`records-${year}.json`, null), wagon: await readJson('wagon-index.json', []) };
 // Jaarverslag document tab: the report fragment (node scripts/build-jaarverslag.mjs --embed). Missing file = empty tab.
 let jvDoc = '';
 try { jvDoc = await fs.readFile(path.join(ROOT, 'data', `jaarverslag-${year}-doc.html`), 'utf8'); } catch {}
@@ -63,6 +63,7 @@ await fs.writeFile(`${base}.html`, page);
 const shell = (head = '') =>
   `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${head}</head><body>\n${page}\n</body></html>\n`;
 await fs.writeFile(`${base}.local.html`, shell());
+await fs.cp(path.join(ROOT, 'data', 'wagon'), path.join(ROOT, 'dist', 'wagon'), { recursive: true }).catch(() => {});
 console.log(`Built ${path.relative(ROOT, base)}.html (${(page.length / 1024).toFixed(0)} KB) and .local.html`);
 
 if (site) {
@@ -71,5 +72,6 @@ if (site) {
     shell(`<script>window.VCC_SITE = ${JSON.stringify({ actions: site, refresh: refreshUrl || null }).replace(/</g, '\\u003c')};</script>`));
   // The help video and its poster sit next to the page.
   await fs.cp(path.join(ROOT, 'media'), path.join(ROOT, 'dist', 'site', 'media'), { recursive: true });
+  await fs.cp(path.join(ROOT, 'data', 'wagon'), path.join(ROOT, 'dist', 'site', 'wagon'), { recursive: true }).catch(() => {});
   console.log('Built dist/site/index.html');
 }
