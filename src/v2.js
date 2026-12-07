@@ -486,7 +486,7 @@ async function pageMatch(id) {
     return card(`${vBat ? tLink(team) : esc(team)} <span class="num">${inn.runs ?? '—'}/${inn.wkts ?? '—'}</span> <span class="aside">(${inn.overs ?? '—'} ov${ex})</span>`, `${comp ? `<div style="margin:-2px 0 14px">${comp}</div>` : ''}<div class="split"><div>${bat + dnb}</div><div>${bowl}</div></div>`, 12);
   }).join('');
   const ps = S.rows.pship.filter(p => p.m === m && p.side === 'v').sort((a, b) => b.runs - a.runs);
-  const pships = ps.length ? card('VCC partnerships', table(['Wkt:n', 'Runs:n', 'Batters'], ps.map(p => [p.wkt, `<b>${p.runs}</b>${p.approx ? '~' : ''}`, `${pLink(S, p.a)} & ${pLink(S, p.b)}`]), 5), 6) : '';
+  const pships = ps.length ? card('VCC partnerships', table(['Wkt:n', 'Runs:n', 'Batters'], ps.map(p => [p.wkt, `<b>${p.runs}${p.unbroken ? '*' : ''}</b>${p.approx ? '~' : ''}${p.retired ? ' <span class="tag" data-tip="Stand ended when a batter retired (from ball-by-ball)">ret</span>' : ''}`, `${pLink(S, p.a)} & ${pLink(S, p.b)}`]), 5), 6) : '';
   const wi = WIDX.find(x => String(x.id) === String(m.id));
   const wagon = wi ? card('Wagon wheels', grid(wi.players.map(p => thumb(wi.id, p[0], `<b>${esc(p[1])}</b><br>${p[2]} (${p[3]})`)), 8), pships ? 6 : 12, 'click: timeline & highlights') : '';
   const vids = (m.streams || []).map((v, i) => `<a class="btn" href="https://www.youtube.com/watch?v=${esc(v)}" target="_blank" rel="noopener">▶ Watch on YouTube${m.streams.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(' ');

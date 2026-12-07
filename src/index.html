@@ -1560,7 +1560,8 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     };
     const vPs = S.rows.pship.filter(p => p.side === 'v' && r.matches.includes(p.m));
     const wktCols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(w => {
-      const ps = vPs.filter(p => p.wkt === w);
+      // a retirement splits a stand in two (ball-by-ball): one stand per innings and wicket
+      const ps = [...vPs.filter(p => p.wkt === w).reduce((mp, p) => { const k = p.m.id + '|' + p.inn.order, e = mp.get(k); if (e) e.runs += p.runs; else mp.set(k, { runs: p.runs }); return mp; }, new Map()).values()];
       const a = ps.length ? sum(ps, p => p.runs) / ps.length : 0;
       return { label: ord(w), segs: [{ value: Math.round(a * 10) / 10, cls: 's1' }], tip: `${ord(w)} wicket: average ${n1(a)} from ${plural(ps.length, 'stand')}${ps.length ? `, best ${Math.max(...ps.map(p => p.runs))}` : ''}` };
     });
@@ -1996,7 +1997,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       cards.push(pfCard('Partnerships', `${plural(ps.length, 'stand')} at the crease with ${plural(new Set(ps.map(other)).size, 'partner')}. * = unbroken, ~ = approximate (a batter retired).`,
         `<div class="pf-tiles">${tile('Stands', ps.length)}${tile('Runs added', n0(tr))}${tile('Average stand', n1(tr / ps.length))}${tile('Best stand', pshipRuns(bestP), `with ${name(other(bestP))}`)}${tile('50+ stands', ps.filter(x => x.runs >= 50).length)}${tile('Unbroken', ps.filter(x => x.unbroken).length)}</div>`, true));
       cards.push(pfCard('Runs added in every partnership', 'Oldest first. Under each bar: the partner.',
-        vbars(ps.map(x => ({ v: x.runs, top: pshipRuns(x), cls: x.runs >= 50 ? 's5' : 's1', x: lbl(x.m, esc(S.name(other(x)))), tip: tipOf(x.m, `${pshipRuns(x)} runs for the ${ord(x.wkt)} wicket with ${S.fullName(other(x))}`) })), { max: Math.max(10, ...ps.map(x => x.runs)) }), true));
+        vbars(ps.map(x => ({ v: x.runs, top: pshipRuns(x), cls: x.runs >= 50 ? 's5' : 's1', x: lbl(x.m, esc(S.name(other(x)))), tip: tipOf(x.m, `${pshipRuns(x)} runs for the ${ord(x.wkt)} wicket with ${S.fullName(other(x))}${x.retired ? ' (ended by a retirement)' : ''}`) })), { max: Math.max(10, ...ps.map(x => x.runs)) }), true));
       const byP = [...ps.reduce((m, x) => { const o = other(x), e = m.get(o) || { runs: 0, n: 0, best: 0 }; e.runs += x.runs; e.n++; e.best = Math.max(e.best, x.runs); return m.set(o, e); }, new Map())].sort((a, b) => b[1].runs - a[1].runs).slice(0, 8);
       cards.push(pfCard('Best partners', 'Runs added together, top 8.', hbars(byP.map(([o, e]) => ({ labelHtml: playerBtn(o), label: name(o), value: e.runs, valueText: `${e.runs} · ${plural(e.n, 'stand')}`, note: `best ${e.best}`, cls: 's3' })))));
       const byW = [...ps.reduce((m, x) => { const e = m.get(x.wkt) || { runs: 0, n: 0 }; e.runs += x.runs; e.n++; return m.set(x.wkt, e); }, new Map())].sort((a, b) => a[0] - b[0]);

@@ -284,7 +284,8 @@ const CL = (function () {
       };
       const vPs = S.rows.pship.filter(p => p.side === 'v' && r.matches.includes(p.m));
       const wktCols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(w => {
-        const ps = vPs.filter(p => p.wkt === w);
+        // a retirement splits a stand in two (ball-by-ball): one stand per innings and wicket
+        const ps = [...vPs.filter(p => p.wkt === w).reduce((mp, p) => { const k = p.m.id + '|' + p.inn.order, e = mp.get(k); if (e) e.runs += p.runs; else mp.set(k, { runs: p.runs }); return mp; }, new Map()).values()];
         const a = ps.length ? sum(ps, p => p.runs) / ps.length : 0;
         return { label: ord(w), segs: [{ value: Math.round(a * 10) / 10, cls: 's1' }], tip: `${ord(w)} wicket: average ${n1(a)} from ${plural(ps.length, 'stand')}${ps.length ? `, best ${Math.max(...ps.map(p => p.runs))}` : ''}` };
       });
@@ -316,7 +317,7 @@ const CL = (function () {
           <div><p class="chart-title">Extras</p><p class="chart-sub">Received by VCC batters against given away by VCC bowlers.</p>${pairBars(extras, 'Received', 'Given away')}</div>
           <div class="wide"><p class="chart-title">Record against each opponent</p><p class="chart-sub">Click an opponent to see only those matches.</p>${oppT}</div>
         </div></section>`;
-    }
+
 
     // ---- player profile ----------------------------------------------------------
     // Everything about one player in the current selection, as charts. Plain HTML/SVG, no library.
@@ -420,7 +421,7 @@ const CL = (function () {
       ], rows, { sort: { k: 'pS', dir: -1, tie: (a, b) => b.pF - a.pF }, limit: lim, title: 'Run mix & Boundary scores', what: 'the run mix per batter', empty: `No batter has ${state.mixMin} runs yet.` });
       return `<section class="card" id="runmix"><div class="card-head"><h2>Run mix &amp; Boundary scores${IC.bat}</h2><div class="head-tools">${seg('mixMin', [[50, '50+ runs'], [100, '100+ runs'], [200, '200+ runs']], state.mixMin, 'Minimum runs', 'sm')}${seg('top', [[5, 'Top 5'], [10, 'Top 10'], ['all', 'Everyone']], state.top, 'How many', 'sm')}${copyBtn('runmix', 'Copy section')}</div></div>
         <p class="sub">How each batter's runs were made: ones, twos and threes together (the scorecard does not split them), fours and sixes. Click a column to rank by it. Sorted on sixes first, then fours.</p><div class="mixtbl">${t}</div></section>`;
-    }
+
 
     function playerProfile(r, pid) {
       const apps = r.apps.filter(a => a.pid === pid);
@@ -495,7 +496,7 @@ const CL = (function () {
         cards.push(pfCard('Partnerships', `${plural(ps.length, 'stand')} at the crease with ${plural(new Set(ps.map(other)).size, 'partner')}. * = unbroken, ~ = approximate (a batter retired).`,
           `<div class="pf-tiles">${tile('Stands', ps.length)}${tile('Runs added', n0(tr))}${tile('Average stand', n1(tr / ps.length))}${tile('Best stand', pshipRuns(bestP), `with ${name(other(bestP))}`)}${tile('50+ stands', ps.filter(x => x.runs >= 50).length)}${tile('Unbroken', ps.filter(x => x.unbroken).length)}</div>`, true));
         cards.push(pfCard('Runs added in every partnership', 'Oldest first. Under each bar: the partner.',
-          vbars(ps.map(x => ({ v: x.runs, top: pshipRuns(x), cls: x.runs >= 50 ? 's5' : 's1', x: lbl(x.m, esc(S.name(other(x)))), tip: tipOf(x.m, `${pshipRuns(x)} runs for the ${ord(x.wkt)} wicket with ${S.fullName(other(x))}`) })), { max: Math.max(10, ...ps.map(x => x.runs)) }), true));
+          vbars(ps.map(x => ({ v: x.runs, top: pshipRuns(x), cls: x.runs >= 50 ? 's5' : 's1', x: lbl(x.m, esc(S.name(other(x)))), tip: tipOf(x.m, `${pshipRuns(x)} runs for the ${ord(x.wkt)} wicket with ${S.fullName(other(x))}${x.retired ? ' (ended by a retirement)' : ''}`) })), { max: Math.max(10, ...ps.map(x => x.runs)) }), true));
         const byP = [...ps.reduce((m, x) => { const o = other(x), e = m.get(o) || { runs: 0, n: 0, best: 0 }; e.runs += x.runs; e.n++; e.best = Math.max(e.best, x.runs); return m.set(o, e); }, new Map())].sort((a, b) => b[1].runs - a[1].runs).slice(0, 8);
         cards.push(pfCard('Best partners', 'Runs added together, top 8.', hbars(byP.map(([o, e]) => ({ labelHtml: playerBtn(o), label: name(o), value: e.runs, valueText: `${e.runs} · ${plural(e.n, 'stand')}`, note: `best ${e.best}`, cls: 's3' })))));
         const byW = [...ps.reduce((m, x) => { const e = m.get(x.wkt) || { runs: 0, n: 0 }; e.runs += x.runs; e.n++; return m.set(x.wkt, e); }, new Map())].sort((a, b) => a[0] - b[0]);
@@ -517,7 +518,7 @@ const CL = (function () {
       if (byMonth.length > 1) cards.push(pfCard('Runs per month', '', hbars(byMonth.map(([mo, v]) => ({ label: new Date(2026, mo, 1).toLocaleDateString('en-GB', { month: 'long' }), value: v })))));
       { const w = wagonCard(pid); if (w) cards.push(w); }
       return `<div class="pf"><div class="pf-tiles">${tiles.join('')}</div><div class="pf-cards">${cards.join('')}</div></div>`;
-    }
+
 
     function leadersCard(r) {
       const bat = V.batting(r.bat, r.apps), bowl = V.bowling(r.bowl), fld = V.fielding(r.field).filter(f => f.tot > 0);
@@ -655,7 +656,7 @@ const CL = (function () {
           <div>${h('Season runs', thr('sruns', [100, 250, 500], 'Season runs'))}${sr}</div>
           <div>${h('Season wickets', thr('swkts', [10, 15, 20], 'Season wickets'))}${sw}</div>
         </div></section>`;
-    }
+
 
     // ---- records & oddities ----------------------------------------------------
     function oddities(r) {
@@ -939,7 +940,6 @@ const CL = (function () {
       return `<section class="card"><div class="card-head"><h2>Who played</h2><div class="head-tools">${seg('squadCounts', [['no', 'Names only'], ['yes', 'With matches played']], state.squadCounts, 'Player list style', 'sm')}${copyBtn('squads', 'Copy all')}</div></div>
         <p class="sub">Everyone who played at least one match in the current filters, sorted by surname.</p>
         <div class="squads">${blocks.map(b => `<div class="squad"><h3><span class="u">${esc(b.t.label)}</span><small>${esc(shortGrade(b.t))} · ${plural(b.ps.length, 'player')}</small></h3><p>${esc(b.text)}.</p></div>`).join('')}</div></section>`;
-    }
 
   return {
     use(s, cst, teamIds, flt) { S = s; D = s.data; _vp = null; state = Object.assign(cst, { teams: teamIds }); playedTeams = D.teams.filter(t => S.matches.some(m => m.team === t.id && m.played)); filter = flt; },

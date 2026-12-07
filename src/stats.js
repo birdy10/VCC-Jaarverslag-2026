@@ -23,6 +23,8 @@
   // ends a stand. A retired batter leaves at an unknown score, so any stand that
   // involves one is marked approximate.
   function partnerships(inn, bats) {
+    // Exact stands from ball-by-ball (scripts/build-pships.mjs) when a batter retired: [wkt, runs, a, b, unbroken, retired]
+    if (Array.isArray(inn.ps)) return inn.ps.map(s => ({ wkt: s[0], runs: s[1], a: s[2], b: s[3], approx: false, unbroken: !!s[4], retired: !!s[5] }));
     const order = bats.filter(b => b.how !== ABSENT).sort((a, b) => a.pos - b.pos);
     if (order.length < 2) return [];
     const unknownExit = b => RETIRED.has(b.did) && b.fow == null;
