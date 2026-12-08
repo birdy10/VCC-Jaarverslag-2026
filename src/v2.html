@@ -264,7 +264,8 @@ div.rk{padding:8px 0 10px;border-top:1px solid var(--line);width:auto;text-align
 .sc .ax{fill:var(--muted);font-size:11px} .sc .gl{stroke:var(--grid)} .sc .mn{stroke:var(--faint);stroke-dasharray:4 4}
 .sc .lb{font:600 11px var(--font);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
 .sc circle{cursor:pointer} .sc a:hover circle{fill-opacity:.95}
-table.hm{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px}
+table.pbar{display:flex;gap:2px;min-width:80px}.pbar i{flex:1;height:8px;border-radius:2px;background:#e3e8ef}.pbar i.on{background:var(--blue)}
+.hm{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px}
 table.hm th{font:600 11px var(--font);color:var(--muted);text-align:center;padding:2px 4px;white-space:nowrap}
 table.hm th:first-child{text-align:left} table.hm tbody th{text-align:left;font-size:12.5px}
 table.hm td{text-align:center;border-radius:6px;height:30px;font-weight:700;font-variant-numeric:tabular-nums;min-width:42px}
@@ -317,7 +318,9 @@ a.chip{display:inline-block;color:var(--muted);text-decoration:none} a.chip:hove
     <a href="#/teams" data-nav="teams">Teams</a>
     <a href="#/players" data-nav="players">Players</a>
     <a href="#/matches" data-nav="matches">Matches</a>
+    <a href="#/standings" data-nav="standings">Standings</a>
     <a href="#/records" data-nav="records">Records</a>
+    <a href="#/history" data-nav="history">History</a>
     <a href="../" title="The classic page: data issues, captains' fixes, Jaarverslag status and document">Classic &amp; admin ↗</a>
   </nav>
   <div class="tools" style="position:relative">
