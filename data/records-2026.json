@@ -1,6 +1,6 @@
 {
  "year": 2026,
- "generated": "2026-12-07",
+ "generated": "2026-12-08",
  "p75": [
   {
    "team": "VCC 1 T20",
@@ -874,30 +874,17 @@
    "andScore": "16*"
   },
   {
-   "team": "VCC U13 2",
-   "date": "21-6-2026",
-   "opponent": "Sparta",
-   "runs": "~79",
-   "wkt": 2,
-   "from": 10,
-   "to": 89,
-   "by": "Piyush Chatkawar",
-   "byScore": "1",
-   "and": "Ali Haider Syed",
-   "andScore": "17*"
-  },
-  {
    "team": "VCC U15 1",
    "date": "10-5-2026",
    "opponent": "Kampong",
-   "runs": "~117",
+   "runs": "93",
    "wkt": 2,
    "from": 13,
-   "to": 130,
-   "by": "Tavish Sharma",
-   "byScore": "11",
-   "and": "Pragnay Gupta",
-   "andScore": "43"
+   "to": 106,
+   "by": "Pragnay Gupta",
+   "byScore": "43",
+   "and": "Joshua van Mill",
+   "andScore": "62*"
   },
   {
    "team": "VCC U15 1",
@@ -968,26 +955,26 @@
    "team": "VCC U15 1",
    "date": "5-7-2026",
    "opponent": "HTCECA",
-   "runs": "~80",
+   "runs": "80",
    "wkt": 2,
    "from": 13,
    "to": 93,
-   "by": "Aarav M Singh",
-   "byScore": "60*",
-   "and": "Aarav Phadke",
-   "andScore": "31"
+   "by": "Aarav Phadke",
+   "byScore": "31",
+   "and": "Aarav M Singh",
+   "andScore": "60*"
   },
   {
    "team": "VCC U15 1",
    "date": "5-7-2026",
    "opponent": "HTCECA",
-   "runs": "~100",
+   "runs": "86",
    "wkt": 3,
    "from": 93,
-   "to": 193,
-   "by": "Pranav Ostwal",
-   "byScore": "6",
-   "and": "Pragnay Gupta",
+   "to": 179,
+   "by": "Pragnay Gupta",
+   "byScore": "60*",
+   "and": "Aarav M Singh",
    "andScore": "60*"
   },
   {
@@ -1020,14 +1007,14 @@
    "team": "VCC U15 2",
    "date": "14-6-2026",
    "opponent": "VOC",
-   "runs": "~91",
+   "runs": "91",
    "wkt": 4,
    "from": 35,
    "to": 126,
-   "by": "Arjun Jangid",
-   "byScore": "28",
-   "and": "Arjun N Joshi",
-   "andScore": "60*"
+   "by": "Arjun N Joshi",
+   "byScore": "60*",
+   "and": "Arjun Jangid",
+   "andScore": "28"
   },
   {
    "team": "VCC U15 2",
