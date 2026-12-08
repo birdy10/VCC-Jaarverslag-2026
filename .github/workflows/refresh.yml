@@ -57,6 +57,12 @@ jobs:
         continue-on-error: true
         run: node scripts/build-pships.mjs "$SEASON" --first "$SEASON"
 
+      # fetch-data rewrites the standings too: rebuild the race (every match of each grade, all clubs)
+      - name: Standings race
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: node scripts/build-standrace.mjs "$SEASON" --first "$SEASON"
+
       - name: Build page
         # The refresh service web app (refresh-service/Code.gs). Its URL is public anyway (it's in the page).
         env:

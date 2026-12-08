@@ -371,7 +371,7 @@ function teamMonthHeat(S, r) {
 // ---- bar chart race: running totals per player, the top 10 overtaking each other --------------------------------------------
 // Season: one frame per match day from the filtered matches (per month for all seasons). Career: one frame per season from the
 // history, which holds the manual season totals before 2020. Bars are keyed per player and move with translateY; one colour per player.
-let RC = null;
+let RC = null, RCS = []; // RC: the race being drawn; RCS: every race on the page (a team page has two)
 const RROW = 30, RTOP = 15;
 function raceSection(S, r, { team } = {}) {
   const metric = ui.rcm || 'runs', period = ui.rcp || 'season', h = hist();
@@ -403,33 +403,34 @@ function raceSection(S, r, { team } = {}) {
   // every player who reaches the top 15 gets an own colour (in order of arrival), the team shows next to the name
   const seen = []; for (const f of frames) [...f.vals].sort((a, b) => b[1] - a[1]).slice(0, RTOP).forEach(([k]) => { if (!seen.includes(k)) seen.push(k); });
   const color = new Map(seen.map((k, i) => [k, RPAL[i % RPAL.length]]));
-  RC = { frames, who, teamOf, color, idx: 0, timer: null, hide: new Set(), el: null };
+  RC = { frames, who, teamOf, color, idx: 0, timer: null, hide: new Set(), el: null }; RC.id = RCS.push(RC) - 1;
   const legend = '';
-  const ctl = `<div class="rctl"><button class="rplay" data-race="play" aria-label="Play">▶</button><input type="range" min="0" max="${frames.length - 1}" value="0" data-race-scrub aria-label="Moment"><span class="sub rlab">${esc(frames[0].big)} – ${esc(frames[frames.length - 1].big)}</span></div>`;
-  return card(`${MET[metric]} race`, `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">${chips('rcm', Object.entries(MET), metric)}${chips('rcp', [['season', st.year ? `Season ${st.year}` : 'All seasons'], ['career', 'Since 2004']], period)}</div>${legend}<div class="race" style="height:${RTOP * RROW + 6}px"><div class="rbig"><b></b><span></span></div></div>${ctl}`, 12, period === 'season' ? 'top 15 · follows the filters' : 'top 15 · career totals, incl. the club records before 2020');
+  const ctl = `<div class="rctl"><button class="rplay" data-race="play" data-rid="${RC.id}" aria-label="Play">▶</button><input type="range" min="0" max="${frames.length - 1}" value="0" data-race-scrub="${RC.id}" aria-label="Moment"><span class="sub rlab">${esc(frames[0].big)} – ${esc(frames[frames.length - 1].big)}</span></div>`;
+  return card(`${MET[metric]} race`, `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">${chips('rcm', Object.entries(MET), metric)}${chips('rcp', [['season', st.year ? `Season ${st.year}` : 'All seasons'], ['career', 'Since 2004']], period)}</div>${legend}<div class="race" data-rid="${RC.id}" style="height:${RTOP * RROW + 6}px"><div class="rbig"><b></b><span></span></div></div>${ctl}`, 12, period === 'season' ? 'top 15 · follows the filters' : 'top 15 · career totals, incl. the club records before 2020');
 }
 const RPAL = ['#003366', '#CC0000', '#4CAF50', '#b7861b', '#4f8fd0', '#7a4fb0', '#e07a2f', '#2a9d8f', '#d4558a', '#1f5a96', '#a3c43b', '#8c2d19', '#5b6b7f', '#f0b429', '#00838f', '#9c6644', '#6d597a', '#e76f51', '#264653', '#b5179e'];
 function raceDraw(i) {
-  if (!RC) return; const box = document.querySelector('.race'); if (!box) return stopRace();
+  if (!RC) return; const box = document.querySelector(`.race[data-rid="${RC.id}"]`); if (!box) return stopRace();
   RC.idx = i; const f = RC.frames[i];
-  const all = [...f.vals].filter(([k, v]) => v > 0 && !RC.hide.has(RC.teamOf.get(k))).sort((a, b) => b[1] - a[1]);
-  const top = all.slice(0, RTOP), max = top.length ? top[0][1] : 1, rank = new Map(top.map(([k], j) => [k, j]));
+  const N = RC.n || RTOP, all = [...f.vals].filter(([k, v]) => (v > 0 || RC.zero) && !RC.hide.has(RC.teamOf.get(k))).sort((a, b) => b[1] - a[1] || (RC.order ? RC.order.get(a[0]) - RC.order.get(b[0]) : 0));
+  const top = all.slice(0, N), max = top.length ? top[0][1] : 1, rank = new Map(top.map(([k], j) => [k, j]));
   for (const [k] of top) if (!box.querySelector(`[data-k="${k}"]`)) {
     const w = RC.who.get(k) || { name: '?' }, c = RC.color.get(isNaN(+k) ? k : +k) || RC.color.get(k) || '#8a96a8', tm = RC.teamOf.get(isNaN(+k) ? k : +k) || '';
-    box.insertAdjacentHTML('beforeend', `<div class="rb" data-k="${k}" style="transform:translateY(${RTOP * RROW}px);opacity:0"><span class="rn">${w.href ? `<a href="${w.href}">${esc(w.name)}</a>` : esc(w.name)}${tm ? `<small>${esc(tm)}</small>` : ''}</span><span class="rt"><i style="background:${c}"><em>${esc(initials(w.name))}</em></i><b></b></span></div>`);
+    box.insertAdjacentHTML('beforeend', `<div class="rb" data-k="${k}" style="transform:translateY(${N * RROW}px);opacity:0"><span class="rn">${w.href ? `<a href="${w.href}">${esc(w.name)}</a>` : esc(w.name)}${tm ? `<small>${esc(tm)}</small>` : ''}</span><span class="rt"><i style="background:${c}">${w.img ? `<em style="background:#fff">${w.img}</em>` : `<em>${esc(initials(w.name))}</em>`}</i><b></b></span></div>`);
   }
   box.querySelectorAll('.rb').forEach(el => {
     const k = el.dataset.k, j = rank.get(isNaN(+k) ? k : +k) ?? rank.get(k);
-    if (j == null) { el.style.transform = `translateY(${RTOP * RROW}px)`; el.style.opacity = 0; return; }
+    if (j == null) { el.style.transform = `translateY(${N * RROW}px)`; el.style.opacity = 0; return; }
     const v = f.vals.get(isNaN(+k) ? k : +k) ?? f.vals.get(k);
     el.style.transform = `translateY(${j * RROW}px)`; el.style.opacity = 1;
     el.querySelector('i').style.width = `${Math.max(2, (v / max) * 100)}%`; el.querySelector('b').textContent = nf(v);
   });
-  box.querySelector('.rbig b').textContent = f.big; box.querySelector('.rbig span').textContent = `Total: ${nf(all.reduce((s, x) => s + x[1], 0))}`;
-  const sc = document.querySelector('[data-race-scrub]'); if (sc) sc.value = i;
+  box.querySelector('.rbig b').textContent = f.big; box.querySelector('.rbig span').textContent = f.sub ?? `Total: ${nf(all.reduce((s, x) => s + x[1], 0))}`;
+  const sc = document.querySelector(`[data-race-scrub="${RC.id}"]`); if (sc) sc.value = i;
 }
-function stopRace() { if (RC && RC.timer) { clearInterval(RC.timer); RC.timer = null; } const b = document.querySelector('.rplay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Play'); } }
+function stopRace() { for (const r of RCS) if (r.timer) { clearInterval(r.timer); r.timer = null; } document.querySelectorAll('.rplay[data-race]').forEach(b => { b.textContent = '▶'; b.setAttribute('aria-label', 'Play'); }); }
 function raceCtl(btn) {
+  if (btn.dataset.rid != null) RC = RCS[+btn.dataset.rid];
   if (!RC) return;
   if (btn.dataset.race === 'team') { const t = btn.dataset.v; RC.hide.has(t) ? RC.hide.delete(t) : RC.hide.add(t); btn.classList.toggle('off', RC.hide.has(t)); return raceDraw(RC.idx); }
   if (RC.timer) return stopRace();
@@ -518,7 +519,7 @@ async function pageTeam(label) {
     side: T.grades.length > 1 ? chips('grade', [['all', 'All competitions'], ...T.grades.map(t => [t.grade, esc(t.grade)])], g) : '',
     html: `<div class="kpis">${k}</div>` + (none ? card('', empty('No matches fit these filters.')) :
       clSec('overview', 'Season overview', CL.overviewCard(r))
-      + sec('results', 'Results', `<div class="grid">${card('', results)}${stands}</div>`)
+      + sec('results', 'Results', `<div class="grid">${card('', results)}${stands}${standRace(standingFor(S, label).filter(x => g === 'all' || x.grade === g))}</div>`)
       + clSec('leaders', 'Season leaders', CL.leadersCard(r))
       + sec('race', 'Bar chart race', raceSection(S, r, { team: label }))
       + sec('charts', 'Player charts', playerCharts(S, r, { minInns: 3, minBalls: 30 }))
@@ -771,6 +772,24 @@ async function pageRecords(focus) {
 // ---- standings: final positions of every VCC team on one page, then the full tables ---------------------------------------------
 const ROUND = { QF: 'Quarter-final', SF: 'Semi-final', GF: 'Final', GF1: 'Final', GF2: 'Final', EF: 'Elimination final', PF: 'Preliminary final' };
 const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+// Standings race: one table at a time (chips), points after each match day, ending on the official table. xs: standingFor() entries.
+function standRace(xs) {
+  const seen = new Set(), rp = xs.filter(x => x.pool.race && x.pool.race.m.length > 1 && !seen.has(x.pool) && seen.add(x.pool)), X = rp[Math.min(+ui.srp || 0, rp.length - 1)];
+  if (!X) return '';
+  const cur = X.pool;
+  {
+    const R = cur.race, u = R.u === 'wins' ? 'wins' : 'pts', tot = new Map(cur.rows.map((r, i) => [i, 0])), frames = [], days = new Map();
+    for (const m of R.m) { const k = fmtD(m[0]); if (!days.has(k)) days.set(k, []); days.get(k).push(m); }
+    let n = 0;
+    for (const [k, ms] of days) { for (const m of ms) { tot.set(m[1], tot.get(m[1]) + m[2]); tot.set(m[3], tot.get(m[3]) + m[4]); n++; } frames.push({ big: k.slice(0, 6), sub: `${n} of ${R.m.length} matches · ${u === 'wins' ? 'wins' : 'points'}`, vals: new Map(tot) }); }
+    if (u === 'pts' && cur.rows.some((r, i) => r.pts != null && r.pts !== tot.get(i))) frames.push({ big: 'Final', sub: 'official table (deductions, bonus)', vals: new Map(cur.rows.map((r, i) => [i, r.pts ?? 0])) });
+    const who = new Map(cur.rows.map((r, i) => [i, { name: r.team, href: '', img: R.e[i] ? `<img width="18" height="18" alt="" src="https://api.resultsvault.co.uk/logo.ashx?txt=${enc(r.team)}&width=60&mode=2&entityid=${R.e[i]}">` : '' }]));
+    const color = new Map(cur.rows.map((r, i) => [i, r.vcc ? '#003366' : '#9fb0c6']));
+    RC = { frames, who, teamOf: new Map(), color, idx: 0, timer: null, hide: new Set(), el: null, n: cur.rows.length, zero: true, order: new Map(cur.rows.map((r, i) => [i, i])) }; RC.id = RCS.push(RC) - 1;
+    const lab = x => `${esc(x.grade)}${x.pool.name && x.pool.name !== x.grade ? ' · ' + esc(x.pool.name) : ''}`;
+    return card(`Race to the table · ${lab(X)}`, `${rp.length > 1 ? `<div style="margin:-4px 0 10px">${chips('srp', rp.map((x, i) => [i, lab(x)]), rp.indexOf(X))}</div>` : ''}<div class="race" data-rid="${RC.id}" style="height:${cur.rows.length * RROW + 6}px"><div class="rbig"><b></b><span></span></div></div><div class="rctl"><button class="rplay" data-race="play" data-rid="${RC.id}" aria-label="Play">▶</button><input type="range" min="0" max="${frames.length - 1}" value="0" data-race-scrub="${RC.id}" aria-label="Moment"><span class="sub rlab">${esc(frames[0].big)} – ${esc(frames[frames.length - 1].big)}</span></div>`, 12, u === 'wins' ? 'wins per match day (this table has no points)' : `points per match day · ${R.fit[0]} per win${R.fit[1] ? ` · ${R.fit[1]} per tie` : ''}${R.fit[2] ? ` · ${R.fit[2]} no result` : ''}`);
+  }
+}
 async function pageStandings() {
   // all seasons: where each team finished, season by season (darker = higher up the table)
   if (!st.year) {
@@ -791,10 +810,11 @@ async function pageStandings() {
   }
   const posBar = x => `<div class="pbar" data-tip="${ordn(x.row.rank)} of ${x.of}">${Array.from({ length: x.of }, (_, i) => `<i class="${i + 1 === x.row.rank ? 'on' : ''}"></i>`).join('')}</div>`;
   const overview = rows.length ? card('', table(['Team', 'Competition', 'Position:n', '', 'P:n', 'W:n', 'L:n', 'Pts:n', 'Play-offs'], rows.map(({ t, x, po }) => ({ href: `#/team/${enc(t.label)}`, cls: 'link', cells: [tLink(t.label), `<span class="sub">${esc(x.grade)}${x.pool.name && x.pool.name !== x.grade ? ' · ' + esc(x.pool.name) : ''}</span>`, `<b>${ordn(x.row.rank)}</b> <span class="sub">of ${x.of}</span>`, posBar(x), x.row.p, x.row.w, x.row.l, `<b>${x.row.pts}</b>`, po.map(m => `${ROUND[m.round] || m.round}: ${m.teams.find(y => y[0] === x.row.team)?.[1] === 2 ? '<b>won</b>' : m.leader ? 'lost' : 'to play'} <span class="sub">v ${esc(m.teams.find(y => y[0] !== x.row.team)?.[0] || '?')}</span>`).join('<br>') || '—'] })), 30), 12) : card('', empty('No tables for these teams.'));
+  const raceHtml = standRace(rows.map(r => r.x));
   const grades = sd.filter(s => rows.some(r => r.s === s)).sort((a, b) => (a.sort ?? 99) - (b.sort ?? 99));
   const full = grades.map(s => card(esc(s.grade), s.pools.map(p => `${s.pools.length > 1 ? `<h3 class="sub" style="margin:8px 0 4px">${esc(p.name)}</h3>` : ''}${p.playoffsCounted ? '<p class="sub" style="font-size:12px">Includes play-off matches (the Matchcentre keeps no table from before them).</p>' : ''}` + table(['#:n', 'Team', 'P:n', 'W:n', 'L:n', 'T:n', 'NR:n', 'Pts:n', 'NRR:n'], p.rows.map(r => ({ cls: r.vcc ? 'vcc' : '', cells: [r.rank, `<span class="opp">${r.vcc ? '' : clubLogo(r.team.replace(/\s+\d+$/, ''))}${esc(r.team)}</span>`, r.p, r.w, r.l, r.t || 0, r.nr || 0, `<b>${r.pts}</b>`, r.nrr == null ? '—' : (r.nrr > 0 ? '+' : '') + r.nrr.toFixed(3)] })), 20)).join('')
     + (s.playoffs.length ? `<h3 class="sub" style="margin:12px 0 4px">Play-offs</h3>` + table(['Round', 'Date', 'Match', 'Result'], s.playoffs.map(m => ({ cls: m.teams.some(y => y[2]) ? 'vcc' : '', cells: [ROUND[m.round] || m.round, fmtD(m.date), m.teams.map(y => (y[1] === 2 ? `<b>${esc(y[0])}</b>` : esc(y[0]))).join(' v '), esc(m.leader || 'to play')] })), 10) : ''), 6)).join('');
-  return { crumbs: 'Standings', title: `Standings ${yT()}`, meta: SCOPE_LABEL[st.scope], html: sec('positions', 'Final positions', overview) + (full ? sec('tables', 'Tables', `<div class="grid">${full}</div>`) : '') };
+  return { crumbs: 'Standings', title: `Standings ${yT()}`, meta: SCOPE_LABEL[st.scope], html: sec('positions', 'Final positions', overview) + (raceHtml ? sec('race', 'Race', raceHtml) : '') + (full ? sec('tables', 'Tables', `<div class="grid">${full}</div>`) : '') };
 }
 
 // ---- history: travel in time. A slider over every match since 2020 and the manual season totals before (≤2004 … 2019) ---------
@@ -920,7 +940,7 @@ async function render(keepScroll) {
   document.querySelectorAll('#nav [data-nav]').forEach(a => a.setAttribute('aria-current', a.dataset.nav === R.nav ? 'page' : 'false'));
   if (cur !== R.key) { Object.keys(ui).forEach(k => { if (!['hand'].includes(k)) delete ui[k]; }); }
   if (!keepScroll) $('#main').innerHTML = '<div class="loading">Loading…</div>';
-  let P;
+  let P; RCS = []; RC = null;
   try { P = await R.fn(); } catch (e) { P = { crumbs: '', title: 'Something went wrong', html: card('', empty(esc(e.message) + (location.protocol === 'file:' ? ' · Other seasons load from the website.' : ''))) }; console.error(e); }
   if (tok !== renderTok) return;
   cur = R.key;
@@ -934,7 +954,7 @@ async function render(keepScroll) {
   if (keepScroll) scrollTo(0, y); else scrollTo(0, 0);
   if (P.focus && !keepScroll) { const el = document.getElementById(P.focus); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2200); } }
   wireThumbs(); markToc();
-  if (RC && document.querySelector('.race')) raceDraw(RC.frames.length - 1);
+  for (const r of RCS) { RC = r; raceDraw(r.frames.length - 1); }
   if (P.after) P.after();
 }
 function markToc() {
@@ -982,7 +1002,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('fopp')) ui.oppOpen = e.target.open; }, true);
 document.addEventListener('input', e => {
-  const s = e.target.closest('input[data-race-scrub]'); if (s) return raceScrub(+s.value);
+  const s = e.target.closest('input[data-race-scrub]'); if (s) { RC = RCS[+s.dataset.raceScrub] || RC; return raceScrub(+s.value); }
   const hs = e.target.closest('input[data-hslide]'); if (hs) { HV.idx = +hs.value; return histBody(); }
   const q = e.target.closest('input.hsearch'); if (q) { // player search on the history page: up to 12 names, most runs first
     const h = hist(), v = q.value.trim().toLowerCase(), box = document.querySelector('.hsugg'); if (!box) return;
