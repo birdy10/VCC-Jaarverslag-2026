@@ -530,6 +530,7 @@ async function pageTeam(label) {
       + clSec('remarkable', 'Remarkable facts', CL.remarkableCard(r))
       + clSec('oddities', 'Records & oddities', CL.oddCard(r))
       + clSec('squads', 'Who played', CL.squadsCard(r)))
+      + travelSec(N.r.matches, label)
       + sec('wagon', 'Wagon wheels', wagon) + (histHtml ? sec('history', 'History', histHtml, `<a href="#/history/team/${enc(label)}">Travel in time →</a>`) : ''),
   };
 }
@@ -882,6 +883,109 @@ function histPlay(btn) {
   HV.timer = setInterval(() => { HV.idx = Math.min(n - 1, (HV.idx || 0) + Math.ceil(n / 120)); const s = document.querySelector('[data-hslide]'); if (!s) { clearInterval(HV.timer); HV.timer = null; return; } s.value = HV.idx; histBody(); if (HV.idx >= n - 1) { clearInterval(HV.timer); HV.timer = null; btn.textContent = '▶'; } }, 250);
 }
 
+// ---- travel: every ground on the map of the Netherlands, the trips there, and the kilometres ---------------------------------
+// Distances: from VCC's ground (Sportpark Westvliet) to the match ground and back, as the crow flies. A match at Westvliet is 0 km;
+// a home match played elsewhere counts like an away trip. A match without a ground in the data uses the opponent's usual ground.
+const HOME = 'Sportpark Westvliet', PJ = { lng: 3.3, lat: 53.58, k: 160, c: Math.cos(52.2 * Math.PI / 180) };
+const prj = (lat, lng) => [(lng - PJ.lng) * PJ.k * PJ.c, (PJ.lat - lat) * PJ.k];
+const NLW = (7.25 - PJ.lng) * PJ.k * PJ.c, NLH = (PJ.lat - 50.74) * PJ.k;
+const kmBetween = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]), h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+let NLPATH = null;
+const nlPath = () => NLPATH || (NLPATH = (B.nl || []).map(([n, rings]) => `<path d="${rings.map(r => { let d = ''; for (let i = 0; i < r.length; i += 2) { const [x, y] = prj(r[i + 1], r[i]); d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); } return d + 'Z'; }).join('')}"><title>${esc(n)}</title></path>`).join(''));
+const logoUrl = name => { const id = CLUBID.get(String(name).toLowerCase()) || CLUBID.get(String(name).replace(/\s+\d+$/, '').toLowerCase()); return `https://api.resultsvault.co.uk/logo.ashx?txt=${enc(name)}&width=60&mode=2${id ? `&entityid=${id}` : ''}`; };
+// one trip per played match: { m, team, venue, ll, km (there and back) }
+function trips(ms) {
+  const home = (B.venues || {})[HOME], usual = new Map();
+  if (!home) return [];
+  for (const m of ms) if (m.venue && !m.home && B.venues[m.venue]) { const e = usual.get(m.oppClub) || new Map(); e.set(m.venue, (e.get(m.venue) || 0) + 1); usual.set(m.oppClub, e); }
+  return ms.map(m => {
+    let v = m.venue && B.venues[m.venue] ? m.venue : null, guess = false;
+    if (!v) { const e = usual.get(m.oppClub); if (e) { v = [...e].sort((a, b) => b[1] - a[1])[0][0]; guess = true; } else if (m.home) v = HOME; }
+    if (!v) return null;
+    const ll = B.venues[v];
+    return { m, team: m.teamObj.label, venue: v, ll, guess, km: v === HOME ? 0 : 2 * kmBetween(home, ll) };
+  }).filter(Boolean);
+}
+const kmf = v => nf(Math.round(v));
+const TV = { timer: null, raf: null };
+function stopTravel() { if (TV.timer) clearTimeout(TV.timer); if (TV.raf) cancelAnimationFrame(TV.raf); TV.timer = TV.raf = null; const b = document.querySelector('[data-tplay]'); if (b) b.textContent = '▶'; }
+// the map: grounds (size = matches), a line per team and ground, VCC at Westvliet. opts.team fixes the team (team page).
+function travelMap(T, opts = {}) {
+  const home = B.venues[HOME]; if (!home || !T.length) return empty('No grounds known for these matches.');
+  const teams = [...new Set(T.map(t => t.team))], sel = opts.team || (teams.includes(ui.tteam) ? ui.tteam : '');
+  const col = new Map(teams.map((t, i) => [t, RPAL[i % RPAL.length]]));
+  const X = sel ? T.filter(t => t.team === sel) : T, zoom = ui.tzoom === 'r';
+  const vb = zoom ? (() => { const [x0, y0] = prj(52.45, 3.95), [x1, y1] = prj(51.75, 5.25); return [x0, y0, x1 - x0, y1 - y0]; })() : [0, 0, NLW, NLH], s = vb[2] / NLW;
+  const [hx, hy] = prj(home[0], home[1]);
+  const byV = new Map(); for (const t of X) { const e = byV.get(t.venue) || { ll: t.ll, n: 0, km: t.km, clubs: new Map(), teams: new Map() }; e.n++; e.clubs.set(t.m.oppClub, (e.clubs.get(t.m.oppClub) || 0) + 1); e.teams.set(t.team, (e.teams.get(t.team) || 0) + 1); byV.set(t.venue, e); }
+  const lines = [...byV].filter(([v]) => v !== HOME).flatMap(([v, e]) => { const [x, y] = prj(e.ll[0], e.ll[1]); return [...e.teams].map(([tm, n]) => `<line x1="${hx}" y1="${hy}" x2="${x}" y2="${y}" stroke="${sel ? col.get(sel) : '#8a96a8'}" stroke-opacity="${sel ? 0.55 : Math.min(0.5, 0.08 + n * 0.04)}" stroke-width="${(sel ? 1.6 : 1) * s}"/>`); }).join('');
+  const dots = [...byV].sort((a, b) => b[1].n - a[1].n).map(([v, e]) => {
+    const [x, y] = prj(e.ll[0], e.ll[1]), r = (4 + Math.sqrt(e.n) * 1.4) * s, club = [...e.clubs].sort((a, b) => b[1] - a[1])[0][0];
+    const tip = `${v} · ${[...e.clubs.keys()].join(', ')}\n${e.n} match${e.n === 1 ? '' : 'es'} · ${kmf(e.km)} km there and back${sel ? '' : '\n' + [...e.teams].map(([t, n]) => `${t} ${n}`).join(' · ')}`;
+    return v === HOME ? '' : `<g data-tip="${esc(tip)}"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#003366" stroke-width="${1.2 * s}"/><image href="${logoUrl(club)}" x="${x - r * 0.72}" y="${y - r * 0.72}" width="${r * 1.44}" height="${r * 1.44}"/></g>`;
+  }).join('');
+  const nHome = X.filter(t => t.venue === HOME).length;
+  const homeDot = `<g data-tip="${esc(`${HOME} · VCC\n${nHome} match${nHome === 1 ? '' : 'es'} at home`)}"><circle cx="${hx}" cy="${hy}" r="${9 * s}" fill="#CC0000" stroke="#fff" stroke-width="${2 * s}"/><text x="${hx}" y="${hy + 3 * s}" text-anchor="middle" font-size="${7.5 * s}" font-weight="800" fill="#fff">VCC</text></g>`;
+  TV.data = { X: X.slice().sort((a, b) => a.m.date - b.m.date), col, s, hx, hy };
+  const ctl = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">${opts.team ? '' : chips('tteam', [['', 'All teams'], ...teams.map(t => [t, `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col.get(t)};margin-right:5px"></i>${esc(t)}`])], sel)}${chips('tzoom', [['', 'Netherlands'], ['r', 'Randstad']], zoom ? 'r' : '')}</div>`;
+  return ctl + `<div class="tmap"><svg viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" role="img" aria-label="Map of the grounds"><g class="nl" stroke-width="${0.8 * s}">${nlPath()}</g><g>${lines}</g><g class="tan"></g>${dots}${homeDot}</svg><div class="rbig"><b class="tdate"></b><span class="tkm"></span></div></div>`
+    + `<div class="rctl"><button class="rplay" data-tplay aria-label="Play">▶</button><span class="sub">Play: every team travels to its match, day by day</span><span class="sub" style="margin-left:auto;font-size:11px">Map: CBS / Kadaster (CC BY 4.0)</span></div>`;
+}
+// animation: per match day, a dot per match leaves Westvliet for the ground (team colour), a trail stays
+function travelPlay(btn) {
+  if (TV.timer || TV.raf) return stopTravel();
+  const D = TV.data, svg = document.querySelector('.tmap svg'); if (!D || !svg) return;
+  const g = svg.querySelector('.tan'); g.innerHTML = ''; svg.classList.add('playing');
+  const days = []; for (const t of D.X) { const k = fmtD(t.m.date); if (!days.length || days[days.length - 1].k !== k) days.push({ k, ts: [] }); days[days.length - 1].ts.push(t); }
+  const step = Math.max(140, Math.min(900, 24000 / days.length)), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, tot = 0; btn.textContent = '❚❚';
+  const ns = 'http://www.w3.org/2000/svg', mk = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const day = () => {
+    if (i >= days.length) { TV.timer = null; btn.textContent = '▶'; svg.classList.remove('playing'); return; }
+    const d = days[i++], movers = [];
+    for (const t of d.ts) {
+      tot += t.km; if (t.venue === HOME) continue;
+      const [x, y] = prj(t.ll[0], t.ll[1]), c = D.col.get(t.team) || '#003366';
+      g.appendChild(mk('line', { x1: D.hx, y1: D.hy, x2: x, y2: y, stroke: c, 'stroke-opacity': 0.35, 'stroke-width': 1.2 * D.s }));
+      const dot = mk('circle', { cx: D.hx, cy: D.hy, r: 4 * D.s, fill: c, stroke: '#fff', 'stroke-width': 1 * D.s }); g.appendChild(dot); movers.push([dot, x, y]);
+    }
+    const tl = document.querySelector('.tmap .tdate'), kl = document.querySelector('.tmap .tkm'); if (tl) tl.textContent = d.k.slice(0, 6) + (st.year ? '' : ' ' + d.k.slice(-4)); if (kl) kl.textContent = `${kmf(tot)} km`;
+    const t0 = performance.now(), dur = reduce ? 0 : step * 0.8;
+    const anim = now => { const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - p) ** 3; for (const [dot, x, y] of movers) { dot.setAttribute('cx', D.hx + (x - D.hx) * e); dot.setAttribute('cy', D.hy + (y - D.hy) * e); } if (p < 1) TV.raf = requestAnimationFrame(anim); else { TV.raf = null; for (const [dot] of movers) dot.setAttribute('r', 2.2 * D.s); } };
+    TV.raf = requestAnimationFrame(anim);
+    TV.timer = setTimeout(day, step);
+  };
+  day();
+}
+// kilometres per team: total, matches, grounds, per match, furthest trip
+function travelTeams(T) {
+  const per = new Map(); for (const t of T) { const e = per.get(t.team) || { team: t.team, km: 0, n: 0, away: 0, far: null, grounds: new Set() }; e.km += t.km; e.n++; if (t.km) e.away++; e.grounds.add(t.venue); if (!e.far || t.km > e.far.km) e.far = t; per.set(t.team, e); }
+  return [...per.values()].sort((a, b) => b.km - a.km);
+}
+// team page: the team's own map and kilometres
+function travelSec(ms, label) {
+  const T = trips(ms); if (!T.length) return '';
+  const km = T.reduce((s, t) => s + t.km, 0), far = T.reduce((a, t) => (!a || t.km > a.km ? t : a), null);
+  const k = `<div class="kpis">${kpi('Kilometres', kmf(km), 'there and back')}${kpi('Trips', T.filter(t => t.km).length, `${T.filter(t => !t.km).length} at Westvliet`)}${kpi('Per match', kmf(km / T.length), 'km')}${kpi('Furthest', far && far.km ? `${kmf(far.km)} km` : '—', far && far.km ? esc(far.m.oppClub) : '')}</div>`;
+  return sec('travel', 'Travel', k + card('', travelMap(T, { team: label }), 12), `<a href="#/travel">All teams →</a>`);
+}
+async function pageTravel() {
+  const S = await season(st.year), r = apply(S), T = trips(r.matches);
+  const L = travelTeams(T), km = T.reduce((s, t) => s + t.km, 0), far = T.reduce((a, t) => (!a || t.km > a.km ? t : a), null), away = T.filter(t => t.km).length;
+  const k = [kpi('Kilometres', kmf(km), 'there and back'), kpi('Trips', away, `${T.length - away} at Westvliet`), kpi('Per match', kmf(T.length ? km / T.length : 0), 'km'), kpi('Furthest', far ? `${kmf(far.km)} km` : '—', far ? `${esc(far.team)} at ${esc(far.m.oppClub)}` : ''), kpi('Grounds', new Set(T.map(t => t.venue)).size), kpi('Around the world', `${nf(km / 40075 * 100, 0)}%`, 'of 40,075 km')].join('');
+  const tbl = table(['Team', 'Matches:n', 'Trips:n', 'Grounds:n', 'Km:n', 'Per match:n', 'Furthest (km)'], L.map(e => ({ href: `#/team/${enc(e.team)}`, cls: 'link', cells: [tLink(e.team), e.n, e.away, e.grounds.size, `<b>${kmf(e.km)}</b>`, kmf(e.km / e.n), e.far && e.far.km ? `${kmf(e.far.km)} · <span class="opp">${clubLogo(e.far.m.oppClub, 14)}${esc(e.far.m.oppClub)}</span>` : '—'] })), 30);
+  const bars = CL.hbars(L.filter(e => e.km).map(e => ({ label: e.team, labelHtml: tLink(e.team), value: e.km, valueText: `${kmf(e.km)} km` })));
+  // per season: the club and every team (same filters, each season loaded)
+  const ys = B.years, Ss = await Promise.all(ys.map(trySeason)), per = ys.map((y, i) => { const Sy = Ss[i]; if (!Sy) return null; const Ty = trips(apply(Sy).matches); return { y, T: Ty, km: Ty.reduce((s, t) => s + t.km, 0), L: travelTeams(Ty) }; }).filter(Boolean);
+  const tAll = [...new Set(per.flatMap(p => p.L.map(e => e.team)))].sort((a, b) => a.replace(/^VCC /, '').replace(/^(\d)/, '0$1').localeCompare(b.replace(/^VCC /, '').replace(/^(\d)/, '0$1'), 'nl', { numeric: true }));
+  const mx = Math.max(1, ...per.flatMap(p => p.L.map(e => e.km)));
+  const hm = heat(tAll.map(t => ({ html: tLink(t) })), per.map(p => String(p.y)), (i, j) => { const e = per[j].L.find(x => x.team === tAll[i]); return e ? { v: e.km / mx, txt: kmf(e.km), tip: `${tAll[i]} ${per[j].y}: ${kmf(e.km)} km in ${e.n} matches (${e.away} trips)`, href: `#/team/${enc(tAll[i])}?y=${per[j].y}` } : null; });
+  const club = table(['Season', 'Matches:n', 'Trips:n', 'Km:n', 'Per match:n', 'Most travelled'], per.slice().reverse().map(p => ({ cells: [p.y, p.T.length, p.T.filter(t => t.km).length, `<b>${kmf(p.km)}</b>`, kmf(p.T.length ? p.km / p.T.length : 0), p.L[0] ? `${tLink(p.L[0].team)} <span class="sub">${kmf(p.L[0].km)} km</span>` : '—'] })), 10);
+  return { crumbs: 'Travel', title: `Travel ${yT()}`, meta: `${SCOPE_LABEL[st.scope]} · km from Westvliet to the ground and back, as the crow flies`, fb: {}, n: r.matches.length,
+    html: `<div class="kpis">${k}</div>` + sec('map', 'Map', card('', travelMap(T), 12)) + sec('teams', 'Kilometres per team', `<div class="grid">${card('Per team', bars, 5)}${card('', tbl, 7)}</div>`)
+      + sec('seasons', 'Per season', `<div class="grid">${card('Club kilometres per season', seasonBars(per.map(p => ({ y: p.y, v: Math.round(p.km) })), st.year, { fmt: v => kmf(v) }), 5, 'all teams')}${card('', club, 7)}${card('Kilometres per team and season', hm, 12, 'darker = further')}</div>`) };
+}
+
 // ---- router & shell -----------------------------------------------------------------------------------
 function route() {
   const h = decodeURIComponent(hashPath()), [p, ...rest] = h.split('/'), arg = rest.join('/');
@@ -892,6 +996,7 @@ function route() {
   if (p === 'matches') return { key: 'matches', nav: 'matches', fn: pageMatches };
   if (p === 'records') return { key: 'records', nav: 'records', fn: () => pageRecords(arg) };
   if (p === 'teams') return { key: 'teams', nav: 'teams', fn: pageTeams };
+  if (p === 'travel') return { key: 'travel', nav: 'travel', fn: pageTravel };
   if (p === 'standings') return { key: 'standings', nav: 'standings', fn: pageStandings };
   if (p === 'history') return { key: 'history:' + arg, nav: 'history', fn: () => pageHistory(arg) };
   return { key: 'club', nav: 'club', fn: pageClub };
@@ -936,7 +1041,7 @@ function sidePanel(P, n) {
 let cur = null, renderTok = 0;
 async function render(keepScroll) {
   const R = route(), tok = ++renderTok, y = scrollY;
-  stopRace(); if (HV.timer) { clearInterval(HV.timer); HV.timer = null; }
+  stopRace(); stopTravel(); if (HV.timer) { clearInterval(HV.timer); HV.timer = null; }
   document.querySelectorAll('#nav [data-nav]').forEach(a => a.setAttribute('aria-current', a.dataset.nav === R.nav ? 'page' : 'false'));
   if (cur !== R.key) { Object.keys(ui).forEach(k => { if (!['hand'].includes(k)) delete ui[k]; }); }
   if (!keepScroll) $('#main').innerHTML = '<div class="loading">Loading…</div>';
@@ -982,6 +1087,7 @@ document.addEventListener('click', e => {
   const op = t.closest('[data-opp]'); if (op) { st.f.opps = [op.dataset.opp]; return changed(); }
   const rc = t.closest('[data-race]'); if (rc) return raceCtl(rc);
   const hp = t.closest('[data-hplay]'); if (hp) return histPlay(hp);
+  const tp = t.closest('[data-tplay]'); if (tp) return travelPlay(tp);
   // classic statistics: sortable columns and "show more"
   const cs = t.closest('button[data-sort][data-k]'); if (cs) { const key = cs.dataset.sort, k = cs.dataset.k, c0 = cst.sorts[key], col = (CL.colReg[key] || []).find(c => c.k === k), first = col && col.num ? (col.asc ? 1 : -1) : 1; cst.sorts[key] = c0 && c0.k === k ? { k, dir: -c0.dir } : { k, dir: first }; return render(true); }
   const cm = t.closest('[data-more][data-step]'); if (cm) { const k = cm.dataset.more; cst.limits[k] = cm.dataset.step === 'all' ? 1e9 : (cst.limits[k] || +cm.dataset.step) + +cm.dataset.step; return render(true); }

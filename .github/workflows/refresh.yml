@@ -63,6 +63,12 @@ jobs:
         continue-on-error: true
         run: node scripts/build-standrace.mjs "$SEASON" --first "$SEASON"
 
+      # coordinates of new grounds for the travel map (data/venues.json)
+      - name: Grounds
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: node scripts/build-venues.mjs "$SEASON" --first "$SEASON"
+
       - name: Build page
         # The refresh service web app (refresh-service/Code.gs). Its URL is public anyway (it's in the page).
         env:
