@@ -887,7 +887,7 @@ function histPlay(btn) {
 // Distances follow the road: from VCC's ground (Sportpark Westvliet) to the match ground and back (OSRM / OpenStreetMap, see
 // scripts/build-routes.mjs). A match at Westvliet is 0 km; a home match played elsewhere counts like an away trip.
 // A match without a ground in the data uses the opponent's usual ground. Map: Leaflet with Esri imagery, loaded on first use.
-const HOME = 'Sportpark Westvliet';
+const HOME = 'Sportpark Westvliet', VCC_ENTITY = 134465; // VCC's club id at ResultsVault (logo)
 const kmBetween = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]), h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const logoUrl = name => { const id = CLUBID.get(String(name).toLowerCase()) || CLUBID.get(String(name).replace(/\s+\d+$/, '').toLowerCase()); return `https://api.resultsvault.co.uk/logo.ashx?txt=${enc(name)}&width=60&mode=2${id ? `&entityid=${id}` : ''}`; };
 const decodePl = s => { const out = []; let i = 0, la = 0, ln = 0; const nx = () => { let r = 0, sh = 0, b; do { b = s.charCodeAt(i++) - 63; r |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { la += nx(); ln += nx(); out.push([la / 1e5, ln / 1e5]); } return out; };
@@ -919,12 +919,12 @@ const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/Map
 function travelMap(T, opts = {}) {
   if (!B.venues || !B.venues[HOME] || !T.length) return empty('No grounds known for these matches.');
   const teams = [...new Set(T.map(t => t.team))], sel = opts.team || (teams.includes(ui.tteam) ? ui.tteam : '');
-  const col = new Map(teams.map((t, i) => [t, RPAL[i % RPAL.length]])), base = ui.tbase === 'sat' ? 'sat' : 'hyb';
-  TV.data = { T: sel ? T.filter(t => t.team === sel) : T, sel, col, base };
-  const ctl = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">${opts.team ? '' : chips('tteam', [['', 'All teams'], ...teams.map(t => [t, `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col.get(t)};margin-right:5px"></i>${esc(t)}`])], sel)}${chips('tbase', [['hyb', 'Hybrid'], ['sat', 'Satellite']], base)}</div>`;
+  const col = new Map(teams.map((t, i) => [t, RPAL[i % RPAL.length]])), base = ui.tbase === 'sat' ? 'sat' : 'map', terr = ui.tterr === '1';
+  TV.data = { T: sel ? T.filter(t => t.team === sel) : T, sel, col, base, terr };
+  const ctl = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">${opts.team ? '' : chips('tteam', [['', 'All teams'], ...teams.map(t => [t, `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col.get(t)};margin-right:5px"></i>${esc(t)}`])], sel)}${chips('tbase', [['map', 'Default'], ['sat', 'Satellite']], base)}<div class="chips"><button class="chip" data-ui="tterr" data-v="${terr ? '' : '1'}" aria-pressed="${terr}" data-tip="Every team's land: the area around Westvliet and all grounds it played at. Who gains the most land, who reaches the farthest?">⚔ Territory battle</button></div></div>`;
   const crow = TV.data.T.filter(t => t.crow).length;
-  return ctl + `<div class="tmap"><div id="tmap-l"></div><div class="rbig"><b class="tdate"></b><span class="tkm"></span></div></div>`
-    + `<div class="rctl"><button class="rplay" data-tplay aria-label="Play">▶</button><span class="sub">Play: every team drives to its match, day by day</span><span class="sub" style="margin-left:auto;font-size:11px">${crow ? `${crow} trips without a route: straight line · ` : ''}Imagery: Esri · Routes: OSRM, © OpenStreetMap</span></div>`;
+  return ctl + `<div class="tmap"><div id="tmap-l"></div><div class="rbig"><b class="tdate"></b><span class="tkm"></span></div>${terr ? '<div class="tboard"></div>' : ''}</div>`
+    + `<div class="rctl"><button class="rplay" data-tplay aria-label="Play">▶</button><span class="sub">${terr ? 'Play: watch every team conquer land, match day by match day' : 'Play: every team drives to its match, day by day'}</span><span class="sub" style="margin-left:auto;font-size:11px">${crow ? `${crow} trips without a route: straight line · ` : ''}Map: Esri · Routes: OSRM, © OpenStreetMap</span></div>`;
 }
 async function initTravelMap() {
   const el = document.getElementById('tmap-l'), D = TV.data; if (!el || !D) return;
@@ -932,13 +932,15 @@ async function initTravelMap() {
   if (!document.body.contains(el)) return;
   if (TV.map) { TV.map.remove(); TV.map = null; }
   const map = TV.map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25 });
-  L.tileLayer(ESRI('World_Imagery'), { maxZoom: 18, attribution: 'Esri, Maxar, Earthstar Geographics' }).addTo(map);
-  if (D.base === 'hyb') { L.tileLayer(ESRI('Reference/World_Transportation'), { maxZoom: 18, opacity: 0.85 }).addTo(map); L.tileLayer(ESRI('Reference/World_Boundaries_and_Places'), { maxZoom: 18 }).addTo(map); }
+  if (D.base === 'sat') L.tileLayer(ESRI('World_Imagery'), { maxZoom: 18, attribution: 'Esri, Maxar, Earthstar Geographics' }).addTo(map);
+  else L.tileLayer(ESRI('World_Street_Map'), { maxZoom: 18, attribution: 'Esri, HERE, Garmin, © OpenStreetMap' }).addTo(map);
   const home = B.venues[HOME], byV = new Map();
   for (const t of D.T) { const e = byV.get(t.venue) || { ll: t.ll, n: 0, km: t.km, crow: t.crow, clubs: new Map(), teams: new Map() }; e.n++; e.clubs.set(t.m.oppClub, (e.clubs.get(t.m.oppClub) || 0) + 1); e.teams.set(t.team, (e.teams.get(t.team) || 0) + 1); byV.set(t.venue, e); }
-  const lineOf = (v, ll) => roadOf(v) || [home, ll];
-  for (const [v, e] of byV) if (v !== HOME) L.polyline(lineOf(v, e.ll), { color: D.sel ? D.col.get(D.sel) : '#ffffff', weight: D.sel ? 3.5 : 1.5 + Math.min(4, e.n / 4), opacity: D.sel ? 0.85 : 0.6, dashArray: e.crow ? '6 6' : null }).addTo(map);
+  const lineOf = (v, ll) => roadOf(v) || [home, ll], lineCol = D.sel ? D.col.get(D.sel) : D.base === 'sat' ? '#ffffff' : '#003366';
+  TV.terr = L.layerGroup().addTo(map);
+  if (!D.terr) for (const [v, e] of byV) if (v !== HOME) L.polyline(lineOf(v, e.ll), { color: lineCol, weight: D.sel ? 3.5 : 1.5 + Math.min(4, e.n / 4), opacity: D.sel ? 0.85 : 0.6, dashArray: e.crow ? '6 6' : null }).addTo(map);
   TV.trail = L.layerGroup().addTo(map); TV.movers = L.layerGroup().addTo(map);
+  if (D.terr) drawTerritory(D.T);
   const pts = [home];
   for (const [v, e] of [...byV].sort((a, b) => a[1].n - b[1].n)) {
     if (v === HOME) continue; pts.push(e.ll);
@@ -947,8 +949,31 @@ async function initTravelMap() {
     L.marker(e.ll, { icon: L.divIcon({ className: 'tlogo', html: `<img src="${logoUrl(club)}" alt="">`, iconSize: [sz, sz] }) }).bindTooltip(tip, { direction: 'top', offset: [0, -sz / 2] }).addTo(map);
   }
   const nHome = D.T.filter(t => t.venue === HOME).length;
-  L.marker(home, { icon: L.divIcon({ className: 'thome', html: 'VCC', iconSize: [34, 34] }), zIndexOffset: 1000 }).bindTooltip(`<b>${HOME}</b><br>${nHome} match${nHome === 1 ? '' : 'es'} at home`, { direction: 'top', offset: [0, -17] }).addTo(map);
+  L.marker(home, { icon: L.divIcon({ className: 'thome', html: `<img src="https://api.resultsvault.co.uk/logo.ashx?txt=Voorburg&width=120&mode=2&entityid=${VCC_ENTITY}" alt="VCC">`, iconSize: [40, 40] }), zIndexOffset: 1000 }).bindTooltip(`<b>${HOME}</b><br>${nHome} match${nHome === 1 ? '' : 'es'} at home`, { direction: 'top', offset: [0, -20] }).addTo(map);
   map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
+}
+// territory battle: each team's land is the convex hull of Westvliet and every ground it played at (km² on a flat
+// projection around Westvliet); reach = the farthest ground as the crow flies. Biggest land is drawn first, so smaller ones stay visible.
+function territory(T) {
+  const home = B.venues[HOME], kx = 111.32 * Math.cos(home[0] * Math.PI / 180), ky = 110.57, per = new Map();
+  for (const t of T) { if (t.venue === HOME) continue; const e = per.get(t.team) || { team: t.team, g: new Map() }; e.g.set(t.venue, t.ll); per.set(t.team, e); }
+  return [...per.values()].map(e => {
+    const P = [home, ...e.g.values()].map(ll => ({ ll, x: (ll[1] - home[1]) * kx, y: (ll[0] - home[0]) * ky })).sort((a, b) => a.x - b.x || a.y - b.y);
+    const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = [];
+    for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of P.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    const hull = lo.slice(0, -1).concat(up.slice(0, -1)); let a = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length]; a += p.x * q.y - q.x * p.y; }
+    return { team: e.team, hull: hull.map(p => p.ll), area: Math.abs(a) / 2, reach: Math.max(...P.map(p => Math.hypot(p.x, p.y))), grounds: e.g.size };
+  }).sort((a, b) => b.area - a.area || b.reach - a.reach);
+}
+function drawTerritory(T) {
+  const D = TV.data, L = window.L; if (!D || !TV.terr || !L) return;
+  TV.terr.clearLayers(); const R = territory(T);
+  for (const r of R) { const c = D.col.get(r.team) || '#003366', tip = `<b>${esc(r.team)}</b><br>${nf(Math.round(r.area))} km² · reach ${kmf(r.reach)} km · ${r.grounds} ground${r.grounds === 1 ? '' : 's'}`;
+    (r.hull.length > 2 ? L.polygon(r.hull, { color: c, weight: 2.5, fillColor: c, fillOpacity: 0.16 }) : L.polyline(r.hull, { color: c, weight: 3 })).bindTooltip(tip, { sticky: true }).addTo(TV.terr); }
+  const b = document.querySelector('.tmap .tboard'); if (!b) return;
+  const far = R.reduce((a, r) => (!a || r.reach > a.reach ? r : a), null);
+  b.innerHTML = R.length ? `<div class="tb-h">Land gained</div>` + R.map((r, i) => `<div class="tb-r"><span class="tb-n">${i + 1}</span><i style="background:${D.col.get(r.team)}"></i><span class="tb-t">${esc(r.team)}${r === far ? ' <span title="Reaches the farthest">🏁</span>' : ''}</span><b>${nf(Math.round(r.area))} km²</b><span class="tb-k">${kmf(r.reach)} km</span></div>`).join('') : '<div class="tb-h">No land yet</div>';
 }
 // position at fraction p along a line of [lat, lng]
 function along(line, p) {
@@ -965,13 +990,15 @@ function travelPlay(btn) {
   for (const t of T) { const k = fmtD(t.m.date); if (!days.length || days[days.length - 1].k !== k) days.push({ k, ts: [] }); days[days.length - 1].ts.push(t); }
   const step = Math.max(160, Math.min(1000, 30000 / days.length)), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, home = B.venues[HOME];
   let i = 0, tot = 0; btn.textContent = '❚❚';
+  const seen = []; if (D.terr) drawTerritory(seen);
   const day = () => {
     if (i >= days.length) { TV.timer = null; btn.textContent = '▶'; return; }
     const d = days[i++], movers = [];
+    if (D.terr) { seen.push(...d.ts); drawTerritory(seen); }
     for (const t of d.ts) {
       tot += t.km; if (t.venue === HOME) continue;
       const c = D.col.get(t.team) || '#003366', line = roadOf(t.venue) || [home, t.ll];
-      L.polyline(line, { color: c, weight: 3, opacity: 0.75 }).addTo(TV.trail);
+      if (!D.terr) L.polyline(line, { color: c, weight: 3, opacity: 0.75 }).addTo(TV.trail);
       movers.push([L.circleMarker(home, { radius: 6, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 }).addTo(TV.movers), line]);
     }
     const tl = document.querySelector('.tmap .tdate'), kl = document.querySelector('.tmap .tkm'); if (tl) tl.textContent = d.k.slice(0, 6) + (st.year ? '' : ' ' + d.k.slice(-4)); if (kl) kl.textContent = `${kmf(tot)} km`;
@@ -997,17 +1024,22 @@ function travelSec(ms, label) {
 async function pageTravel() {
   const S = await season(st.year), r = apply(S), T = trips(r.matches);
   const L = travelTeams(T), km = T.reduce((s, t) => s + t.km, 0), far = T.reduce((a, t) => (!a || t.km > a.km ? t : a), null), away = T.filter(t => t.km).length;
-  const k = [kpi('Kilometres', kmf(km), 'there and back'), kpi('Trips', away, `${T.length - away} at Westvliet`), kpi('Per match', kmf(T.length ? km / T.length : 0), 'km'), kpi('Furthest', far ? `${kmf(far.km)} km` : '—', far ? `${esc(far.team)} at ${esc(far.m.oppClub)}` : ''), kpi('Grounds', new Set(T.map(t => t.venue)).size), kpi('Around the world', `${nf(km / 40075 * 100, 0)}%`, 'of 40,075 km')].join('');
-  const tbl = table(['Team', 'Matches:n', 'Trips:n', 'Grounds:n', 'Km:n', 'Per match:n', 'Furthest (km)'], L.map(e => ({ href: `#/team/${enc(e.team)}`, cls: 'link', cells: [tLink(e.team), e.n, e.away, e.grounds.size, `<b>${kmf(e.km)}</b>`, kmf(e.km / e.n), e.far && e.far.km ? `${kmf(e.far.km)} · <span class="opp">${clubLogo(e.far.m.oppClub, 14)}${esc(e.far.m.oppClub)}</span>` : '—'] })), 30);
+  const k = [kpi('Kilometres', kmf(km), `there and back · ${nf(km / 40075 * 100, 0)}% around the world`), kpi('Trips', away, `${T.length - away} at Westvliet`), kpi('Per match', kmf(T.length ? km / T.length : 0), 'km'), kpi('Furthest', far ? `${kmf(far.km)} km` : '—', far ? `${esc(far.team)} at ${esc(far.m.oppClub)}` : ''), kpi('Grounds', new Set(T.map(t => t.venue)).size)].join('');
+  const tbl = table(['Team', 'Matches:n', 'Trips:n', 'Grounds:n', 'Km:n', 'Avg per match:n', 'Avg per trip:n', 'Furthest (km)'], [...L.map(e => ({ href: `#/team/${enc(e.team)}`, cls: 'link', cells: [tLink(e.team), e.n, e.away, e.grounds.size, `<b>${kmf(e.km)}</b>`, kmf(e.km / e.n), e.away ? kmf(e.km / e.away) : '—', e.far && e.far.km ? `${kmf(e.far.km)} · <span class="opp">${clubLogo(e.far.m.oppClub, 14)}${esc(e.far.m.oppClub)}</span>` : '—'] })),
+    ...(L.length > 1 ? [{ cls: 'tot', cells: ['<b>Whole club</b>', `<b>${nf(T.length)}</b>`, `<b>${nf(away)}</b>`, `<b>${new Set(T.map(t => t.venue)).size}</b>`, `<b>${kmf(km)}</b>`, `<b>${kmf(T.length ? km / T.length : 0)}</b>`, `<b>${away ? kmf(km / away) : '—'}</b>`, far && far.km ? `<b>${kmf(far.km)}</b> · ${esc(far.team)}` : '—'] }] : [])], L.length + 1);
   const bars = CL.hbars(L.filter(e => e.km).map(e => ({ label: e.team, labelHtml: tLink(e.team), value: e.km, valueText: `${kmf(e.km)} km` })));
+  const avg = CL.hbars(L.filter(e => e.km).sort((a, b) => b.km / b.n - a.km / a.n).map(e => ({ label: e.team, labelHtml: tLink(e.team), value: e.km / e.n, valueText: `${kmf(e.km / e.n)} km` })));
   // per season: the club and every team (same filters, each season loaded)
   const ys = B.years, Ss = await Promise.all(ys.map(trySeason)), per = ys.map((y, i) => { const Sy = Ss[i]; if (!Sy) return null; const Ty = trips(apply(Sy).matches); return { y, T: Ty, km: Ty.reduce((s, t) => s + t.km, 0), L: travelTeams(Ty) }; }).filter(Boolean);
   const tAll = [...new Set(per.flatMap(p => p.L.map(e => e.team)))].sort((a, b) => a.replace(/^VCC /, '').replace(/^(\d)/, '0$1').localeCompare(b.replace(/^VCC /, '').replace(/^(\d)/, '0$1'), 'nl', { numeric: true }));
   const mx = Math.max(1, ...per.flatMap(p => p.L.map(e => e.km)));
   const hm = heat(tAll.map(t => ({ html: tLink(t) })), per.map(p => String(p.y)), (i, j) => { const e = per[j].L.find(x => x.team === tAll[i]); return e ? { v: e.km / mx, txt: kmf(e.km), tip: `${tAll[i]} ${per[j].y}: ${kmf(e.km)} km in ${e.n} matches (${e.away} trips)`, href: `#/team/${enc(tAll[i])}?y=${per[j].y}` } : null; });
-  const club = table(['Season', 'Matches:n', 'Trips:n', 'Km:n', 'Per match:n', 'Most travelled'], per.slice().reverse().map(p => ({ cells: [p.y, p.T.length, p.T.filter(t => t.km).length, `<b>${kmf(p.km)}</b>`, kmf(p.T.length ? p.km / p.T.length : 0), p.L[0] ? `${tLink(p.L[0].team)} <span class="sub">${kmf(p.L[0].km)} km</span>` : '—'] })), 10);
+  const allKm = per.reduce((s, p) => s + p.km, 0), allN = per.reduce((s, p) => s + p.T.length, 0), allTrips = per.reduce((s, p) => s + p.T.filter(t => t.km).length, 0);
+  const club = table(['Season', 'Matches:n', 'Trips:n', 'Km:n', 'Per match:n', 'Most travelled'], [...per.slice().reverse().map(p => ({ cells: [p.y, p.T.length, p.T.filter(t => t.km).length, `<b>${kmf(p.km)}</b>`, kmf(p.T.length ? p.km / p.T.length : 0), p.L[0] ? `${tLink(p.L[0].team)} <span class="sub">${kmf(p.L[0].km)} km</span>` : '—'] })),
+    { cls: 'tot', cells: ['<b>All seasons</b>', `<b>${nf(allN)}</b>`, `<b>${nf(allTrips)}</b>`, `<b>${kmf(allKm)}</b>`, `<b>${kmf(allN ? allKm / allN : 0)}</b>`, ''] }], 12);
+  const k2 = kpi('Club, all seasons', `${kmf(allKm)} km`, `${per.length} seasons · ${nf(allKm / 40075, 1)}× around the world`);
   return { crumbs: 'Travel', title: `Travel ${yT()}`, meta: `${SCOPE_LABEL[st.scope]} · km by road from Westvliet to the ground and back`, fb: {}, n: r.matches.length,
-    html: `<div class="kpis">${k}</div>` + sec('map', 'Map', card('', travelMap(T), 12)) + sec('teams', 'Kilometres per team', `<div class="grid">${card('Per team', bars, 5)}${card('', tbl, 7)}</div>`)
+    html: `<div class="kpis">${k}${k2}</div>` + sec('map', 'Map', card('', travelMap(T), 12)) + sec('teams', 'Kilometres per team', `<div class="grid">${card('Total per team', bars, 6)}${card('Average per match', avg, 6, 'km per match, home matches count as 0')}${card('', tbl, 12)}</div>`)
       + sec('seasons', 'Per season', `<div class="grid">${card('Club kilometres per season', seasonBars(per.map(p => ({ y: p.y, v: Math.round(p.km) })), st.year, { fmt: v => kmf(v) }), 5, 'all teams')}${card('', club, 7)}${card('Kilometres per team and season', hm, 12, 'darker = further')}</div>`) };
 }
 
