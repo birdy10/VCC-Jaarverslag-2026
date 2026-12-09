@@ -22,7 +22,7 @@ const fixes = (await readJson(`fixes-${year}.json`, { fixes: [] })).fixes || [];
 const jv = { beker: await readJson(`beker-${year}.json`, null), milestones: await readJson(`milestones-${year}.json`, null), records: await readJson(`records-${year}.json`, null) };
 const history = await readJson('history.json', null), widx = await readJson('wagon-index.json', []);
 // Travel map: grounds (scripts/build-venues.mjs) and road routes from Westvliet (scripts/build-routes.mjs)
-const venues = await readJson('venues.json', {}), routes = await readJson('routes.json', {});
+const venues = await readJson('venues.json', {}), routes = await readJson('routes.json', {}), iso = await readJson('isochrones.json', null); // + drive-time contours (scripts/build-isochrones.mjs)
 const years = (await fs.readdir(path.join(ROOT, 'data'))).map(f => /^season-(\d{4})\.json$/.exec(f)).filter(Boolean).map(m => +m[1]).sort();
 // Partnership checks: innings with a retirement where the ball-by-ball does not fit the scorecard (scripts/build-pships.mjs)
 const pcache = await readJson('pships.json', {}), pflags = [];
@@ -41,7 +41,7 @@ const page = tpl
   .replace('/*__WAGON__*/', () => wagon)
   .replace('/*__CLASSIC__*/', () => classic)
   .replace('/*__APP__*/', () => app)
-  .replace('/*__BOOT__*/null', () => safe(JSON.stringify({ year: +year, years, fixes, jv, wagon: widx, pflags, venues, routes })))
+  .replace('/*__BOOT__*/null', () => safe(JSON.stringify({ year: +year, years, fixes, jv, wagon: widx, pflags, venues, routes, iso })))
   .replace('/*__DATA__*/', () => safe(data))
   .replace('/*__HISTORY__*/', () => safe(history ? JSON.stringify(history) : ''));
 
