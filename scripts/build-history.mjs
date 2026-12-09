@@ -28,7 +28,7 @@ for (let y = 2020; y <= last; y++) {
   }
   for (const e of per.values()) rows.push([mIdx.get(e.m.id), P(e.pid, S.fullName(e.pid)), e.i, e.no, e.runs, e.balls, e.hs < 0 ? 0 : e.hs, e.hsno, e.w, e.bruns, e.bballs, e.bw, e.br, e.ct, e.st, e.ro, e.f4, e.f6]);
 }
-// Seasons before 2020: season totals from the manual workbook (data/history-old.json). One pseudo-match per team and season (flag 4 = season total, no match data).
+// Seasons before 2020, and 2020 for the teams the Matchcentre lacks: season totals from the manual workbook (data/history-old.json). One pseudo-match per team and season (flag 4 = season total, no match data).
 try {
   const old = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'history-old.json'), 'utf8')).rows, pm = new Map();
   for (const e of old) {
