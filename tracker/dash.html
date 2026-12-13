@@ -22,6 +22,13 @@
 .kpi b { @apply block text-2xl font-bold tabular-nums text-zinc-900 leading-tight; }
 .kpi span { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-500; }
 .muted { @apply text-zinc-400 italic; }
+.more { @apply mt-1 text-[12px] font-semibold text-vcc hover:underline cursor-pointer; }
+.card { @apply border border-zinc-200 rounded-md flex flex-col min-h-0 overflow-hidden; }
+.card > h3 { @apply text-[13px] font-bold px-2.5 pt-2 pb-1 shrink-0 flex justify-between gap-2; }
+.card > .body { @apply overflow-auto px-2.5 pb-2 min-h-0 flex-1; }
+#modal { @apply m-auto w-[96vw] max-w-none h-[92vh] max-h-none rounded-lg border border-zinc-200 p-0 shadow-2xl backdrop:bg-zinc-900/50; }
+#modal[open] { @apply flex flex-col; }
+#modal .row { grid-template-columns: minmax(0,1fr) minmax(80px,35%) 56px; @apply text-[14px] py-1 border-b border-zinc-100; }
 </style>
 </head>
 <body class="bg-zinc-50 text-zinc-800 font-sans h-dvh overflow-hidden flex flex-col">
@@ -33,7 +40,7 @@
   <button id="reload" class="chip !text-white bg-white/10" title="Reload">↻</button>
 </header>
 
-<main class="flex-1 min-h-0 grid gap-3 p-3" style="grid-template-rows:auto minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)">
+<main class="flex-1 min-h-0 grid gap-3 p-3" style="grid-template-rows:auto minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr)">
   <section id="kpis" class="grid grid-cols-7 gap-3"></section>
   <section class="grid grid-cols-4 gap-3 min-h-0">
     <div class="panel col-span-2"><h2><span>Visitors per day</span><span id="dayhover" class="normal-case tracking-normal font-normal text-zinc-500"></span></h2><div class="body !overflow-hidden" id="daily"></div></div>
@@ -47,11 +54,22 @@
   </section>
   <section class="grid grid-cols-4 gap-3 min-h-0">
     <div class="panel"><h2>Countries</h2><div class="body" id="countries"></div></div>
-    <div class="panel"><h2>Came from</h2><div class="body" id="sources"></div></div>
+    <div class="panel"><h2><span>Came from · activities</span><span class="normal-case tracking-normal font-normal text-zinc-400" title="Activities = page views + opened sections">views + sections</span></h2><div class="body" id="sources"></div></div>
     <div class="panel"><h2>Entry links</h2><div class="body" id="entries"></div></div>
     <div class="panel"><h2>Devices · seasons</h2><div class="body" id="devices"></div></div>
   </section>
+  <section class="panel min-h-0"><h2><span>What each source looks for</span><span class="normal-case tracking-normal font-normal text-zinc-400">top 10 per source · activities</span></h2>
+    <div class="body grid grid-flow-col auto-cols-[minmax(270px,1fr)] gap-3 !overflow-x-auto !overflow-y-hidden" id="srclook"></div></section>
 </main>
+
+<dialog id="modal">
+  <header class="flex items-center gap-3 px-5 py-3 bg-vcc text-white shrink-0">
+    <h2 id="mtitle" class="font-bold text-[15px]"></h2><span id="msub" class="text-white/70 text-[13px]"></span>
+    <input id="mq" placeholder="Filter" class="ml-auto rounded px-2 py-1 text-[13px] text-zinc-800 bg-white w-56 focus:outline-2 focus:outline-white">
+    <button id="mclose" class="chip !text-white bg-white/10" title="Close (Esc)">✕</button>
+  </header>
+  <div id="mbody" class="flex-1 min-h-0 overflow-auto px-5 py-3"></div>
+</dialog>
 
 <details id="dbg" class="shrink-0 border-t border-zinc-200 bg-white text-[12px]">
   <summary class="px-4 py-1 cursor-pointer text-zinc-500 select-none">Debug log</summary>
@@ -91,9 +109,14 @@ const country = c => !c ? '<span class="muted">VPN / unknown</span>' : `${flag(c
 const shortUrl = u => { try { const x = new URL(u); return decodeURIComponent((x.pathname.replace(/^\/VCC-Jaarverslag-2026/, '') + x.search + x.hash)) || '/'; } catch { return u || '?'; } };
 const ago = ms => { const s = (Date.now() - ms) / 1000; return s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }); };
 const dur = ms => ms < 60e3 ? `${Math.round(ms / 1000)}s` : `${Math.floor(ms / 60e3)}m ${Math.round(ms % 60e3 / 1000)}s`;
-function list(rows, empty = 'Nothing yet') {
+// A bar list: the top 10, the rest behind "Show all", which opens the full list in a large popup.
+const FULL = [];
+function list(rows, empty = 'Nothing yet', title = '', sub = '', top = 10) {
   if (!rows.length) return `<div class="muted text-[13px] py-1">${empty}</div>`;
-  const max = Math.max(...rows.map(r => r.n));
+  if (title && rows.length > top) { FULL.push({ title, sub, rows }); return bars(rows.slice(0, top), Math.max(...rows.map(r => r.n))) + `<button class="more" data-full="${FULL.length - 1}">Show all ${rows.length} (+${rows.length - top} more) ⤢</button>`; }
+  return bars(rows, Math.max(...rows.map(r => r.n)));
+}
+function bars(rows, max) {
   return rows.map(r => `<div class="row" title="${esc(r.tip || r.text || '')}"><span class="lab">${r.html ?? esc(r.text)}</span><span><span class="bar block" style="width:${Math.max(3, r.n / max * 100)}%"></span></span><span class="n">${nf(r.n)}</span></div>`).join('');
 }
 
@@ -130,18 +153,54 @@ function recent(D) {
       <td class="py-1 text-right tabular-nums font-semibold">${r.views}</td></tr>`;
   }).join('')}</tbody></table>` : '<div class="muted text-[13px] py-1">No visits yet</div>';
 }
+// What each source looks for: one card per source, its most viewed teams, players, matches, pages and sections.
+const pl = (n, w) => `${nf(n)} ${w}${n === 1 ? '' : 's'}`;
+const KIND = { team: 'Team', player: 'Player', match: 'Match' };
+function lookLabel(r) {
+  const m = /^(team|player|match):/.exec(r.key || ''), kind = m ? KIND[m[1]] : 'Page';
+  if (r.k === 's') return { html: `<span class="text-zinc-400">↳ ${esc(r.nav || '')} ›</span> ${esc(r.title)}`, text: `Section: ${r.nav} › ${r.title}` };
+  const t = kind === 'Team' ? r.key.slice(5) : (r.title || r.key);
+  return { html: `<span class="text-zinc-400 text-[11px] uppercase tracking-wide">${kind}</span> ${esc(t)}`, text: `${kind}: ${t}` };
+}
+function srcLook(D) {
+  const act = D.srcAct || [], by = new Map();
+  for (const r of D.srcLook || []) { if (!by.has(r.s)) by.set(r.s, []); by.get(r.s).push({ ...lookLabel(r), n: r.n, tip: `${r.u} visit${r.u === 1 ? '' : 's'}` }); }
+  $('#srclook').innerHTML = act.length ? act.map(a => `<div class="card"><h3><span class="truncate">${esc(a.s)}</span><span class="font-normal text-zinc-500 whitespace-nowrap">${pl(a.u, 'visit')} · ${nf(a.n)} act.</span></h3>
+    <div class="body">${list(by.get(a.s) || [], 'Nothing yet', a.s + ' · what they look for', `${pl(a.u, 'visit')} · ${pl(a.v, 'page view')} · ${pl(a.n - a.v, 'section')} opened`)}</div></div>`).join('')
+    : '<div class="muted text-[13px] py-1">No visits yet</div>';
+}
 function lists(D) {
   const P = D.pages, pick = pre => P.filter(p => p.key && p.key.startsWith(pre));
-  $('#teams').innerHTML = list(pick('team:').map(p => ({ text: p.key.slice(5), n: p.n, tip: `${p.u} visits` })));
-  $('#players').innerHTML = list(pick('player:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })));
-  $('#matches').innerHTML = list(pick('match:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })));
+  FULL.length = 0;
+  $('#teams').innerHTML = list(pick('team:').map(p => ({ text: p.key.slice(5), n: p.n, tip: `${p.u} visits` })), undefined, 'Teams', 'page views');
+  $('#players').innerHTML = list(pick('player:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })), undefined, 'Players', 'page views');
+  $('#matches').innerHTML = list(pick('match:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })), undefined, 'Matches', 'page views');
   const other = P.filter(p => !/^(team|player|match):/.test(p.key || ''));
-  $('#pages').innerHTML = `<div class="sub">Pages</div>${list(other.map(p => ({ text: p.title || p.key, n: p.n, tip: p.key })))}<div class="sub">Sections</div>${list(D.secs.map(s => ({ html: `<span class="text-zinc-400">${esc(s.nav)} ›</span> ${esc(s.title)}`, text: `${s.nav} › ${s.title}`, n: s.n })))}`;
-  $('#countries').innerHTML = list(D.countries.map(c => ({ html: country(c.c), text: c.c ? REG.of(c.c) : 'VPN / unknown', n: c.n, tip: `${c.u} visitors` })));
-  $('#sources').innerHTML = list(D.sources.map(s => ({ text: s.s, n: s.n })));
-  $('#entries').innerHTML = list(D.entries.map(e => ({ text: shortUrl(e.e), n: e.n, tip: e.e })));
+  $('#pages').innerHTML = `<div class="sub">Pages</div>${list(other.map(p => ({ text: p.title || p.key, n: p.n, tip: p.key })), undefined, 'Stats pages', 'page views')}<div class="sub">Sections</div>${list(D.secs.map(s => ({ html: `<span class="text-zinc-400">${esc(s.nav)} ›</span> ${esc(s.title)}`, text: `${s.nav} › ${s.title}`, n: s.n })), undefined, 'Sections', 'times opened')}`;
+  $('#countries').innerHTML = list(D.countries.map(c => ({ html: country(c.c), text: c.c ? REG.of(c.c) : 'VPN / unknown', n: c.n, tip: `${c.u} visitors` })), undefined, 'Countries', 'visits');
+  const act = D.srcAct || [];
+  $('#sources').innerHTML = list(act.map(s => ({ html: `${esc(s.s)} <span class="text-zinc-400 text-[11px]">${nf(s.u)} visit${s.u === 1 ? '' : 's'}</span>`, text: s.s, n: s.n, tip: `${s.u} visits · ${s.v} page views · ${s.n - s.v} sections opened` })), undefined, 'Came from · activities per source', 'activities = page views + opened sections');
+  $('#entries').innerHTML = list(D.entries.map(e => ({ text: shortUrl(e.e), n: e.n, tip: e.e })), undefined, 'Entry links', 'visits');
+  srcLook(D);
   $('#devices').innerHTML = `<div class="sub">Device</div>${list(D.devs.map(d => ({ text: d.k, n: d.n })))}<div class="sub">System</div>${list(D.oss.map(d => ({ text: d.k, n: d.n })))}<div class="sub">Browser</div>${list(D.brs.map(d => ({ text: d.k, n: d.n })))}<div class="sub">Season viewed</div>${list(D.years.map(y => ({ text: y.y === 0 ? 'All seasons' : String(y.y ?? '?'), n: y.n })))}`;
 }
+
+// ---- popup with the full list ----
+let MCUR = null;
+function openFull(i) {
+  MCUR = FULL[i]; if (!MCUR) return;
+  $('#mtitle').textContent = MCUR.title; $('#mq').value = ''; drawFull();
+  $('#modal').showModal(); log('debug', `Show all: ${MCUR.title} (${MCUR.rows.length} rows)`);
+}
+function drawFull() {
+  const q = $('#mq').value.toLowerCase(), rows = MCUR.rows.filter(r => !q || String(r.text || '').toLowerCase().includes(q));
+  $('#msub').textContent = `${MCUR.sub ? MCUR.sub + ' · ' : ''}${rows.length} of ${MCUR.rows.length} rows`;
+  $('#mbody').innerHTML = rows.length ? bars(rows.map((r, i) => ({ ...r, html: `<span class="text-zinc-400 tabular-nums inline-block w-8">${MCUR.rows.indexOf(r) + 1}.</span>${r.html ?? esc(r.text)}` })), Math.max(...MCUR.rows.map(r => r.n))) : '<div class="muted py-2">No match</div>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-full]'); if (b) openFull(+b.dataset.full); });
+$('#mq').oninput = drawFull;
+$('#mclose').onclick = () => $('#modal').close();
+$('#modal').onclick = e => { if (e.target === $('#modal')) $('#modal').close(); };
 
 let days = localStorage.getItem('vcc-dash-days') || '30', D = null;
 async function load() {

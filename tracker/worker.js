@@ -97,11 +97,15 @@ async function collect(req, env, ip, ctx) {
 }
 
 // Where the visit came from: a tag in the link (?src=wa, utm_source=...) wins, then the referrer, then in-app browsers.
-// WhatsApp on iPhone sends no referrer, so only a tagged link (…/v2/?src=wa) is recognised there.
+// WhatsApp on iPhone sends no referrer, so only a tagged link (…/v2/?src=wa or …/v2/#/?src=wa) is recognised there.
+// The tag may sit before the hash or inside it (the v2 router's #/…?src=…).
 function source(entry, ref, ua) {
-  let q = new URLSearchParams(); try { q = new URL(entry).searchParams; } catch {}
-  const tag = (q.get('src') || q.get('utm_source') || q.get('ref') || '').toLowerCase().trim();
-  if (tag) return /^(wa|whatsapp|whats)/.test(tag) ? 'WhatsApp' : /^(fb|facebook)/.test(tag) ? 'Facebook' : /^(ig|insta)/.test(tag) ? 'Instagram' : tag.slice(0, 40);
+  let q = new URLSearchParams(), hq = new URLSearchParams();
+  try { const u = new URL(entry); q = u.searchParams; const i = u.hash.indexOf('?'); if (i >= 0) hq = new URLSearchParams(u.hash.slice(i + 1)); } catch {}
+  const get = k => q.get(k) || hq.get(k);
+  const tag = (get('src') || get('utm_source') || get('ref') || '').toLowerCase().trim();
+  if (tag) return /^(wa|whatsapp|whats)/.test(tag) ? 'WhatsApp' : /^(fb|facebook)/.test(tag) ? 'Facebook' : /^(ig|insta)/.test(tag) ? 'Instagram'
+    : /^(web|site|vcc)/.test(tag) ? 'VCC website' : /^(mail|e-?mail|nieuwsbrief|newsletter)/.test(tag) ? 'E-mail' : tag.slice(0, 40);
   let h = '', path = ''; try { const r = new URL(ref); h = r.hostname.replace(/^www\./, ''); path = r.pathname; } catch {}
   if (!h) return /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook' : /Instagram/.test(ua) ? 'Instagram' : 'Direct / no referrer';
   const map = [[/whatsapp|^wa\.me$/, 'WhatsApp'], [/facebook|^fb\.|messenger/, 'Facebook'], [/instagram/, 'Instagram'], [/^t\.co$|twitter|^x\.com$/, 'X'],
@@ -159,7 +163,7 @@ async function stats(env, daysArg) {
   if (days) { const d = new Date(Date.now() + 3600e3); d.setUTCHours(0, 0, 0, 0); since = d.getTime() - 3600e3 - (days - 1) * 864e5; }
   const all = async (sql, ...b) => (await env.DB.prepare(sql).bind(since, ...b).all()).results;
   const [kpi] = await all('SELECT count(*) visits, count(DISTINCT day || vid) visitors, coalesce(sum(views), 0) views, sum(vpn) vpn, coalesce(avg(last - ts), 0) dur FROM sess WHERE ts >= ?');
-  const [daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent] = await Promise.all([
+  const [daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, srcAct, srcLook] = await Promise.all([
     all('SELECT day, count(DISTINCT vid) visitors, count(*) visits, coalesce(sum(views), 0) views FROM sess WHERE ts >= ? GROUP BY day ORDER BY day'),
     all("SELECT key, nav, max(title) title, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 'v' AND ts >= ? GROUP BY key ORDER BY n DESC LIMIT 600"),
     all("SELECT nav, sec, max(title) title, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 's' AND ts >= ? GROUP BY nav, sec ORDER BY n DESC LIMIT 200"),
@@ -171,8 +175,12 @@ async function stats(env, daysArg) {
     all('SELECT os k, count(*) n FROM sess WHERE ts >= ? GROUP BY k ORDER BY n DESC'),
     all('SELECT br k, count(*) n FROM sess WHERE ts >= ? GROUP BY k ORDER BY n DESC'),
     all('SELECT sid, ts, last, views, country, vpn, asorg, src, ref, entry, dev, os, br, lang FROM sess WHERE ts >= ? ORDER BY ts DESC LIMIT 150'),
+    // activities (page views + opened sections) per source, and what each source looks at
+    all("SELECT coalesce(s.src, '?') s, count(*) n, sum(e.k = 'v') v, count(DISTINCT e.sid) u FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? GROUP BY 1 ORDER BY n DESC"),
+    all(`SELECT coalesce(s.src, '?') s, e.k, e.key, e.nav, e.sec, max(e.title) title, count(*) n, count(DISTINCT e.sid) u
+      FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? GROUP BY 1, e.k, e.key, e.nav, e.sec ORDER BY n DESC LIMIT 3000`),
   ]);
   const ids = recent.map(r => r.sid);
   const trail = ids.length ? (await env.DB.prepare(`SELECT sid, ts, k, title, sec FROM ev WHERE sid IN (${ids.map(() => '?').join(',')}) ORDER BY ts`).bind(...ids).all()).results : [];
-  return { days, since, now: Date.now(), kpi, daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, trail };
+  return { days, since, now: Date.now(), kpi, daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, trail, srcAct, srcLook };
 }

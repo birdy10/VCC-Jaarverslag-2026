@@ -49,6 +49,11 @@ await call(req('/t', { ip: '198.51.100.7', ua: UA.iphone, cf: { country: 'BE', t
 await call(req('/t', { ip: '185.1.1.1', cf: { country: 'US', timezone: 'America/New_York', asOrganization: 'M247 Europe SRL' }, body: ev('cccccc3333', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE, ref: 'https://www.google.com/' }) }));
 // visitor 4: home ISP abroad per IP but device clock in Amsterdam: time zone mismatch -> VPN
 await call(req('/t', { ip: '192.0.2.44', cf: { country: 'JP', timezone: 'Asia/Tokyo', asOrganization: 'Some Telecom' }, body: ev('dddddd4444', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE + '#/club', ref: '' }) }));
+// visitors 5-7: the tag inside the hash (#/?src=…), as in the links shared in WhatsApp, on the website and in mail
+await call(req('/t', { ip: '198.51.100.8', ua: UA.iphone, body: ev('gggggg7777', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE + '#/?src=wa', ref: '' }) }));
+await call(req('/t', { ip: '198.51.100.9', body: ev('hhhhhh8888', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE + '#/?src=website', ref: 'https://www.voorburgcc.nl/' }) }));
+for (let i = 0; i < 14; i++) await call(req('/t', { ip: '198.51.100.9', body: ev('hhhhhh8888', 'v', { key: 'player:' + (200 + i), nav: 'players', title: 'Player ' + i, y: 2026 }) }));
+await call(req('/t', { ip: '198.51.100.10', ua: UA.android, body: ev('iiiiii9999', 'v', { key: 'team:VCC 2', nav: 'teams', title: 'VCC 2', y: 2026, entry: BASE + '#/?src=mail', ref: '' }) }));
 // ignored: owner (IPv4, VPN, IPv6 in the /64), link-preview bot, junk
 for (const ip of ['77.171.164.235', '185.165.70.164', '2a02:a452:e4e4:0:1234:5678:9abc:def0'])
   await call(req('/t', { ip, body: ev('eeeeee5555', 'v', { key: 'club', title: 'own', entry: BASE }) }));
@@ -65,12 +70,16 @@ const html = await (await call(req('/dash', { ip: '77.171.164.235' }))).text();
 assert.match(html, /Visitors per day/);
 const S = await (await call(req('/api/stats?days=30', { ip: '2a02:a452:e4e4:0:78b9:a327:28f0:e6be' }))).json();
 
-assert.equal(S.kpi.visits, 4, 'owner, bot and junk visits not recorded');
-assert.equal(S.kpi.views, 5);
+assert.equal(S.kpi.visits, 7, 'owner, bot and junk visits not recorded');
+assert.equal(S.kpi.views, 5 + 3 + 14);
 const src = Object.fromEntries(S.sources.map(s => [s.s, s.n]));
-assert.deepEqual(src, { WhatsApp: 2, Google: 1, 'Direct / no referrer': 1 });
+assert.deepEqual(src, { WhatsApp: 3, Google: 1, 'Direct / no referrer': 1, 'VCC website': 1, 'E-mail': 1 });
+const act = Object.fromEntries(S.srcAct.map(s => [s.s, s.n]));
+assert.deepEqual(act, { 'VCC website': 15, WhatsApp: 5, Google: 1, 'Direct / no referrer': 1, 'E-mail': 1 }, 'activities per source (views + sections)');
+assert.equal(S.srcLook.filter(r => r.s === 'VCC website').length, 15, 'all items per source returned (dashboard shows top 10)');
+assert.ok(S.srcLook.find(r => r.s === 'WhatsApp' && r.k === 's' && r.title === 'Batting'));
 const cc = Object.fromEntries(S.countries.map(c => [c.c, c.n]));
-assert.deepEqual(cc, { NL: 1, BE: 1, '': 2 });
+assert.deepEqual(cc, { NL: 4, BE: 1, '': 2 });
 assert.equal(S.kpi.vpn, 2);
 assert.ok(S.pages.find(p => p.key === 'team:VCC 1'));
 assert.ok(S.pages.find(p => p.key === 'records:batting'));
