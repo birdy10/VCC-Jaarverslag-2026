@@ -44,7 +44,7 @@
 <header class="flex items-center gap-4 px-4 py-2 bg-vcc text-white shrink-0">
   <div class="flex items-center gap-2 font-bold whitespace-nowrap"><span class="grid place-items-center w-8 h-8 rounded bg-white text-vcc text-xs font-extrabold shadow-[inset_0_-3px_0_#cc0000]">VCC</span>Stats · Visitors</div>
   <nav id="tabs" class="flex gap-1 bg-white/10 rounded-lg p-1" role="tablist">
-    <button class="hchip" data-t="overview">Overview</button><button class="hchip" data-t="sources">Sources</button><button class="hchip" data-t="content">Content</button><button class="hchip" data-t="audience">Audience</button>
+    <button class="hchip" data-t="overview">Overview</button><button class="hchip" data-t="sources">Sources</button><button class="hchip" data-t="content">Content</button><button class="hchip" data-t="engagement">Engagement</button><button class="hchip" data-t="audience">Audience</button>
   </nav>
   <nav id="range" class="flex gap-1 bg-white/10 rounded-lg p-1 ml-auto" role="group">
     <button class="hchip" data-d="1">Today</button><button class="hchip" data-d="7">7 days</button><button class="hchip" data-d="30">30 days</button><button class="hchip" data-d="90">90 days</button><button class="hchip" data-d="all">All</button>
@@ -76,6 +76,16 @@
     <div class="panel"><h2>Stats pages</h2><div class="body" id="pages"></div></div>
     <div class="panel"><h2>Sections opened</h2><div class="body" id="secs"></div></div>
     <div class="panel col-span-2"><h2><span>Top content · all kinds</span><em>page views</em></h2><div class="body flex flex-col"><div class="legend mb-1" id="topallleg"></div><div class="flex-1 min-h-0" id="topall"></div></div></div>
+  </div>
+
+  <div class="tab" data-tab="engagement">
+    <div class="panel col-span-2"><h2><span>Blocks watched · time on screen</span><em>block ≥ half in view, tab visible</em></h2><div class="body flex flex-col"><div class="legend mb-1" id="blkleg"></div><div class="flex-1 min-h-0" id="blocks"></div></div></div>
+    <div class="panel"><h2><span>Scroll depth</span><em>page views</em></h2><div class="body" id="scroll"></div></div>
+    <div class="panel"><h2><span>Scroll depth per page type</span><em>average</em></h2><div class="body" id="scrollnav"></div></div>
+    <div class="panel"><h2><span>In-page links clicked</span><em>clicks</em></h2><div class="body" id="links"></div></div>
+    <div class="panel"><h2><span>Tabs opened</span><em>clicks</em></h2><div class="body" id="tabsopen"></div></div>
+    <div class="panel"><h2><span>Filters used</span><em>clicks</em></h2><div class="body" id="filters"></div></div>
+    <div class="panel"><h2><span>Interactions</span></h2><div class="body" id="inter"></div></div>
   </div>
 
   <div class="tab" data-tab="audience">
@@ -147,6 +157,16 @@ const country = c => !c ? '<span class="muted">VPN / unknown</span>' : `${flag(c
 const shortUrl = u => { try { const x = new URL(u); return decodeURIComponent((x.pathname.replace(/^\/VCC-Jaarverslag-2026/, '') + x.search + x.hash)) || '/'; } catch { return u || '?'; } };
 const ago = ms => { const s = (Date.now() - ms) / 1000; return s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }); };
 const dur = ms => ms < 60e3 ? `${Math.round(ms / 1000)}s` : `${Math.floor(ms / 60e3)}m ${Math.round(ms % 60e3 / 1000)}s`;
+const fmtMs = ms => { const s = Math.round((ms || 0) / 1000); return s < 60 ? s + 's' : s < 3600 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}m`; };
+// page types (nav) in fixed order
+const NAVS = ['club', 'teams', 'players', 'matches', 'records', 'standings', 'travel', 'history'];
+const navC = n => NAVS.includes(n) ? CAT[NAVS.indexOf(n)] : OTHER;
+const navL = n => n ? n[0].toUpperCase() + n.slice(1) : '?';
+// what an in-page link points to
+const linkKind = h => /^https?:/.test(h) ? 'External' : /^#\/player\//.test(h) ? 'Player' : /^#\/team\//.test(h) ? 'Team' : /^#\/match\//.test(h) ? 'Match' : /^#\//.test(h) ? 'Page' : 'Section';
+const linkC = k => k === 'External' ? OTHER : kindC(k);
+const FGRP = ['Season', 'Teams', 'Competitions', 'Result', 'Ground', 'VCC batted', 'Performances by', 'Month'];
+const fgrpC = g => { g = g === 'Team' ? 'Teams' : g; return FGRP.includes(g) ? CAT[FGRP.indexOf(g)] : OTHER; };
 const kindOf = (key, k) => k === 's' ? 'Section' : ({ team: 'Team', player: 'Player', match: 'Match' })[(/^(team|player|match):/.exec(key || '') || [])[1]] || 'Page';
 const dot = c => `<i class="sw" style="background:${c}"></i>`;
 const legend = (el, items) => { el.innerHTML = items.map(([l, c]) => `<span>${dot(c)}${esc(l)}</span>`).join(''); };
@@ -167,7 +187,7 @@ document.addEventListener('mousemove', e => {
 function rowHtml(r, max, pre = '') {
   const segs = r.segs || [{ n: r.n, c: r.c || CAT[0] }];
   const tipTxt = r.tip ?? `${esc(r.text)}: ${nf(r.n)}`;
-  return `<div class="row" data-tip="${esc(tipTxt)}"><span class="lab">${pre}${r.html ?? esc(r.text)}</span><span class="track" style="width:${Math.max(2, r.n / max * 100)}%">${segs.filter(s => s.n > 0).map(s => `<i class="seg" style="flex:${s.n};background:${s.c}"></i>`).join('')}</span><span class="n">${nf(r.n)}</span></div>`;
+  return `<div class="row" data-tip="${esc(tipTxt)}"><span class="lab">${pre}${r.html ?? esc(r.text)}</span><span class="track" style="width:${Math.max(2, r.n / max * 100)}%">${segs.filter(s => s.n > 0).map(s => `<i class="seg" style="flex:${s.n};background:${s.c}"></i>`).join('')}</span><span class="n">${r.nl ?? nf(r.n)}</span></div>`;
 }
 // Fill an element with the top 10 rows (fewer only if the panel is too short); the rest opens in the popup.
 const FULL = [];
@@ -253,11 +273,43 @@ function recent(D) {
   FULL.push({ title: 'Latest visits', sub: 'click a visit for its path', html: D.recent.map(vrow), rowH: 31, text: D.recent.map(r => `${r.src} ${r.country} ${r.entry}`) });
   el.innerHTML = D.recent.slice(0, fit).map(vrow).join('') + (D.recent.length > fit ? `<button class="more mt-1" data-full="${FULL.length - 1}">Show all ${D.recent.length} ⤢</button>` : '');
 }
-function openVisit(sid) {
-  const r = D.recent.find(x => x.sid === sid); if (!r) return;
-  const ev = TR.get(sid) || [];
-  const rows = ev.map((e, i) => `<div class="row" style="grid-template-columns:70px minmax(0,1fr)"><span class="text-zinc-400 tabular-nums">${new Date(e.ts).toLocaleTimeString('en-GB')}</span><span class="lab">${e.k === 'v' ? `${dot(kindC('Page'))} ${esc(e.title)}` : `<span class="text-zinc-400">↳ ${esc(e.title)}</span>`}</span></div>`);
-  showModal({ title: `Visit · ${r.src || '?'} · ${new Date(r.ts).toLocaleString('en-GB')}`, sub: `${r.country ? REG.of(r.country) : 'VPN / unknown'} · ${r.dev} · ${r.br} · ${pl(r.views, 'page view')}${r.ref ? ' · referrer ' + r.ref : ''}`, html: rows.length ? rows : ['<div class="muted">No pages</div>'], rowH: 29, text: ev.map(e => e.title) });
+// A visit's timeline: per page view the scroll depth, the blocks on screen (time), then sections, links, tabs and filters in order.
+async function openVisit(sid) {
+  const r0 = D.recent.find(x => x.sid === sid) || {};
+  showModal({ title: 'Visit · loading…', sub: '', html: ['<div class="muted">Loading…</div>'], rowH: 29 });
+  let V; try { V = await (await fetch('api/visit?sid=' + encodeURIComponent(sid), { cache: 'no-store' })).json(); if (V.error) throw new Error(V.error); }
+  catch (e) { log('error', 'Visit load failed: ' + e.message); return showModal({ title: 'Visit', sub: 'could not load', html: ['<div class="muted">' + esc(e.message) + '</div>'], rowH: 29 }); }
+  const r = V.sess || r0, segs = [], last = new Map(); let cur = null;
+  for (const e of V.ev) {
+    if (e.k === 'v') { cur = { v: e, blocks: new Map(), depth: 0, acts: [] }; segs.push(cur); last.set(e.key, cur); continue; }
+    const g = last.get(e.key) || cur; if (!g) continue;
+    if (e.k === 'b') g.blocks.set(e.blk, (g.blocks.get(e.blk) || 0) + (e.ms || 0));
+    else if (e.k === 'd') g.depth = Math.max(g.depth, e.pct || 0);
+    else g.acts.push(e);
+  }
+  const maxMs = Math.max(1, ...segs.flatMap(g => [...g.blocks.values()]));
+  const T = ms => `<span class="text-zinc-400 tabular-nums">${new Date(ms).toLocaleTimeString('en-GB')}</span>`;
+  const line = (time, lab, bar, val, cls = '') => `<div class="row ${cls}" style="grid-template-columns:64px minmax(0,1fr) minmax(60px,26%) 64px"><span>${time}</span><span class="lab">${lab}</span><span>${bar}</span><span class="n">${val}</span></div>`;
+  const tag = (t, c) => `<span class="inline-block text-[10px] font-bold uppercase tracking-wide px-1.5 rounded text-white mr-1.5" style="background:${c}">${t}</span>`;
+  const bar = (n, max, c) => `<span class="track" style="width:${Math.max(2, n / max * 100)}%"><i class="seg" style="flex:1;background:${c}"></i></span>`;
+  const rows = [], texts = [];
+  for (const g of segs) {
+    const kind = kindOf(g.v.key, 'v'), onScreen = [...g.blocks.values()].reduce((a, n) => a + n, 0);
+    rows.push(line(T(g.v.ts), `${tag(kind, kindC(kind))}<b>${esc(g.v.title)}</b> <span class="text-zinc-400 text-[11px]">${esc(navL(g.v.nav))}${g.v.y ? ' · ' + (g.v.y === 0 ? 'all seasons' : g.v.y) : ''}${onScreen ? ' · ' + fmtMs(onScreen) + ' on blocks' : ''}</span>`,
+      g.depth ? bar(g.depth, 100, CAT[2]) : '', g.depth ? g.depth + '% read' : '', 'bg-zinc-50 font-semibold')); texts.push(g.v.title);
+    for (const [blk, ms] of [...g.blocks].sort((x, y) => y[1] - x[1])) { rows.push(line('', `<span class="pl-4">${tag('Block', navC(g.v.nav))}${esc(blk)}</span>`, bar(ms, maxMs, navC(g.v.nav)), fmtMs(ms))); texts.push(g.v.title + ' ' + blk); }
+    for (const e of g.acts) {
+      const lab = e.k === 's' ? `${tag('Section', kindC('Section'))}${esc(e.title)}`
+        : e.k === 'l' ? `${tag('Link', linkC(linkKind(e.sec || '')))}${esc(e.title || '')} <span class="text-zinc-400">→ ${esc(e.sec || '')}${e.blk ? ' · in ' + esc(e.blk) : ''}</span>`
+        : e.k === 't' ? `${tag('Tab', CAT[1])}${esc(e.title || e.sec)}${e.blk ? ` <span class="text-zinc-400">in ${esc(e.blk)}</span>` : ''}`
+        : e.k === 'f' ? `${tag('Filter', fgrpC(e.sec))}${esc(e.title)}` : esc(e.k + ' ' + (e.title || ''));
+      rows.push(line(T(e.ts), `<span class="pl-4">${lab}</span>`, '', '')); texts.push(g.v.title + ' ' + (e.title || '') + ' ' + (e.sec || ''));
+    }
+  }
+  const tot = V.ev.filter(e => e.k === 'b').reduce((a, e) => a + (e.ms || 0), 0);
+  showModal({ title: `Visit · ${r.src || '?'} · ${new Date(r.ts).toLocaleString('en-GB')}`,
+    sub: `${r.country ? REG.of(r.country) : 'VPN / unknown'} · ${r.dev || ''} · ${r.br || ''} · ${pl(segs.length, 'page')} · ${fmtMs(tot)} on blocks${r.ref ? ' · referrer ' + r.ref : ''}`,
+    html: rows.length ? rows : ['<div class="muted">No pages</div>'], text: texts, rowH: 29 });
 }
 // Top items, each bar split by source
 function topBySource(D) {
@@ -314,6 +366,25 @@ function content(D) {
   donut($('#kinddonut'), [...KINDS.slice(0, 4).map(k => ({ l: k, n: sum(k), c: kindC(k) })), { l: 'Section', n: D.secs.reduce((a, s) => a + s.n, 0), c: kindC('Section') }].filter(i => i.n), { unit: 'activities' });
   legend($('#topallleg'), KINDS.slice(0, 4).map(k => [k, kindC(k)]));
   list($('#topall'), P.map(p => { const k = kindOf(p.key, 'v'), t = k === 'Team' ? p.key.slice(5) : (p.title || p.key); return { html: `<span class="text-zinc-400 text-[10px] uppercase tracking-wide">${k}</span> ${esc(t)}`, text: `${k}: ${t}`, n: p.n, c: kindC(k), tip: `<b>${esc(t)}</b> · ${k}<br>${pl(p.n, 'page view')} · ${pl(p.u, 'visit')}` }; }), { title: 'Top content · all kinds', sub: 'page views' });
+}
+
+// ---- render: engagement (colour = page type, link target, or filter group) ----
+function engagement(D) {
+  const B = D.blocks;
+  legend($('#blkleg'), NAVS.filter(n => B.some(b => b.nav === n)).map(n => [navL(n), navC(n)]));
+  list($('#blocks'), B.map(b => ({ html: `<span class="text-zinc-400 text-[10px] uppercase tracking-wide">${esc(navL(b.nav))}</span> ${esc(b.blk)}`, text: `${navL(b.nav)}: ${b.blk}`, n: b.ms, nl: fmtMs(b.ms), c: navC(b.nav),
+    tip: `<b>${esc(b.blk)}</b> · ${esc(navL(b.nav))}<br>${fmtMs(b.ms)} on screen · ${pl(b.u, 'visit')} · ${pl(b.pv, 'page view')}<br>average ${fmtMs(b.ms / Math.max(1, b.pv))} per page view` })), { title: 'Blocks watched · time on screen', sub: 'total time at least half in view' });
+  const SD = ['<25%', '25–50%', '50–75%', '75–95%', 'to the end'];
+  columns($('#scroll'), SD.map((l, i) => ({ l, n: (D.scroll.find(r => r.b === i + 1) || {}).n || 0 })), CAT[2], 'page views');
+  list($('#scrollnav'), D.scrollNav.map(r => ({ text: navL(r.nav), n: r.p, nl: r.p + '%', c: navC(r.nav), tip: `${esc(navL(r.nav))}: ${r.p}% on average · ${pl(r.n, 'page view')}` })), { title: 'Scroll depth per page type', sub: 'average' });
+  const lk = D.links.map(l => ({ ...l, kind: linkKind(l.sec || '') }));
+  list($('#links'), lk.map(l => ({ html: `<span class="text-zinc-400 text-[10px] uppercase tracking-wide">${l.kind}</span> ${esc(l.title || l.sec)}`, text: `${l.kind}: ${l.title} ${l.sec}`, n: l.n, c: linkC(l.kind),
+    tip: `<b>${esc(l.title || '')}</b> → ${esc(l.sec)}<br>from ${esc(navL(l.nav))}${l.blk ? ' › ' + esc(l.blk) : ''}<br>${pl(l.n, 'click')} · ${pl(l.u, 'visit')}` })), { title: 'In-page links clicked', sub: 'clicks · colour = what the link opens' });
+  list($('#tabsopen'), D.tabs.map(t => ({ html: `<span class="text-zinc-400">${esc(navL(t.nav))} ›</span> ${esc(t.title || t.sec)}`, text: `${navL(t.nav)} › ${t.title}`, n: t.n, c: navC(t.nav),
+    tip: `<b>${esc(t.title || '')}</b> (${esc(t.sec)}) on ${esc(navL(t.nav))}${t.blk ? ' › ' + esc(t.blk) : ''}<br>${pl(t.n, 'click')} · ${pl(t.u, 'visit')}` })), { title: 'Tabs opened', sub: 'clicks' });
+  list($('#filters'), D.filters.map(f => ({ text: f.title, n: f.n, c: fgrpC(f.sec), tip: `<b>${esc(f.title)}</b><br>${pl(f.n, 'click')} · ${pl(f.u, 'visit')}` })), { title: 'Filters used', sub: 'clicks · colour = filter group' });
+  const toc = lk.filter(l => l.kind === 'Section').reduce((a, l) => a + l.n, 0), nav = lk.reduce((a, l) => a + l.n, 0) - toc;
+  donut($('#inter'), [{ l: 'Links to pages', n: nav, c: CAT[0] }, { l: 'Jumps within page', n: toc, c: CAT[4] }, { l: 'Tabs', n: D.tabs.reduce((a, t) => a + t.n, 0), c: CAT[1] }, { l: 'Filters', n: D.filters.reduce((a, f) => a + f.n, 0), c: CAT[3] }].filter(i => i.n), { unit: 'clicks' });
 }
 
 // ---- render: audience ----
@@ -385,11 +456,12 @@ async function load() {
 }
 function draw() {
   if (!D) return; FULL.length = 0; kpis(D);
-  for (const k of ['dailySrc', 'heat', 'depth', 'durs', 'srcAct', 'srcLook']) D[k] = D[k] || [];
+  for (const k of ['dailySrc', 'heat', 'depth', 'durs', 'srcAct', 'srcLook', 'blocks', 'scroll', 'scrollNav', 'links', 'tabs', 'filters']) D[k] = D[k] || [];
   try {
     if (tab === 'overview') { daily(D); srcDonut(D); recent(D); topBySource(D); }
     if (tab === 'sources') sources(D);
     if (tab === 'content') content(D);
+    if (tab === 'engagement') engagement(D);
     if (tab === 'audience') audience(D);
   } catch (e) { log('error', `Draw ${tab}: ${e.stack || e.message}`); }
 }

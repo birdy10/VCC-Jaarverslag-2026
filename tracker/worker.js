@@ -2,6 +2,9 @@
 //   POST /t          an event from the v2 page (sendBeacon, text/plain, so no CORS preflight)
 //   GET  /dash       the dashboard           } only for the owner's IP addresses (OWNER_IPS);
 //   GET  /api/stats  its data (?days=N|all)  } everyone else gets a plain 404
+//   GET  /api/visit  one visit, every event (?sid=…)  }
+// Events: v page view · s section reached · b blocks on screen with their time (ms) + scroll depth (pct) ·
+//         l link clicked · t tab opened · f filter used (blk = the block it was in)
 // Privacy: no cookies, nothing stored on the device, no IP addresses stored. A visitor is a hash of
 // IP + browser + a daily salt (Plausible-style), so the same person counts once per day and can't be followed
 // across days. Country comes from Cloudflare; when the network looks like a VPN, proxy, hosting provider or Tor,
@@ -30,6 +33,7 @@ export default {
       if (!owner) return new Response('Not found', { status: 404 });
       if (url.pathname === '/dash' || url.pathname === '/') return new Response(DASH, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
       if (url.pathname === '/api/stats') return json(await stats(env, url.searchParams.get('days')));
+      if (url.pathname === '/api/visit') return json(await visit(env, url.searchParams.get('sid') || ''));
       return new Response('Not found', { status: 404 });
     } catch (e) {
       return owner ? json({ error: String(e && e.stack || e) }, 500) : new Response(null, { status: 204, headers: cors() });
@@ -52,7 +56,9 @@ function schema(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS ev_ts ON ev(ts)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS ev_sid ON ev(sid)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)'),
-  ]).catch(e => { ready = null; throw e; }));
+  ]).then(async () => { // columns added later: ignore "duplicate column"
+    for (const c of ['ms INTEGER', 'blk TEXT', 'pct INTEGER']) await env.DB.prepare('ALTER TABLE ev ADD COLUMN ' + c).run().catch(() => {});
+  }).catch(e => { ready = null; throw e; }));
 }
 async function salt(env) {
   const r = await env.DB.prepare("SELECT v FROM meta WHERE k='salt'").first();
@@ -70,9 +76,9 @@ async function sha(s) {
 async function collect(req, env, ip, ctx) {
   const ua = req.headers.get('user-agent') || '';
   if (!ua || BOT_UA.test(ua)) return;
-  const raw = await req.text(); if (raw.length > 4000) return;
+  const raw = await req.text(); if (raw.length > 12000) return;
   let d; try { d = JSON.parse(raw); } catch { return; }
-  if (!d || typeof d.sid !== 'string' || !/^[a-z0-9]{6,16}$/.test(d.sid) || !['v', 's'].includes(d.k)) return;
+  if (!d || typeof d.sid !== 'string' || !/^[a-z0-9]{6,16}$/.test(d.sid) || !['v', 's', 'b', 'l', 't', 'f'].includes(d.k)) return;
   await schema(env);
   const now = Date.now(), day = new Date(now + 3600e3).toISOString().slice(0, 10); // ~Amsterdam day
   const cf = req.cf || {}, org = cf.asOrganization || '';
@@ -81,14 +87,18 @@ async function collect(req, env, ip, ctx) {
   const vid = await sha(`${await salt(env)}|${day}|${ip}|${ua}`);
   const u = parseUA(ua), entry = cut(d.entry, 500), ref = cut(d.ref, 300);
   const src = d.entry ? source(entry, ref, ua) : null;
+  const y = Number.isInteger(d.y) ? d.y : null, ins = (k, o) => env.DB.prepare('INSERT INTO ev (ts, sid, k, key, nav, title, sec, y, ms, blk, pct) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(now, d.sid, k, cut(d.key, 120), cut(d.nav, 20), cut(o.title, 120), cut(o.sec, 120), y, Number.isFinite(o.ms) ? Math.min(Math.round(o.ms), 36e5) : null, cut(o.blk, 100), Number.isFinite(o.pct) ? Math.max(0, Math.min(100, Math.round(o.pct))) : null);
+  // b: one row per block (k 'b', ms) and one for the scroll depth (k 'd', pct)
+  const evs = d.k === 'b' ? [...(Array.isArray(d.blocks) ? d.blocks.slice(0, 40) : []).filter(b => b && b.blk && b.ms > 0).map(b => ins('b', { title: d.title, sec: b.sec, blk: b.blk, ms: +b.ms })),
+    ...(Number.isFinite(d.pct) && d.pct > 0 ? [ins('d', { title: d.title, pct: d.pct })] : [])] : [ins(d.k, d)];
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO sess (sid, ts, last, day, vid, views, country, vpn, asorg, src, ref, entry, dev, os, br, lang)
       VALUES (?1, ?2, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
       ON CONFLICT(sid) DO UPDATE SET last = ?2, views = views + ?5,
         src = coalesce(src, excluded.src), ref = coalesce(ref, excluded.ref), entry = coalesce(entry, excluded.entry)`)
       .bind(d.sid, now, day, vid, d.k === 'v' ? 1 : 0, country, vpn ? 1 : 0, cut(org, 80), src, ref, entry, u.dev, u.os, u.br, cut(d.lang, 20)),
-    env.DB.prepare('INSERT INTO ev (ts, sid, k, key, nav, title, sec, y) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(now, d.sid, d.k, cut(d.key, 120), cut(d.nav, 20), cut(d.title, 120), cut(d.sec, 80), Number.isInteger(d.y) ? d.y : null),
+    ...evs,
   ]);
   if (Math.random() < 0.01) ctx.waitUntil(env.DB.batch([
     env.DB.prepare('DELETE FROM ev WHERE ts < ?').bind(now - KEEP_DAYS * 864e5),
@@ -163,7 +173,7 @@ async function stats(env, daysArg) {
   if (days) { const d = new Date(Date.now() + 3600e3); d.setUTCHours(0, 0, 0, 0); since = d.getTime() - 3600e3 - (days - 1) * 864e5; }
   const all = async (sql, ...b) => (await env.DB.prepare(sql).bind(since, ...b).all()).results;
   const [kpi] = await all('SELECT count(*) visits, count(DISTINCT day || vid) visitors, coalesce(sum(views), 0) views, sum(vpn) vpn, coalesce(avg(last - ts), 0) dur FROM sess WHERE ts >= ?');
-  const [daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, srcAct, srcLook, dailySrc, heat, depth, durs] = await Promise.all([
+  const [daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, srcAct, srcLook, dailySrc, heat, depth, durs, blocks, scroll, scrollNav, links, tabs, filters] = await Promise.all([
     all('SELECT day, count(DISTINCT vid) visitors, count(*) visits, coalesce(sum(views), 0) views FROM sess WHERE ts >= ? GROUP BY day ORDER BY day'),
     all("SELECT key, nav, max(title) title, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 'v' AND ts >= ? GROUP BY key ORDER BY n DESC LIMIT 600"),
     all("SELECT nav, sec, max(title) title, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 's' AND ts >= ? GROUP BY nav, sec ORDER BY n DESC LIMIT 200"),
@@ -176,16 +186,32 @@ async function stats(env, daysArg) {
     all('SELECT br k, count(*) n FROM sess WHERE ts >= ? GROUP BY k ORDER BY n DESC'),
     all('SELECT sid, ts, last, views, country, vpn, asorg, src, ref, entry, dev, os, br, lang FROM sess WHERE ts >= ? ORDER BY ts DESC LIMIT 150'),
     // activities (page views + opened sections) per source, and what each source looks at
-    all("SELECT coalesce(s.src, '?') s, count(*) n, sum(e.k = 'v') v, count(DISTINCT e.sid) u FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? GROUP BY 1 ORDER BY n DESC"),
+    all("SELECT coalesce(s.src, '?') s, count(*) n, sum(e.k = 'v') v, count(DISTINCT e.sid) u FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? AND e.k IN ('v', 's') GROUP BY 1 ORDER BY n DESC"),
     all(`SELECT coalesce(s.src, '?') s, e.k, e.key, e.nav, e.sec, max(e.title) title, count(*) n, count(DISTINCT e.sid) u
-      FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? GROUP BY 1, e.k, e.key, e.nav, e.sec ORDER BY n DESC LIMIT 3000`),
+      FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? AND e.k IN ('v', 's') GROUP BY 1, e.k, e.key, e.nav, e.sec ORDER BY n DESC LIMIT 3000`),
     all("SELECT day, coalesce(src, '?') s, count(*) n FROM sess WHERE ts >= ? GROUP BY day, s"),
     // weekday (0 = Sunday) x hour, ~Amsterdam time
-    all("SELECT cast(strftime('%w', ts / 1000 + 3600, 'unixepoch') AS INTEGER) d, cast(strftime('%H', ts / 1000 + 3600, 'unixepoch') AS INTEGER) h, count(*) n FROM ev WHERE ts >= ? GROUP BY d, h"),
+    all("SELECT cast(strftime('%w', ts / 1000 + 3600, 'unixepoch') AS INTEGER) d, cast(strftime('%H', ts / 1000 + 3600, 'unixepoch') AS INTEGER) h, count(*) n FROM ev WHERE ts >= ? AND k IN ('v', 's') GROUP BY d, h"),
     all("SELECT CASE WHEN views <= 1 THEN 1 WHEN views = 2 THEN 2 WHEN views <= 5 THEN 3 WHEN views <= 10 THEN 4 ELSE 5 END b, count(*) n FROM sess WHERE ts >= ? GROUP BY b"),
     all("SELECT CASE WHEN last - ts < 10e3 THEN 1 WHEN last - ts < 30e3 THEN 2 WHEN last - ts < 60e3 THEN 3 WHEN last - ts < 180e3 THEN 4 WHEN last - ts < 600e3 THEN 5 ELSE 6 END b, count(*) n FROM sess WHERE ts >= ? GROUP BY b"),
+    // engagement: blocks by time on screen, scroll depth per page view, in-page links, tabs, filters
+    all("SELECT nav, blk, sum(ms) ms, count(DISTINCT sid) u, count(DISTINCT sid || key) pv FROM ev WHERE k = 'b' AND ts >= ? GROUP BY nav, blk ORDER BY ms DESC LIMIT 400"),
+    all("SELECT CASE WHEN p < 25 THEN 1 WHEN p < 50 THEN 2 WHEN p < 75 THEN 3 WHEN p < 95 THEN 4 ELSE 5 END b, count(*) n FROM (SELECT max(pct) p FROM ev WHERE k = 'd' AND ts >= ? GROUP BY sid, key) GROUP BY b"),
+    all("SELECT nav, round(avg(p)) p, count(*) n FROM (SELECT nav, max(pct) p FROM ev WHERE k = 'd' AND ts >= ? GROUP BY sid, key) GROUP BY nav ORDER BY n DESC"),
+    all("SELECT max(title) title, sec, max(blk) blk, max(nav) nav, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 'l' AND ts >= ? GROUP BY sec ORDER BY n DESC LIMIT 400"),
+    all("SELECT nav, max(title) title, sec, max(blk) blk, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 't' AND ts >= ? GROUP BY nav, sec ORDER BY n DESC LIMIT 300"),
+    all("SELECT title, sec, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 'f' AND ts >= ? GROUP BY title ORDER BY n DESC LIMIT 300"),
   ]);
   const ids = recent.map(r => r.sid);
-  const trail = ids.length ? (await env.DB.prepare(`SELECT sid, ts, k, title, sec FROM ev WHERE sid IN (${ids.map(() => '?').join(',')}) ORDER BY ts`).bind(...ids).all()).results : [];
-  return { days, since, now: Date.now(), kpi, daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, trail, srcAct, srcLook, dailySrc, heat, depth, durs };
+  const trail = ids.length ? (await env.DB.prepare(`SELECT sid, ts, k, title, sec FROM ev WHERE k IN ('v', 's') AND sid IN (${ids.map(() => '?').join(',')}) ORDER BY ts`).bind(...ids).all()).results : [];
+  return { days, since, now: Date.now(), kpi, daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, trail, srcAct, srcLook, dailySrc, heat, depth, durs, blocks, scroll, scrollNav, links, tabs, filters };
+}
+
+// One visit, every event in order (the dashboard's visit popup)
+async function visit(env, sid) {
+  await schema(env);
+  if (!/^[a-z0-9]{6,16}$/.test(sid)) return { error: 'bad sid' };
+  const s = await env.DB.prepare('SELECT sid, ts, last, views, country, vpn, asorg, src, ref, entry, dev, os, br, lang FROM sess WHERE sid = ?').bind(sid).first();
+  const ev = (await env.DB.prepare('SELECT id, ts, k, key, nav, title, sec, y, ms, blk, pct FROM ev WHERE sid = ? ORDER BY id').bind(sid).all()).results;
+  return { sess: s, ev };
 }

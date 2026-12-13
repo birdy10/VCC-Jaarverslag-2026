@@ -1151,9 +1151,69 @@ function track(k, d) {
 }
 function trackView(R) {
   const key = R.key === 'records' ? 'records:' + (decodeURIComponent(hashPath()).split('/')[1] || '') : R.key, id = key + '|' + st.year;
-  if (id === TR.last) return; TR.last = id; TR.secs.clear();
-  track('v', { key, nav: R.nav, title: document.title.replace(/ · VCC Stats$/, ''), y: st.year });
+  if (id === TR.last) return;
+  flushBlocks(); TR.last = id; TR.secs.clear();
+  TR.page = { key, nav: R.nav, title: document.title.replace(/ · VCC Stats$/, ''), y: st.year };
+  track('v', TR.page);
 }
+
+// ---- attention: which blocks (cards with a chart or table) are on screen and for how long, and how far the page is scrolled.
+// A block counts while at least half of it is visible, or it fills at least half the screen, and the tab is in view.
+// Sent when the visitor leaves the page or the browser tab (as one 'b' event: blocks with >= 1.5 s, plus the scroll depth).
+const BW = { ms: new Map(), on: new Map(), depth: 0, obs: null };
+function blockName(c) {
+  const h = c.querySelector(':scope > h2 > span'), s = c.closest('section.sec');
+  const sec = s ? s.dataset.toc : '', t = (h ? h.textContent : '').trim();
+  if (t) return { sec: s ? s.id : '', blk: sec && sec !== t ? `${sec} › ${t}` : t };
+  const all = s ? [...s.querySelectorAll('.c')] : [], i = all.indexOf(c);
+  return { sec: s ? s.id : '', blk: (sec || 'Page top') + (all.length > 1 ? ` · block ${i + 1}` : '') };
+}
+// BW.on: blocks visible right now (id -> { t: since, sec, blk }); BW.ms: time collected (id -> { sec, blk, ms })
+function blockStop(id) {
+  const o = BW.on.get(id); if (!o) return; BW.on.delete(id);
+  const m = BW.ms.get(id) || { sec: o.sec, blk: o.blk, ms: 0 }; m.ms += Date.now() - o.t; BW.ms.set(id, m);
+}
+function blockSeen(c) { const r = c.getBoundingClientRect(), v = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)); return r.height > 0 && (v >= r.height * 0.5 || v >= innerHeight * 0.5); }
+function blockStart(c) { const id = c.dataset.bw; if (!BW.on.has(id) && document.visibilityState === 'visible') BW.on.set(id, { t: Date.now(), ...blockName(c) }); }
+function wireBlocks() { // after every render (a tab or filter re-renders the page): bank the running time, observe the new cards
+  if (!('IntersectionObserver' in window)) return;
+  [...BW.on.keys()].forEach(blockStop);
+  if (!BW.obs) BW.obs = new IntersectionObserver(es => es.forEach(e => {
+    const on = e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height >= innerHeight * 0.5);
+    if (on) blockStart(e.target); else blockStop(e.target.dataset.bw);
+  }), { threshold: [0, 0.25, 0.5, 0.75, 1] });
+  BW.obs.disconnect();
+  document.querySelectorAll('#main .c').forEach(c => { const { sec, blk } = blockName(c); c.dataset.bw = sec + '|' + blk; BW.obs.observe(c); });
+  scrollDepth(); // a page that fits the screen is read to the end without scrolling
+}
+function flushBlocks() {
+  if (!TR.page) return;
+  [...BW.on.keys()].forEach(blockStop);
+  const blocks = [...BW.ms.values()].filter(b => b.ms >= 1500).sort((x, y) => y.ms - x.ms).slice(0, 30).map(b => ({ sec: b.sec.slice(0, 60), blk: b.blk.slice(0, 90), ms: Math.round(b.ms) }));
+  if (blocks.length || BW.depth) track('b', { ...TR.page, blocks, pct: BW.depth });
+  BW.ms.clear(); BW.depth = 0;
+}
+const scrollDepth = () => { BW.depth = Math.max(BW.depth, Math.min(100, Math.round((scrollY + innerHeight) / document.documentElement.scrollHeight * 100))); };
+addEventListener('scroll', scrollDepth, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushBlocks();
+  else document.querySelectorAll('#main .c[data-bw]').forEach(c => { if (blockSeen(c)) blockStart(c); });
+});
+addEventListener('pagehide', flushBlocks);
+// ---- interactions: links inside the page ('l'), tabs ('t') and filters ('f'), with the block they were in
+document.addEventListener('click', e => {
+  const t = e.target; if (!t.closest || !TR.page) return;
+  const c = t.closest('.c'), blk = c ? blockName(c).blk.slice(0, 90) : (t.closest('#toc') ? 'On this page' : t.closest('#filters') ? 'Filters' : t.closest('#main') ? 'Page header' : '');
+  // chart marks (SVG links) have no text: use their label or tooltip
+  const txt = el => (el.textContent.trim() || el.getAttribute('aria-label') || el.getAttribute('title') || (el.dataset && el.dataset.tip) || (el.closest('[data-tip]') || el.querySelector('[data-tip]') || { dataset: {} }).dataset.tip || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const base = { key: TR.page.key, nav: TR.page.nav, y: st.year, blk };
+  const tab = t.closest('[data-ui]');
+  if (tab) return track('t', { ...base, sec: `${tab.dataset.ui}=${tab.dataset.v}`.slice(0, 80), title: txt(tab) });
+  const f = t.closest('[data-year],[data-scope],[data-f],[data-fm],[data-fall],[data-freset],[data-opp]');
+  if (f) { const g = f.closest('.sg'), gl = g && g.querySelector('.sl') ? g.querySelector('.sl').textContent.replace(/\s*[(·].*$/, '').trim() : 'Filter'; return track('f', { ...base, sec: gl.slice(0, 40), title: `${gl}: ${txt(f)}`.slice(0, 80) }); }
+  const a = t.closest('#main a[href], #toc a[href], #filters a[href], tr[data-href]');
+  if (a) { const href = a.getAttribute('href') || a.dataset.href.replace(/^#?/, '#'); return track('l', { ...base, sec: href.replace(/\?.*$/, '').slice(0, 120), title: txt(a.matches('tr') ? a.querySelector('td') || a : a) }); }
+}, true);
 function trackSec(id) {
   if (!id || TR.secs.has(id)) return; TR.secs.add(id);
   const el = document.getElementById(id);
@@ -1236,7 +1296,7 @@ async function render(keepScroll) {
   if (secEl) tocLock = Date.now() + 1500;
   if (secId && !secEl && !keepScroll) { secId = null; syncUrl(); }
   if (P.focus && !keepScroll && !secEl) { const el = document.getElementById(P.focus); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2200); } }
-  wireThumbs(); markToc();
+  wireThumbs(); markToc(); wireBlocks();
   for (const r of RCS) { RC = r; raceDraw(r.frames.length - 1); }
   if (P.after) P.after();
   if (document.getElementById('tmap-l')) initTravelMap(); else if (TV.map) { TV.map.remove(); TV.map = null; }

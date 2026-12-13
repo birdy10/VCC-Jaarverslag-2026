@@ -49,6 +49,11 @@ await call(req('/t', { ip: '198.51.100.7', ua: UA.iphone, cf: { country: 'BE', t
 await call(req('/t', { ip: '185.1.1.1', cf: { country: 'US', timezone: 'America/New_York', asOrganization: 'M247 Europe SRL' }, body: ev('cccccc3333', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE, ref: 'https://www.google.com/' }) }));
 // visitor 4: home ISP abroad per IP but device clock in Amsterdam: time zone mismatch -> VPN
 await call(req('/t', { ip: '192.0.2.44', cf: { country: 'JP', timezone: 'Asia/Tokyo', asOrganization: 'Some Telecom' }, body: ev('dddddd4444', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE + '#/club', ref: '' }) }));
+// visitor 1 again: blocks on screen + scroll depth, a link, a tab, a filter
+await call(req('/t', { ua: UA.android, body: ev('aaaaaa1111', 'b', { key: 'player:123', nav: 'players', title: 'Jan Jansen', y: 2026, pct: 80, blocks: [{ sec: 'bat', blk: 'Batting › Runs per season', ms: 12000 }, { sec: 'bowl', blk: 'Bowling › Wickets', ms: 4000 }] }) }));
+await call(req('/t', { ua: UA.android, body: ev('aaaaaa1111', 'l', { key: 'player:123', nav: 'players', title: 'VCC 1', sec: '#/team/VCC%201', blk: 'Batting › Runs per season', y: 2026 }) }));
+await call(req('/t', { ua: UA.android, body: ev('aaaaaa1111', 't', { key: 'player:123', nav: 'players', title: 'Bowling', sec: 'ptab=bowl', y: 2026 }) }));
+await call(req('/t', { ua: UA.android, body: ev('aaaaaa1111', 'f', { key: 'player:123', nav: 'players', title: 'Season: 2025', sec: 'Season', blk: 'Filters', y: 2026 }) }));
 // visitors 5-7: the tag inside the hash (#/?src=…), as in the links shared in WhatsApp, on the website and in mail
 await call(req('/t', { ip: '198.51.100.8', ua: UA.iphone, body: ev('gggggg7777', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE + '#/?src=wa', ref: '' }) }));
 await call(req('/t', { ip: '198.51.100.9', body: ev('hhhhhh8888', 'v', { key: 'club', nav: 'club', title: 'Club 2026', y: 2026, entry: BASE + '#/?src=website', ref: 'https://www.voorburgcc.nl/' }) }));
@@ -85,6 +90,13 @@ assert.equal(S.kpi.vpn, 2);
 assert.ok(S.pages.find(p => p.key === 'team:VCC 1'));
 assert.ok(S.pages.find(p => p.key === 'records:batting'));
 assert.equal(S.secs[0].title, 'Batting');
+assert.deepEqual(S.blocks.map(b => [b.nav, b.blk, b.ms]), [['players', 'Batting › Runs per season', 12000], ['players', 'Bowling › Wickets', 4000]]);
+assert.equal(S.scrollNav.find(r => r.nav === 'players').p, 80);
+assert.equal(S.links[0].sec, '#/team/VCC%201'); assert.equal(S.tabs[0].title, 'Bowling'); assert.equal(S.filters[0].title, 'Season: 2025');
+assert.equal(S.srcAct.find(r => r.s === 'WhatsApp').n, 5, 'engagement events are not counted as activities');
+const V = await (await call(req('/api/visit?sid=aaaaaa1111', { ip: '77.171.164.235' }))).json();
+assert.deepEqual(V.ev.map(e => e.k), ['v', 'v', 's', 'b', 'b', 'd', 'l', 't', 'f']);
+assert.equal((await call(req('/api/visit?sid=aaaaaa1111'))).status, 404, 'stranger must not see a visit');
 assert.equal(S.recent.find(x => x.sid === 'aaaaaa1111').entry, BASE + '#/team/VCC%201');
 assert.equal(S.trail.filter(e => e.sid === 'aaaaaa1111').length, 3);
 const ipCols = sql.prepare("SELECT count(*) n FROM sess WHERE entry LIKE '%203.0.113%' OR asorg LIKE '%203.0.113%' OR vid LIKE '%.%'").get().n;
