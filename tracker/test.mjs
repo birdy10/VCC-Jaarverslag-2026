@@ -67,9 +67,10 @@ assert.equal((await call(req('/api/stats'))).status, 404, 'stranger must not see
 assert.equal((await call(req('/api/stats', { ip: '2a02:a452:e4e5::1' }))).status, 404, 'other /64 must not pass');
 assert.equal((await call(req('/dash', { ip: '185.165.70.164' }))).status, 200);
 const html = await (await call(req('/dash', { ip: '77.171.164.235' }))).text();
-assert.match(html, /Visitors per day/);
+assert.match(html, /Visits per day/);
 const S = await (await call(req('/api/stats?days=30', { ip: '2a02:a452:e4e4:0:78b9:a327:28f0:e6be' }))).json();
 
+assert.ok(S.dailySrc.length && S.heat.length && S.depth.length && S.durs.length, "chart data present");
 assert.equal(S.kpi.visits, 7, 'owner, bot and junk visits not recorded');
 assert.equal(S.kpi.views, 5 + 3 + 14);
 const src = Object.fromEntries(S.sources.map(s => [s.s, s.n]));

@@ -163,7 +163,7 @@ async function stats(env, daysArg) {
   if (days) { const d = new Date(Date.now() + 3600e3); d.setUTCHours(0, 0, 0, 0); since = d.getTime() - 3600e3 - (days - 1) * 864e5; }
   const all = async (sql, ...b) => (await env.DB.prepare(sql).bind(since, ...b).all()).results;
   const [kpi] = await all('SELECT count(*) visits, count(DISTINCT day || vid) visitors, coalesce(sum(views), 0) views, sum(vpn) vpn, coalesce(avg(last - ts), 0) dur FROM sess WHERE ts >= ?');
-  const [daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, srcAct, srcLook] = await Promise.all([
+  const [daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, srcAct, srcLook, dailySrc, heat, depth, durs] = await Promise.all([
     all('SELECT day, count(DISTINCT vid) visitors, count(*) visits, coalesce(sum(views), 0) views FROM sess WHERE ts >= ? GROUP BY day ORDER BY day'),
     all("SELECT key, nav, max(title) title, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 'v' AND ts >= ? GROUP BY key ORDER BY n DESC LIMIT 600"),
     all("SELECT nav, sec, max(title) title, count(*) n, count(DISTINCT sid) u FROM ev WHERE k = 's' AND ts >= ? GROUP BY nav, sec ORDER BY n DESC LIMIT 200"),
@@ -179,8 +179,13 @@ async function stats(env, daysArg) {
     all("SELECT coalesce(s.src, '?') s, count(*) n, sum(e.k = 'v') v, count(DISTINCT e.sid) u FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? GROUP BY 1 ORDER BY n DESC"),
     all(`SELECT coalesce(s.src, '?') s, e.k, e.key, e.nav, e.sec, max(e.title) title, count(*) n, count(DISTINCT e.sid) u
       FROM ev e JOIN sess s ON s.sid = e.sid WHERE e.ts >= ? GROUP BY 1, e.k, e.key, e.nav, e.sec ORDER BY n DESC LIMIT 3000`),
+    all("SELECT day, coalesce(src, '?') s, count(*) n FROM sess WHERE ts >= ? GROUP BY day, s"),
+    // weekday (0 = Sunday) x hour, ~Amsterdam time
+    all("SELECT cast(strftime('%w', ts / 1000 + 3600, 'unixepoch') AS INTEGER) d, cast(strftime('%H', ts / 1000 + 3600, 'unixepoch') AS INTEGER) h, count(*) n FROM ev WHERE ts >= ? GROUP BY d, h"),
+    all("SELECT CASE WHEN views <= 1 THEN 1 WHEN views = 2 THEN 2 WHEN views <= 5 THEN 3 WHEN views <= 10 THEN 4 ELSE 5 END b, count(*) n FROM sess WHERE ts >= ? GROUP BY b"),
+    all("SELECT CASE WHEN last - ts < 10e3 THEN 1 WHEN last - ts < 30e3 THEN 2 WHEN last - ts < 60e3 THEN 3 WHEN last - ts < 180e3 THEN 4 WHEN last - ts < 600e3 THEN 5 ELSE 6 END b, count(*) n FROM sess WHERE ts >= ? GROUP BY b"),
   ]);
   const ids = recent.map(r => r.sid);
   const trail = ids.length ? (await env.DB.prepare(`SELECT sid, ts, k, title, sec FROM ev WHERE sid IN (${ids.map(() => '?').join(',')}) ORDER BY ts`).bind(...ids).all()).results : [];
-  return { days, since, now: Date.now(), kpi, daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, trail, srcAct, srcLook };
+  return { days, since, now: Date.now(), kpi, daily, pages, secs, years, countries, sources, entries, devs, oss, brs, recent, trail, srcAct, srcLook, dailySrc, heat, depth, durs };
 }

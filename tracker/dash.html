@@ -8,68 +8,96 @@
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style type="text/tailwindcss">
 @theme { --color-vcc: #003366; --color-vccred: #cc0000; --font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
-.panel { @apply bg-white rounded-lg border border-zinc-200 flex flex-col min-h-0 overflow-hidden; }
-.panel > h2 { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-500 px-3 pt-2.5 pb-1.5 flex justify-between gap-2 shrink-0; }
-.panel > .body { @apply overflow-auto px-3 pb-2 min-h-0 flex-1; }
-.row { @apply grid items-center gap-2 py-[3px] text-[13px]; grid-template-columns: minmax(0,1fr) 72px 34px; }
-.row .bar { @apply h-2 rounded-r bg-vcc/80; }
+* { scrollbar-width: none; }
+.panel { @apply bg-white rounded-lg border border-zinc-200 flex flex-col min-h-0 min-w-0 overflow-hidden; }
+.panel > h2 { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-500 px-3 pt-2.5 pb-1.5 flex justify-between items-center gap-2 shrink-0; }
+.panel > h2 em { @apply not-italic normal-case tracking-normal font-normal text-zinc-400; }
+.panel > .body { @apply overflow-hidden px-3 pb-2 min-h-0 flex-1 relative; }
+.row { @apply grid items-center gap-2 h-[22px] text-[13px]; grid-template-columns: minmax(0,1fr) minmax(48px,30%) 32px; }
 .row .lab { @apply truncate; }
 .row .n { @apply text-right tabular-nums font-semibold text-zinc-800; }
-.sub { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-2 mb-0.5; }
+.row .track { @apply flex h-2.5 gap-[2px]; }
+.row .seg { @apply h-full first:rounded-l-[2px] last:rounded-r-[4px]; }
 .chip { @apply px-2.5 py-1 rounded-md text-[13px] font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer; }
 .chip[aria-pressed=true] { @apply bg-vcc text-white hover:bg-vcc; }
-.kpi { @apply bg-white rounded-lg border border-zinc-200 px-3 py-2; }
-.kpi b { @apply block text-2xl font-bold tabular-nums text-zinc-900 leading-tight; }
+.hchip { @apply px-3 py-1 rounded-md text-[13px] font-semibold text-white/80 hover:bg-white/10 transition-colors cursor-pointer; }
+.hchip[aria-pressed=true] { @apply bg-white text-vcc hover:bg-white; }
+.kpi { @apply bg-white rounded-lg border border-zinc-200 px-3 py-1 flex items-baseline justify-between gap-2; }
+.kpi b { @apply block text-[20px] font-bold tabular-nums text-zinc-900 leading-tight; }
 .kpi span { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-500; }
 .muted { @apply text-zinc-400 italic; }
-.more { @apply mt-1 text-[12px] font-semibold text-vcc hover:underline cursor-pointer; }
-.card { @apply border border-zinc-200 rounded-md flex flex-col min-h-0 overflow-hidden; }
-.card > h3 { @apply text-[13px] font-bold px-2.5 pt-2 pb-1 shrink-0 flex justify-between gap-2; }
-.card > .body { @apply overflow-auto px-2.5 pb-2 min-h-0 flex-1; }
-#modal { @apply m-auto w-[96vw] max-w-none h-[92vh] max-h-none rounded-lg border border-zinc-200 p-0 shadow-2xl backdrop:bg-zinc-900/50; }
+.more { @apply h-5 text-[12px] font-semibold text-vcc hover:underline cursor-pointer; }
+.sw { @apply inline-block w-2.5 h-2.5 rounded-[3px] shrink-0; }
+.legend { @apply flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-zinc-600; }
+.legend span { @apply inline-flex items-center gap-1.5; }
+.tab { @apply hidden flex-1 min-h-0 grid-cols-4 gap-3; grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
+.tab.on { @apply grid; }
+#modal { @apply m-auto w-[96vw] max-w-none h-[92vh] max-h-none rounded-lg border border-zinc-200 p-0 shadow-2xl overflow-hidden backdrop:bg-zinc-900/50; }
 #modal[open] { @apply flex flex-col; }
-#modal .row { grid-template-columns: minmax(0,1fr) minmax(80px,35%) 56px; @apply text-[14px] py-1 border-b border-zinc-100; }
+#mbody { @apply grid gap-x-8 content-start; grid-auto-flow: column; }
+#mbody .row { @apply border-b border-zinc-100 h-7; grid-template-columns: minmax(0,1fr) minmax(60px,32%) 44px; }
+#tip { @apply fixed z-50 pointer-events-none bg-zinc-900 text-white text-[12px] rounded px-2 py-1 shadow-lg max-w-xs hidden; }
+.vrow { @apply grid items-center gap-2 h-[30px] text-[13px] border-t border-zinc-100 cursor-pointer hover:bg-zinc-50; grid-template-columns: 52px 118px 140px minmax(0,1fr) 30px; }
 </style>
 </head>
 <body class="bg-zinc-50 text-zinc-800 font-sans h-dvh overflow-hidden flex flex-col">
-<header class="flex items-center gap-4 px-4 py-2.5 bg-vcc text-white shrink-0">
-  <div class="flex items-center gap-2 font-bold"><span class="grid place-items-center w-8 h-8 rounded bg-white text-vcc text-xs font-extrabold shadow-[inset_0_-3px_0_#cc0000]">VCC</span>Stats · Visitors</div>
-  <nav id="range" class="flex gap-1 bg-white/10 rounded-lg p-1 ml-auto" role="group">
-    <button class="chip !text-white" data-d="1">Today</button><button class="chip !text-white" data-d="7">7 days</button><button class="chip !text-white" data-d="30">30 days</button><button class="chip !text-white" data-d="90">90 days</button><button class="chip !text-white" data-d="all">All</button>
+<header class="flex items-center gap-4 px-4 py-2 bg-vcc text-white shrink-0">
+  <div class="flex items-center gap-2 font-bold whitespace-nowrap"><span class="grid place-items-center w-8 h-8 rounded bg-white text-vcc text-xs font-extrabold shadow-[inset_0_-3px_0_#cc0000]">VCC</span>Stats · Visitors</div>
+  <nav id="tabs" class="flex gap-1 bg-white/10 rounded-lg p-1" role="tablist">
+    <button class="hchip" data-t="overview">Overview</button><button class="hchip" data-t="sources">Sources</button><button class="hchip" data-t="content">Content</button><button class="hchip" data-t="audience">Audience</button>
   </nav>
-  <button id="reload" class="chip !text-white bg-white/10" title="Reload">↻</button>
+  <nav id="range" class="flex gap-1 bg-white/10 rounded-lg p-1 ml-auto" role="group">
+    <button class="hchip" data-d="1">Today</button><button class="hchip" data-d="7">7 days</button><button class="hchip" data-d="30">30 days</button><button class="hchip" data-d="90">90 days</button><button class="hchip" data-d="all">All</button>
+  </nav>
+  <button id="reload" class="hchip bg-white/10" title="Reload">↻</button>
 </header>
 
-<main class="flex-1 min-h-0 grid gap-3 p-3" style="grid-template-rows:auto minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr)">
-  <section id="kpis" class="grid grid-cols-7 gap-3"></section>
-  <section class="grid grid-cols-4 gap-3 min-h-0">
-    <div class="panel col-span-2"><h2><span>Visitors per day</span><span id="dayhover" class="normal-case tracking-normal font-normal text-zinc-500"></span></h2><div class="body !overflow-hidden" id="daily"></div></div>
-    <div class="panel col-span-2"><h2>Latest visits</h2><div class="body" id="recent"></div></div>
-  </section>
-  <section class="grid grid-cols-4 gap-3 min-h-0">
+<section id="kpis" class="grid grid-cols-7 gap-3 px-3 pt-3 shrink-0"></section>
+
+<main class="flex-1 min-h-0 flex p-3">
+  <div class="tab" data-tab="overview">
+    <div class="panel col-span-3"><h2><span>Visits per day · by source</span><em id="dayhover"></em></h2><div class="body flex flex-col"><div class="legend mb-1" id="dailyleg"></div><div class="flex-1 min-h-0" id="daily"></div></div></div>
+    <div class="panel"><h2><span>Visits by source</span></h2><div class="body" id="srcdonut"></div></div>
+    <div class="panel col-span-2"><h2><span>Latest visits</span><em>click a visit for its path</em></h2><div class="body" id="recent"></div></div>
+    <div class="panel col-span-2"><h2><span>Top content · by source</span><em>activities</em></h2><div class="body flex flex-col"><div class="legend mb-1" id="topsrcleg"></div><div class="flex-1 min-h-0" id="topsrc"></div></div></div>
+  </div>
+
+  <div class="tab" data-tab="sources">
+    <div class="panel col-start-1 row-start-1"><h2><span>Activities per source</span><em>views + sections</em></h2><div class="body" id="srcact"></div></div>
+    <div class="panel col-start-1 row-start-2"><h2><span>Share of activities</span></h2><div class="body" id="srcshare"></div></div>
+    <div id="srccards" class="contents"></div>
+  </div>
+
+  <div class="tab" data-tab="content">
     <div class="panel"><h2>Teams</h2><div class="body" id="teams"></div></div>
     <div class="panel"><h2>Players</h2><div class="body" id="players"></div></div>
     <div class="panel"><h2>Matches</h2><div class="body" id="matches"></div></div>
-    <div class="panel"><h2>Stats pages &amp; sections</h2><div class="body" id="pages"></div></div>
-  </section>
-  <section class="grid grid-cols-4 gap-3 min-h-0">
-    <div class="panel"><h2>Countries</h2><div class="body" id="countries"></div></div>
-    <div class="panel"><h2><span>Came from · activities</span><span class="normal-case tracking-normal font-normal text-zinc-400" title="Activities = page views + opened sections">views + sections</span></h2><div class="body" id="sources"></div></div>
-    <div class="panel"><h2>Entry links</h2><div class="body" id="entries"></div></div>
-    <div class="panel"><h2>Devices · seasons</h2><div class="body" id="devices"></div></div>
-  </section>
-  <section class="panel min-h-0"><h2><span>What each source looks for</span><span class="normal-case tracking-normal font-normal text-zinc-400">top 10 per source · activities</span></h2>
-    <div class="body grid grid-flow-col auto-cols-[minmax(270px,1fr)] gap-3 !overflow-x-auto !overflow-y-hidden" id="srclook"></div></section>
+    <div class="panel"><h2><span>Content mix</span><em>activities</em></h2><div class="body" id="kinddonut"></div></div>
+    <div class="panel"><h2>Stats pages</h2><div class="body" id="pages"></div></div>
+    <div class="panel"><h2>Sections opened</h2><div class="body" id="secs"></div></div>
+    <div class="panel col-span-2"><h2><span>Top content · all kinds</span><em>page views</em></h2><div class="body flex flex-col"><div class="legend mb-1" id="topallleg"></div><div class="flex-1 min-h-0" id="topall"></div></div></div>
+  </div>
+
+  <div class="tab" data-tab="audience">
+    <div class="panel"><h2><span>Countries</span><em>visits</em></h2><div class="body" id="countries"></div></div>
+    <div class="panel"><h2><span>Entry links</span><em>visits</em></h2><div class="body" id="entries"></div></div>
+    <div class="panel col-span-2"><h2><span>Device · system · browser</span><em>visits</em></h2><div class="body grid grid-cols-3 gap-3" id="tech"></div></div>
+    <div class="panel col-span-2"><h2><span>When · weekday × hour</span><em id="heatleg"></em></h2><div class="body" id="heat"></div></div>
+    <div class="panel"><h2><span>Pages per visit</span><em>visits</em></h2><div class="body" id="depth"></div></div>
+    <div class="panel"><h2><span>Time per visit · season viewed</span></h2><div class="body grid grid-rows-2 gap-2" id="durs"></div></div>
+  </div>
 </main>
 
 <dialog id="modal">
   <header class="flex items-center gap-3 px-5 py-3 bg-vcc text-white shrink-0">
-    <h2 id="mtitle" class="font-bold text-[15px]"></h2><span id="msub" class="text-white/70 text-[13px]"></span>
+    <h2 id="mtitle" class="font-bold text-[15px] truncate"></h2><span id="msub" class="text-white/70 text-[13px] whitespace-nowrap"></span>
     <input id="mq" placeholder="Filter" class="ml-auto rounded px-2 py-1 text-[13px] text-zinc-800 bg-white w-56 focus:outline-2 focus:outline-white">
-    <button id="mclose" class="chip !text-white bg-white/10" title="Close (Esc)">✕</button>
+    <div class="flex items-center gap-1"><button id="mprev" class="hchip bg-white/10" title="Previous page (←)">‹</button><span id="mpage" class="text-[13px] tabular-nums w-16 text-center"></span><button id="mnext" class="hchip bg-white/10" title="Next page (→)">›</button></div>
+    <button id="mclose" class="hchip bg-white/10" title="Close (Esc)">✕</button>
   </header>
-  <div id="mbody" class="flex-1 min-h-0 overflow-auto px-5 py-3"></div>
+  <div id="mbody" class="flex-1 min-h-0 px-5 py-3"></div>
 </dialog>
+<div id="tip"></div>
 
 <details id="dbg" class="shrink-0 border-t border-zinc-200 bg-white text-[12px]">
   <summary class="px-4 py-1 cursor-pointer text-zinc-500 select-none">Debug log</summary>
@@ -79,7 +107,7 @@
       <div id="dbglv" class="flex gap-1" role="group"><button class="chip" data-l="all" aria-pressed="true">All</button><button class="chip" data-l="info">Info</button><button class="chip" data-l="warn">Warn</button><button class="chip" data-l="error">Error</button><button class="chip" data-l="debug">Debug</button></div>
       <button id="dbgclr" class="chip ml-auto">Clear</button><button id="dbgcp" class="chip">Copy all</button>
     </div>
-    <pre id="dbgout" class="h-40 overflow-auto bg-zinc-50 rounded p-2 font-mono text-[11px] whitespace-pre-wrap"></pre>
+    <pre id="dbgout" class="h-32 overflow-hidden bg-zinc-50 rounded p-2 font-mono text-[11px] whitespace-pre-wrap"></pre>
   </div>
 </details>
 
@@ -87,20 +115,30 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nf = n => Math.round(n || 0).toLocaleString('en-GB');
+const pl = (n, w) => `${nf(n)} ${w}${n === 1 ? '' : 's'}`;
+const pct = (n, t) => t ? Math.round(n / t * 100) + '%' : '—';
 
-// ---- debug log ----
+// ---- debug log (newest on top; no scrolling: the newest lines that fit, Copy all has everything) ----
 const LOG = []; let lvl = 'all';
 function log(level, msg) { LOG.unshift({ t: new Date(), level, msg: String(msg) }); if (LOG.length > 500) LOG.pop(); drawLog(); }
-function drawLog() {
-  const q = $('#dbgq').value.toLowerCase();
-  $('#dbgout').textContent = LOG.filter(l => (lvl === 'all' || l.level === lvl) && (!q || l.msg.toLowerCase().includes(q)))
-    .map(l => `${l.t.toLocaleTimeString('en-GB')} [${l.level.toUpperCase()}] ${l.msg}`).join('\n');
-}
+const logLines = () => { const q = $('#dbgq').value.toLowerCase(); return LOG.filter(l => (lvl === 'all' || l.level === lvl) && (!q || l.msg.toLowerCase().includes(q))).map(l => `${l.t.toLocaleTimeString('en-GB')} [${l.level.toUpperCase()}] ${l.msg}`); };
+function drawLog() { $('#dbgout').textContent = logLines().slice(0, 9).join('\n'); }
 $('#dbgq').oninput = drawLog;
 $('#dbglv').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; lvl = b.dataset.l; $('#dbglv').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawLog(); };
 $('#dbgclr').onclick = () => { LOG.length = 0; drawLog(); };
-$('#dbgcp').onclick = () => navigator.clipboard.writeText($('#dbgout').textContent).then(() => log('info', 'Log copied'));
+$('#dbgcp').onclick = () => navigator.clipboard.writeText(logLines().join('\n')).then(() => log('info', 'Log copied'));
+$('#dbg').ontoggle = () => draw();
 addEventListener('error', e => log('error', e.message));
+
+// ---- colours: categorical slots in fixed order; colour follows the entity, never its rank ----
+const CAT = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+const OTHER = '#a1a1aa';
+const SRC = ['WhatsApp', 'VCC website', 'E-mail', 'Direct / no referrer', 'Google', 'Facebook', 'Instagram', 'X'];
+const srcC = s => SRC.includes(s) ? CAT[SRC.indexOf(s)] : OTHER;
+const srcG = s => SRC.includes(s) ? s : 'Other';               // unknown sources fold into Other
+const KINDS = ['Team', 'Player', 'Match', 'Page', 'Section'];
+const kindC = k => CAT[KINDS.indexOf(k)] ?? OTHER;
+const BLUE = ['#e8f1fd', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e']; // sequential ramp
 
 // ---- helpers ----
 const REG = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -109,116 +147,258 @@ const country = c => !c ? '<span class="muted">VPN / unknown</span>' : `${flag(c
 const shortUrl = u => { try { const x = new URL(u); return decodeURIComponent((x.pathname.replace(/^\/VCC-Jaarverslag-2026/, '') + x.search + x.hash)) || '/'; } catch { return u || '?'; } };
 const ago = ms => { const s = (Date.now() - ms) / 1000; return s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }); };
 const dur = ms => ms < 60e3 ? `${Math.round(ms / 1000)}s` : `${Math.floor(ms / 60e3)}m ${Math.round(ms % 60e3 / 1000)}s`;
-// A bar list: the top 10, the rest behind "Show all", which opens the full list in a large popup.
-const FULL = [];
-function list(rows, empty = 'Nothing yet', title = '', sub = '', top = 10) {
-  if (!rows.length) return `<div class="muted text-[13px] py-1">${empty}</div>`;
-  if (title && rows.length > top) { FULL.push({ title, sub, rows }); return bars(rows.slice(0, top), Math.max(...rows.map(r => r.n))) + `<button class="more" data-full="${FULL.length - 1}">Show all ${rows.length} (+${rows.length - top} more) ⤢</button>`; }
-  return bars(rows, Math.max(...rows.map(r => r.n)));
+const kindOf = (key, k) => k === 's' ? 'Section' : ({ team: 'Team', player: 'Player', match: 'Match' })[(/^(team|player|match):/.exec(key || '') || [])[1]] || 'Page';
+const dot = c => `<i class="sw" style="background:${c}"></i>`;
+const legend = (el, items) => { el.innerHTML = items.map(([l, c]) => `<span>${dot(c)}${esc(l)}</span>`).join(''); };
+// inner size (without padding): charts are drawn to exactly this
+const box = el => { el.innerHTML = ''; const cs = getComputedStyle(el); return { W: Math.max(40, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), H: Math.max(40, el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) }; };
+
+// ---- tooltip: any element with data-tip ----
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 12) + 'px'; tip.style.top = Math.max(8, e.clientY - r.height - 10) + 'px';
+});
+
+// ---- bar rows: single colour (r.c) or stacked segments (r.segs = [{n, c, l}]) ----
+function rowHtml(r, max, pre = '') {
+  const segs = r.segs || [{ n: r.n, c: r.c || CAT[0] }];
+  const tipTxt = r.tip ?? `${esc(r.text)}: ${nf(r.n)}`;
+  return `<div class="row" data-tip="${esc(tipTxt)}"><span class="lab">${pre}${r.html ?? esc(r.text)}</span><span class="track" style="width:${Math.max(2, r.n / max * 100)}%">${segs.filter(s => s.n > 0).map(s => `<i class="seg" style="flex:${s.n};background:${s.c}"></i>`).join('')}</span><span class="n">${nf(r.n)}</span></div>`;
 }
-function bars(rows, max) {
-  return rows.map(r => `<div class="row" title="${esc(r.tip || r.text || '')}"><span class="lab">${r.html ?? esc(r.text)}</span><span><span class="bar block" style="width:${Math.max(3, r.n / max * 100)}%"></span></span><span class="n">${nf(r.n)}</span></div>`).join('');
+// Fill an element with the top 10 rows (fewer only if the panel is too short); the rest opens in the popup.
+const FULL = [];
+function list(el, rows, { title = '', sub = '', empty = 'Nothing yet', top = 10 } = {}) {
+  if (!rows.length) { el.innerHTML = `<div class="muted text-[13px] py-1">${empty}</div>`; return; }
+  const max = Math.max(...rows.map(r => r.n));
+  const fit = Math.max(1, Math.floor((el.clientHeight - 28) / 22)), n = Math.min(top, fit);
+  if (rows.length <= Math.min(top, Math.floor((el.clientHeight - 8) / 22))) { el.innerHTML = rows.map(r => rowHtml(r, max)).join(''); return; }
+  FULL.push({ title, sub, rows, max });
+  el.innerHTML = rows.slice(0, n).map(r => rowHtml(r, max)).join('') + `<button class="more" data-full="${FULL.length - 1}">Show all ${rows.length} ⤢</button>`;
 }
 
-// ---- render ----
+// ---- donut with legend (top 6 + Other) ----
+function donut(el, items, { title = '', unit = 'visits' } = {}) {
+  if (!items.length) { el.innerHTML = '<div class="muted text-[13px] py-1">Nothing yet</div>'; return; }
+  const tot = items.reduce((a, i) => a + i.n, 0);
+  let it = items.slice().sort((a, b) => b.n - a.n);
+  if (it.length > 7) { const rest = it.slice(6); it = [...it.slice(0, 6), { l: `Other (${rest.length})`, n: rest.reduce((a, i) => a + i.n, 0), c: OTHER }]; }
+  const b = box(el), W = b.W, H = b.H - (title ? 26 : 0), side = W < 260 || H > W * 0.9;
+  const legH = it.length * 22, R = Math.max(30, Math.min(side ? (H - legH - 12) / 2 : H / 2 - 4, side ? W / 2 - 4 : W * 0.25)), r = R * 0.62;
+  let a0 = -Math.PI / 2;
+  const arcs = it.map(i => {
+    const a1 = a0 + i.n / tot * Math.PI * 2, large = a1 - a0 > Math.PI ? 1 : 0, p = (a, rr) => `${R + rr * Math.cos(a)},${R + rr * Math.sin(a)}`;
+    const d = it.length === 1 ? `M${R},${R - R}A${R},${R} 0 1 1 ${R - 0.01},0Z M${R},${R - r}A${r},${r} 0 1 0 ${R + 0.01},${R - r}Z` : `M${p(a0, R)}A${R},${R} 0 ${large} 1 ${p(a1, R)}L${p(a1, r)}A${r},${r} 0 ${large} 0 ${p(a0, r)}Z`;
+    a0 = a1; return `<path d="${d}" fill="${i.c}" stroke="#fff" stroke-width="2" fill-rule="evenodd" data-tip="${esc(`${i.l}: ${nf(i.n)} ${unit} · ${pct(i.n, tot)}`)}"/>`;
+  }).join('');
+  const svg = `<svg width="${R * 2}" height="${R * 2}" class="shrink-0">${arcs}<text x="${R}" y="${R - 2}" text-anchor="middle" font-size="${Math.max(13, R / 3.2)}" font-weight="700" fill="#18181b">${nf(tot)}</text><text x="${R}" y="${R + 14}" text-anchor="middle" font-size="10" fill="#71717a">${unit}</text></svg>`;
+  const leg = `<div class="min-w-0 flex-1">${it.map(i => `<div class="flex items-center gap-2 h-[22px] text-[12px]" data-tip="${esc(`${i.l}: ${nf(i.n)} ${unit}`)}">${dot(i.c)}<span class="truncate flex-1">${esc(i.l)}</span><b class="tabular-nums">${nf(i.n)}</b><span class="text-zinc-400 tabular-nums w-9 text-right">${pct(i.n, tot)}</span></div>`).join('')}</div>`;
+  el.innerHTML = `${title ? `<div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">${title}</div>` : ''}<div class="flex ${side ? 'flex-col items-center' : 'items-center'} gap-3" style="height:${H}px">${svg}${leg}</div>`;
+}
+
+// ---- column chart (histogram) in one colour ----
+function columns(el, rows, color, unit) {
+  const { W, H } = box(el), max = Math.max(1, ...rows.map(r => r.n)), padB = 16, padT = 14, bw = W / rows.length, h = H - padB - padT;
+  el.innerHTML = `<svg width="${W}" height="${H}" class="block"><line x1="0" x2="${W}" y1="${padT + h}" y2="${padT + h}" stroke="#c2c2c2"/>${rows.map((r, i) => {
+    const bh = r.n / max * h, x = i * bw + bw * 0.15, w = bw * 0.7;
+    return `<g data-tip="${esc(`${r.l}: ${nf(r.n)} ${unit}`)}"><rect x="${i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${r.n ? `<path d="M${x},${padT + h}V${padT + h - bh + 4}Q${x},${padT + h - bh} ${x + 4},${padT + h - bh}H${x + w - 4}Q${x + w},${padT + h - bh} ${x + w},${padT + h - bh + 4}V${padT + h}Z" fill="${color}"/>` : ''}
+      ${r.n ? `<text x="${x + w / 2}" y="${padT + h - bh - 3}" text-anchor="middle" font-size="10" fill="#3f3f46" font-weight="600">${nf(r.n)}</text>` : ''}<text x="${x + w / 2}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#71717a">${esc(r.l)}</text></g>`;
+  }).join('')}</svg>`;
+}
+
+// ---- render: overview ----
 function kpis(D) {
   const k = D.kpi, wa = D.sources.filter(s => s.s === 'WhatsApp').reduce((a, s) => a + s.n, 0);
   const tiles = [['Visitors', nf(k.visitors)], ['Visits', nf(k.visits)], ['Page views', nf(k.views)], ['Pages / visit', k.visits ? (k.views / k.visits).toFixed(1) : '—'],
-    ['Time / visit', k.visits ? dur(k.dur) : '—'], ['From WhatsApp', k.visits ? Math.round(wa / k.visits * 100) + '%' : '—'], ['VPN / unknown', nf(k.vpn)]];
+    ['Time / visit', k.visits ? dur(k.dur) : '—'], ['From WhatsApp', k.visits ? pct(wa, k.visits) : '—'], ['VPN / unknown', nf(k.vpn)]];
   $('#kpis').innerHTML = tiles.map(([l, v]) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join('');
 }
 function daily(D) {
-  const el = $('#daily'), W = el.clientWidth || 600, H = Math.max(80, el.clientHeight - 6);
-  const by = new Map(D.daily.map(d => [d.day, d]));
+  const el = $('#daily');
+  const by = new Map(); for (const r of D.dailySrc || []) { const g = srcG(r.s); if (!by.has(r.day)) by.set(r.day, {}); by.get(r.day)[g] = (by.get(r.day)[g] || 0) + r.n; }
   const start = new Date((D.since || (D.daily[0] ? Date.parse(D.daily[0].day) : D.now)) + 3600e3), days = [];
   for (let t = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()); t <= D.now + 3600e3; t += 864e5) days.push(new Date(t).toISOString().slice(0, 10));
   if (!days.length) days.push(new Date(D.now).toISOString().slice(0, 10));
-  const rows = days.map(day => by.get(day) || { day, visitors: 0, visits: 0, views: 0 }), max = Math.max(1, ...rows.map(r => r.visitors));
-  const padL = 28, padB = 16, bw = (W - padL) / rows.length, h = H - padB, step = Math.ceil(rows.length / Math.floor((W - padL) / 44));
+  const groups = [...SRC, 'Other'].filter(g => [...by.values()].some(v => v[g]));
+  legend($('#dailyleg'), groups.map(g => [g, g === 'Other' ? OTHER : srcC(g)]));
+  const { W, H } = box(el);                                     // measure after the legend took its line
+  const tot = d => Object.values(by.get(d) || {}).reduce((a, n) => a + n, 0), max = Math.max(1, ...days.map(tot));
+  const padL = 26, padB = 16, bw = (W - padL) / days.length, h = H - padB - 4, step = Math.ceil(days.length / Math.max(1, Math.floor((W - padL) / 44)));
   const ticks = [0, Math.ceil(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
-  el.innerHTML = `<svg width="${W}" height="${H}" class="block">${ticks.map(v => { const y = h - v / max * (h - 6); return `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="#e4e4e7"/><text x="${padL - 5}" y="${y + 4}" text-anchor="end" font-size="10" fill="#71717a">${v}</text>`; }).join('')}
-    ${rows.map((r, i) => { const bh = r.visitors / max * (h - 6), x = padL + i * bw; return `<g data-i="${i}"><rect x="${x}" y="0" width="${bw}" height="${h}" fill="transparent"/><rect x="${x + bw * .14}" y="${h - bh}" width="${Math.max(1, bw * .72)}" height="${bh}" rx="2" fill="#003366"/>${i % step === 0 ? `<text x="${x + bw / 2}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#71717a">${r.day.slice(8)}/${r.day.slice(5, 7)}</text>` : ''}</g>`; }).join('')}</svg>`;
-  const tot = rows.reduce((a, r) => (a.v += r.visitors, a.s += r.visits, a.p += r.views, a), { v: 0, s: 0, p: 0 });
-  const show = r => { $('#dayhover').textContent = r ? `${new Date(r.day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}: ${r.visitors} visitors · ${r.visits} visits · ${r.views} page views` : `${tot.v} visitors · ${tot.s} visits · ${tot.p} page views`; };
-  show(); el.querySelector('svg').onmousemove = e => { const g = e.target.closest('g[data-i]'); show(g && rows[+g.dataset.i]); }; el.querySelector('svg').onmouseleave = () => show();
+  el.innerHTML = `<svg width="${W}" height="${H}" class="block">${ticks.map(v => { const y = 4 + h - v / max * h; return `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="${v ? '#e7e7e7' : '#c2c2c2'}"/><text x="${padL - 5}" y="${y + 4}" text-anchor="end" font-size="10" fill="#71717a">${v}</text>`; }).join('')}
+    ${days.map((d, i) => {
+      const v = by.get(d) || {}, x = padL + i * bw + bw * 0.14, w = Math.max(1, bw * 0.72); let y = 4 + h;
+      const segs = groups.filter(g => v[g]).map(g => { const sh = v[g] / max * h; y -= sh; return `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0.5, sh - (y > 4 + h - 1 ? 0 : 1))}" fill="${g === 'Other' ? OTHER : srcC(g)}"/>`; }).join('');
+      const tipT = `<b>${new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>: ${tot(d)} visits` + groups.filter(g => v[g]).map(g => `<br>${dot(g === 'Other' ? OTHER : srcC(g))} ${esc(g)}: ${v[g]}`).join('');
+      return `<g data-tip="${esc(tipT)}"><rect x="${padL + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${segs}${i % step === 0 ? `<text x="${x + w / 2}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#71717a">${d.slice(8)}/${d.slice(5, 7)}</text>` : ''}</g>`;
+    }).join('')}</svg>`;
+  const t = D.daily.reduce((a, r) => (a.v += r.visitors, a.s += r.visits, a.p += r.views, a), { v: 0, s: 0, p: 0 });
+  $('#dayhover').textContent = `${pl(t.v, 'visitor')} · ${pl(t.s, 'visit')} · ${pl(t.p, 'page view')}`;
 }
+function srcDonut(D) {
+  const m = new Map(); for (const s of D.sources) m.set(srcG(s.s), (m.get(srcG(s.s)) || 0) + s.n);
+  donut($('#srcdonut'), [...m].map(([l, n]) => ({ l, n, c: l === 'Other' ? OTHER : srcC(l) })), { unit: 'visits' });
+}
+const TR = new Map();
 function recent(D) {
-  const tr = new Map(); for (const e of D.trail) { if (!tr.has(e.sid)) tr.set(e.sid, []); tr.get(e.sid).push(e); }
-  $('#recent').innerHTML = D.recent.length ? `<table class="w-full text-[13px]"><tbody>${D.recent.map(r => {
-    const ev = tr.get(r.sid) || [], path = ev.map(e => e.k === 'v' ? esc(e.title) : `<span class="text-zinc-400">↳ ${esc(e.title)}</span>`).join('<br>');
-    return `<tr class="border-t border-zinc-100 align-top"><td class="py-1 pr-2 text-zinc-500 whitespace-nowrap tabular-nums" title="${new Date(r.ts).toLocaleString('en-GB')}">${ago(r.ts)}</td>
-      <td class="py-1 pr-2 whitespace-nowrap" title="${esc(r.asorg || '')}">${country(r.country)}</td>
-      <td class="py-1 pr-2 whitespace-nowrap">${esc(r.src || '?')}<div class="text-[11px] text-zinc-400">${esc(r.dev || '')} · ${esc(r.br || '')}</div></td>
-      <td class="py-1 pr-2 max-w-0 w-full"><details><summary class="truncate cursor-pointer" title="${esc(r.entry || '')}">${esc(shortUrl(r.entry))}</summary><div class="text-[12px] py-1 leading-snug">${path || '<span class="muted">no pages</span>'}${r.ref ? `<div class="text-[11px] text-zinc-400 mt-1">Referrer: ${esc(r.ref)}</div>` : ''}</div></details></td>
-      <td class="py-1 text-right tabular-nums font-semibold">${r.views}</td></tr>`;
-  }).join('')}</tbody></table>` : '<div class="muted text-[13px] py-1">No visits yet</div>';
+  TR.clear(); for (const e of D.trail) { if (!TR.has(e.sid)) TR.set(e.sid, []); TR.get(e.sid).push(e); }
+  const el = $('#recent'), vrow = r => `<div class="vrow" data-visit="${esc(r.sid)}" data-tip="${esc(`${new Date(r.ts).toLocaleString('en-GB')}${r.asorg ? ' · ' + r.asorg : ''} · ${r.dev || ''} · ${r.os || ''} · ${r.br || ''}`)}">
+    <span class="text-zinc-500 tabular-nums">${ago(r.ts)}</span><span class="truncate">${country(r.country)}</span>
+    <span class="truncate flex items-center gap-1.5">${dot(srcC(r.src))}${esc(r.src || '?')}</span><span class="truncate text-zinc-600">${esc(shortUrl(r.entry))}</span><span class="text-right tabular-nums font-semibold">${r.views}</span></div>`;
+  if (!D.recent.length) { el.innerHTML = '<div class="muted text-[13px] py-1">No visits yet</div>'; return; }
+  const fit = Math.max(1, Math.floor((el.clientHeight - 22) / 30));
+  FULL.push({ title: 'Latest visits', sub: 'click a visit for its path', html: D.recent.map(vrow), rowH: 31, text: D.recent.map(r => `${r.src} ${r.country} ${r.entry}`) });
+  el.innerHTML = D.recent.slice(0, fit).map(vrow).join('') + (D.recent.length > fit ? `<button class="more mt-1" data-full="${FULL.length - 1}">Show all ${D.recent.length} ⤢</button>` : '');
 }
-// What each source looks for: one card per source, its most viewed teams, players, matches, pages and sections.
-const pl = (n, w) => `${nf(n)} ${w}${n === 1 ? '' : 's'}`;
-const KIND = { team: 'Team', player: 'Player', match: 'Match' };
-function lookLabel(r) {
-  const m = /^(team|player|match):/.exec(r.key || ''), kind = m ? KIND[m[1]] : 'Page';
-  if (r.k === 's') return { html: `<span class="text-zinc-400">↳ ${esc(r.nav || '')} ›</span> ${esc(r.title)}`, text: `Section: ${r.nav} › ${r.title}` };
-  const t = kind === 'Team' ? r.key.slice(5) : (r.title || r.key);
-  return { html: `<span class="text-zinc-400 text-[11px] uppercase tracking-wide">${kind}</span> ${esc(t)}`, text: `${kind}: ${t}` };
+function openVisit(sid) {
+  const r = D.recent.find(x => x.sid === sid); if (!r) return;
+  const ev = TR.get(sid) || [];
+  const rows = ev.map((e, i) => `<div class="row" style="grid-template-columns:70px minmax(0,1fr)"><span class="text-zinc-400 tabular-nums">${new Date(e.ts).toLocaleTimeString('en-GB')}</span><span class="lab">${e.k === 'v' ? `${dot(kindC('Page'))} ${esc(e.title)}` : `<span class="text-zinc-400">↳ ${esc(e.title)}</span>`}</span></div>`);
+  showModal({ title: `Visit · ${r.src || '?'} · ${new Date(r.ts).toLocaleString('en-GB')}`, sub: `${r.country ? REG.of(r.country) : 'VPN / unknown'} · ${r.dev} · ${r.br} · ${pl(r.views, 'page view')}${r.ref ? ' · referrer ' + r.ref : ''}`, html: rows.length ? rows : ['<div class="muted">No pages</div>'], rowH: 29, text: ev.map(e => e.title) });
 }
-function srcLook(D) {
-  const act = D.srcAct || [], by = new Map();
-  for (const r of D.srcLook || []) { if (!by.has(r.s)) by.set(r.s, []); by.get(r.s).push({ ...lookLabel(r), n: r.n, tip: `${r.u} visit${r.u === 1 ? '' : 's'}` }); }
-  $('#srclook').innerHTML = act.length ? act.map(a => `<div class="card"><h3><span class="truncate">${esc(a.s)}</span><span class="font-normal text-zinc-500 whitespace-nowrap">${pl(a.u, 'visit')} · ${nf(a.n)} act.</span></h3>
-    <div class="body">${list(by.get(a.s) || [], 'Nothing yet', a.s + ' · what they look for', `${pl(a.u, 'visit')} · ${pl(a.v, 'page view')} · ${pl(a.n - a.v, 'section')} opened`)}</div></div>`).join('')
-    : '<div class="muted text-[13px] py-1">No visits yet</div>';
-}
-function lists(D) {
-  const P = D.pages, pick = pre => P.filter(p => p.key && p.key.startsWith(pre));
-  FULL.length = 0;
-  $('#teams').innerHTML = list(pick('team:').map(p => ({ text: p.key.slice(5), n: p.n, tip: `${p.u} visits` })), undefined, 'Teams', 'page views');
-  $('#players').innerHTML = list(pick('player:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })), undefined, 'Players', 'page views');
-  $('#matches').innerHTML = list(pick('match:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })), undefined, 'Matches', 'page views');
-  const other = P.filter(p => !/^(team|player|match):/.test(p.key || ''));
-  $('#pages').innerHTML = `<div class="sub">Pages</div>${list(other.map(p => ({ text: p.title || p.key, n: p.n, tip: p.key })), undefined, 'Stats pages', 'page views')}<div class="sub">Sections</div>${list(D.secs.map(s => ({ html: `<span class="text-zinc-400">${esc(s.nav)} ›</span> ${esc(s.title)}`, text: `${s.nav} › ${s.title}`, n: s.n })), undefined, 'Sections', 'times opened')}`;
-  $('#countries').innerHTML = list(D.countries.map(c => ({ html: country(c.c), text: c.c ? REG.of(c.c) : 'VPN / unknown', n: c.n, tip: `${c.u} visitors` })), undefined, 'Countries', 'visits');
-  const act = D.srcAct || [];
-  $('#sources').innerHTML = list(act.map(s => ({ html: `${esc(s.s)} <span class="text-zinc-400 text-[11px]">${nf(s.u)} visit${s.u === 1 ? '' : 's'}</span>`, text: s.s, n: s.n, tip: `${s.u} visits · ${s.v} page views · ${s.n - s.v} sections opened` })), undefined, 'Came from · activities per source', 'activities = page views + opened sections');
-  $('#entries').innerHTML = list(D.entries.map(e => ({ text: shortUrl(e.e), n: e.n, tip: e.e })), undefined, 'Entry links', 'visits');
-  srcLook(D);
-  $('#devices').innerHTML = `<div class="sub">Device</div>${list(D.devs.map(d => ({ text: d.k, n: d.n })))}<div class="sub">System</div>${list(D.oss.map(d => ({ text: d.k, n: d.n })))}<div class="sub">Browser</div>${list(D.brs.map(d => ({ text: d.k, n: d.n })))}<div class="sub">Season viewed</div>${list(D.years.map(y => ({ text: y.y === 0 ? 'All seasons' : String(y.y ?? '?'), n: y.n })))}`;
+// Top items, each bar split by source
+function topBySource(D) {
+  const it = new Map();
+  for (const r of D.srcLook || []) {
+    const k = r.k + '|' + (r.key || '') + '|' + (r.sec || ''), kind = kindOf(r.key, r.k);
+    if (!it.has(k)) it.set(k, { kind, text: r.k === 's' ? `${r.nav} › ${r.title}` : kind === 'Team' ? r.key.slice(5) : (r.title || r.key), n: 0, by: {} });
+    const o = it.get(k), g = srcG(r.s); o.n += r.n; o.by[g] = (o.by[g] || 0) + r.n;
+  }
+  const groups = [...SRC, 'Other'], rows = [...it.values()].sort((a, b) => b.n - a.n).map(o => ({
+    html: `<span class="text-zinc-400 text-[10px] uppercase tracking-wide">${o.kind}</span> ${esc(o.text)}`, text: `${o.kind}: ${o.text}`, n: o.n,
+    segs: groups.filter(g => o.by[g]).map(g => ({ n: o.by[g], c: g === 'Other' ? OTHER : srcC(g) })),
+    tip: `<b>${esc(o.text)}</b> · ${nf(o.n)}` + groups.filter(g => o.by[g]).map(g => `<br>${dot(g === 'Other' ? OTHER : srcC(g))} ${esc(g)}: ${o.by[g]}`).join(''),
+  }));
+  const used = groups.filter(g => rows.some(r => r.segs.some(s => s.c === (g === 'Other' ? OTHER : srcC(g)))));
+  legend($('#topsrcleg'), used.map(g => [g, g === 'Other' ? OTHER : srcC(g)]));
+  list($('#topsrc'), rows, { title: 'Top content · by source', sub: 'activities, split by source' });
 }
 
-// ---- popup with the full list ----
-let MCUR = null;
-function openFull(i) {
-  MCUR = FULL[i]; if (!MCUR) return;
-  $('#mtitle').textContent = MCUR.title; $('#mq').value = ''; drawFull();
-  $('#modal').showModal(); log('debug', `Show all: ${MCUR.title} (${MCUR.rows.length} rows)`);
+// ---- render: sources ----
+function sources(D) {
+  const act = D.srcAct || [];
+  list($('#srcact'), act.map(s => ({ html: `${esc(s.s)} <span class="text-zinc-400 text-[11px]">${pl(s.u, 'visit')}</span>`, text: s.s, n: s.n, c: srcC(s.s),
+    tip: `<b>${esc(s.s)}</b><br>${pl(s.u, 'visit')} · ${pl(s.v, 'page view')} · ${pl(s.n - s.v, 'section')} opened` })), { title: 'Activities per source', sub: 'page views + opened sections' });
+  // up to six cards; with more than six sources the last one is "Other sources"
+  const by = new Map(); for (const r of D.srcLook || []) { if (!by.has(r.s)) by.set(r.s, []); by.get(r.s).push(r); }
+  let cards = act.map(a => ({ name: a.s, c: srcC(a.s), a, rows: by.get(a.s) || [] }));
+  if (cards.length > 6) {
+    const rest = cards.slice(5), rows = rest.flatMap(c => c.rows.map(r => ({ ...r, from: c.name })));
+    const a = rest.reduce((t, c) => (t.u += c.a.u, t.n += c.a.n, t.v += c.a.v, t), { u: 0, n: 0, v: 0 });
+    cards = [...cards.slice(0, 5), { name: `Other sources (${rest.length})`, c: OTHER, a, rows: rows.sort((x, y) => y.n - x.n) }];
+  }
+  const tall = cards.length <= 3;
+  donut($('#srcshare'), act.map(a => ({ l: a.s, n: a.n, c: srcC(a.s) })), { unit: 'activities' });
+  $('#srccards').innerHTML = cards.map((c, i) => `<div class="panel ${tall ? 'row-span-2' : ''}" style="border-top:3px solid ${c.c}"><h2><span class="flex items-center gap-1.5 normal-case tracking-normal text-[13px] text-zinc-800">${esc(c.name)}</span><em>${pl(c.a.u, 'visit')} · ${nf(c.a.n)} act.</em></h2><div class="body" id="card${i}"></div></div>`).join('')
+    + (cards.length ? '' : '<div class="panel col-span-3"><div class="body muted text-[13px] p-3">No visits yet</div></div>');
+  cards.forEach((c, i) => list($('#card' + i), c.rows.map(r => {
+    const kind = kindOf(r.key, r.k), t = r.k === 's' ? `${r.nav} › ${r.title}` : kind === 'Team' ? r.key.slice(5) : (r.title || r.key);
+    return { html: `<span class="text-zinc-400 text-[10px] uppercase tracking-wide">${kind}</span> ${esc(t)}${r.from ? ` <span class="text-zinc-400 text-[11px]">${esc(r.from)}</span>` : ''}`, text: `${kind}: ${t}`, n: r.n, c: kindC(kind), tip: `<b>${esc(t)}</b> · ${kind}<br>${nf(r.n)} activities · ${pl(r.u, 'visit')}` };
+  }), { title: `${c.name} · what they look for`, sub: `${pl(c.a.u, 'visit')} · ${pl(c.a.v, 'page view')} · ${pl(c.a.n - c.a.v, 'section')} opened` }));
 }
-function drawFull() {
-  const q = $('#mq').value.toLowerCase(), rows = MCUR.rows.filter(r => !q || String(r.text || '').toLowerCase().includes(q));
-  $('#msub').textContent = `${MCUR.sub ? MCUR.sub + ' · ' : ''}${rows.length} of ${MCUR.rows.length} rows`;
-  $('#mbody').innerHTML = rows.length ? bars(rows.map((r, i) => ({ ...r, html: `<span class="text-zinc-400 tabular-nums inline-block w-8">${MCUR.rows.indexOf(r) + 1}.</span>${r.html ?? esc(r.text)}` })), Math.max(...MCUR.rows.map(r => r.n))) : '<div class="muted py-2">No match</div>';
+
+// ---- render: content (colour = kind of content) ----
+function content(D) {
+  const P = D.pages, pick = pre => P.filter(p => p.key && p.key.startsWith(pre));
+  const mk = (rows, kind) => rows.map(p => ({ text: kind === 'Team' ? p.key.slice(5) : (p.title || p.key), n: p.n, c: kindC(kind), tip: `<b>${esc(kind === 'Team' ? p.key.slice(5) : p.title)}</b><br>${pl(p.n, 'page view')} · ${pl(p.u, 'visit')}` }));
+  list($('#teams'), mk(pick('team:'), 'Team'), { title: 'Teams', sub: 'page views' });
+  list($('#players'), mk(pick('player:'), 'Player'), { title: 'Players', sub: 'page views' });
+  list($('#matches'), mk(pick('match:'), 'Match'), { title: 'Matches', sub: 'page views' });
+  const other = P.filter(p => !/^(team|player|match):/.test(p.key || ''));
+  list($('#pages'), mk(other, 'Page'), { title: 'Stats pages', sub: 'page views' });
+  list($('#secs'), D.secs.map(s => ({ html: `<span class="text-zinc-400">${esc(s.nav)} ›</span> ${esc(s.title)}`, text: `${s.nav} › ${s.title}`, n: s.n, c: kindC('Section'), tip: `<b>${esc(s.title)}</b> on ${esc(s.nav)}<br>${nf(s.n)} times · ${pl(s.u, 'visit')}` })), { title: 'Sections opened', sub: 'times opened' });
+  const sum = k => P.filter(p => kindOf(p.key, 'v') === k).reduce((a, p) => a + p.n, 0);
+  donut($('#kinddonut'), [...KINDS.slice(0, 4).map(k => ({ l: k, n: sum(k), c: kindC(k) })), { l: 'Section', n: D.secs.reduce((a, s) => a + s.n, 0), c: kindC('Section') }].filter(i => i.n), { unit: 'activities' });
+  legend($('#topallleg'), KINDS.slice(0, 4).map(k => [k, kindC(k)]));
+  list($('#topall'), P.map(p => { const k = kindOf(p.key, 'v'), t = k === 'Team' ? p.key.slice(5) : (p.title || p.key); return { html: `<span class="text-zinc-400 text-[10px] uppercase tracking-wide">${k}</span> ${esc(t)}`, text: `${k}: ${t}`, n: p.n, c: kindC(k), tip: `<b>${esc(t)}</b> · ${k}<br>${pl(p.n, 'page view')} · ${pl(p.u, 'visit')}` }; }), { title: 'Top content · all kinds', sub: 'page views' });
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-full]'); if (b) openFull(+b.dataset.full); });
-$('#mq').oninput = drawFull;
+
+// ---- render: audience ----
+function audience(D) {
+  list($('#countries'), D.countries.map(c => ({ html: country(c.c), text: c.c ? REG.of(c.c) : 'VPN / unknown', n: c.n, c: c.c ? CAT[0] : OTHER, tip: `${c.c ? esc(REG.of(c.c)) : 'VPN / unknown'}: ${pl(c.n, 'visit')} · ${pl(c.u, 'visitor')}` })), { title: 'Countries', sub: 'visits' });
+  list($('#entries'), D.entries.map(e => { const s = (/[?&]src=([^&#]+)/.exec(e.e) || [])[1]; return { text: shortUrl(e.e), n: e.n, c: CAT[6], tip: `${esc(e.e)}<br>${pl(e.n, 'visit')}${s ? ' · tag ' + esc(s) : ''}` }; }), { title: 'Entry links', sub: 'visits' });
+  const tech = $('#tech'); tech.innerHTML = '<div></div><div></div><div></div>';
+  const col = rows => rows.map((d, i) => ({ l: d.k, n: d.n, c: CAT[i] || OTHER }));
+  donut(tech.children[0], col(D.devs), { title: 'Device' }); donut(tech.children[1], col(D.oss), { title: 'System' }); donut(tech.children[2], col(D.brs), { title: 'Browser' });
+  heat(D);
+  const DEPTH = ['1', '2', '3–5', '6–10', '11+'], DURS = ['<10s', '10–30s', '30s–1m', '1–3m', '3–10m', '10m+'];
+  columns($('#depth'), DEPTH.map((l, i) => ({ l, n: ((D.depth || []).find(r => r.b === i + 1) || {}).n || 0 })), CAT[2], 'visits');
+  const du = $('#durs'); du.innerHTML = '<div class="min-h-0"></div><div class="min-h-0"></div>';
+  columns(du.children[0], DURS.map((l, i) => ({ l, n: ((D.durs || []).find(r => r.b === i + 1) || {}).n || 0 })), CAT[6], 'visits');
+  columns(du.children[1], D.years.slice().sort((a, b) => (b.y ?? -1) - (a.y ?? -1)).slice(0, 8).map(y => ({ l: y.y === 0 ? 'All' : String(y.y ?? '?'), n: y.n })), CAT[1], 'page views');
+}
+function heat(D) {
+  const el = $('#heat'), { W, H } = box(el), m = new Map((D.heat || []).map(r => [r.d * 24 + r.h, r.n])), max = Math.max(1, ...m.values());
+  const DAYS = [1, 2, 3, 4, 5, 6, 0], LAB = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], padL = 34, padB = 16, cw = (W - padL) / 24, ch = Math.min(34, (H - padB) / 7);
+  const col = n => n ? BLUE[Math.min(BLUE.length - 1, 1 + Math.floor(n / max * (BLUE.length - 1.01)))] : '#f4f4f5';
+  el.innerHTML = `<svg width="${W}" height="${H}" class="block">${DAYS.map((d, j) => `<text x="${padL - 6}" y="${j * ch + ch / 2 + 4}" text-anchor="end" font-size="10" fill="#71717a">${LAB[j]}</text>` + Array.from({ length: 24 }, (_, h) => {
+    const n = m.get(d * 24 + h) || 0; return `<rect x="${padL + h * cw + 1}" y="${j * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="3" fill="${col(n)}" data-tip="${LAB[j]} ${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00: ${nf(n)} activities"/>`;
+  }).join('')).join('')}${[0, 3, 6, 9, 12, 15, 18, 21].map(h => `<text x="${padL + h * cw + cw / 2}" y="${7 * ch + 12}" text-anchor="middle" font-size="10" fill="#71717a">${String(h).padStart(2, '0')}</text>`).join('')}</svg>`;
+  $('#heatleg').innerHTML = `<span class="inline-flex items-center gap-1">activities, Amsterdam time · less ${BLUE.slice(1).map(c => `<i class="sw" style="background:${c}"></i>`).join('')} more</span>`;
+}
+
+// ---- popup: the full list, laid out in columns and pages (no scrolling) ----
+let M = null, MP = 0;
+function showModal(o) { M = o; MP = 0; $('#mq').value = ''; $('#mtitle').textContent = o.title; $('#modal').open || $('#modal').showModal(); drawModal(); log('debug', `Popup: ${o.title}`); }
+function drawModal() {
+  const q = $('#mq').value.toLowerCase(), body = $('#mbody');
+  const all = M.rows ? M.rows.map((r, i) => ({ h: rowHtml(r, M.max, `<span class="text-zinc-400 tabular-nums inline-block w-9">${i + 1}.</span>`), t: r.text })) : M.html.map((h, i) => ({ h, t: (M.text || [])[i] || '' }));
+  const rows = all.filter(r => !q || String(r.t || '').toLowerCase().includes(q));
+  const rowH = M.rowH || 29, per = Math.max(1, Math.floor((body.clientHeight - 24) / rowH)), cols = M.rows ? (body.clientWidth > 1300 ? 3 : 2) : 1, size = per * cols, pages = Math.max(1, Math.ceil(rows.length / size));
+  MP = Math.min(MP, pages - 1);
+  body.style.gridTemplateRows = `repeat(${per}, ${rowH}px)`; body.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
+  body.innerHTML = rows.length ? rows.slice(MP * size, MP * size + size).map(r => r.h).join('') : '<div class="muted py-2">No match</div>';
+  $('#msub').textContent = `${M.sub ? M.sub + ' · ' : ''}${rows.length} of ${all.length}`;
+  $('#mpage').textContent = `${MP + 1} / ${pages}`; $('#mprev').disabled = MP === 0; $('#mnext').disabled = MP >= pages - 1;
+  $('#mprev').style.opacity = MP === 0 ? .4 : 1; $('#mnext').style.opacity = MP >= pages - 1 ? .4 : 1;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-full]'); if (b) return showModal(FULL[+b.dataset.full]);
+  const v = e.target.closest('[data-visit]'); if (v) openVisit(v.dataset.visit);
+});
+$('#mq').oninput = () => { MP = 0; drawModal(); };
+$('#mprev').onclick = () => { MP--; drawModal(); }; $('#mnext').onclick = () => { MP++; drawModal(); };
 $('#mclose').onclick = () => $('#modal').close();
 $('#modal').onclick = e => { if (e.target === $('#modal')) $('#modal').close(); };
+$('#modal').onkeydown = e => { if (e.target === $('#mq')) return; if (e.key === 'ArrowLeft' && !$('#mprev').disabled) $('#mprev').click(); if (e.key === 'ArrowRight' && !$('#mnext').disabled) $('#mnext').click(); };
 
-let days = localStorage.getItem('vcc-dash-days') || '30', D = null;
+// ---- load / tabs ----
+let days = localStorage.getItem('vcc-dash-days') || '30', tab = localStorage.getItem('vcc-dash-tab') || 'overview', D = null;
+function setTab(t) {
+  tab = t; localStorage.setItem('vcc-dash-tab', t);
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+  $('#tabs').querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  draw();
+}
 async function load() {
   $('#range').querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === days));
   const t0 = performance.now();
   try {
     const r = await fetch(`api/stats?days=${days}`, { cache: 'no-store' }); D = await r.json();
     if (D.error) throw new Error(D.error);
-    log('info', `Loaded ${days} days: ${D.kpi.visits} visits, ${D.pages.length} pages, ${D.recent.length} recent (${Math.round(performance.now() - t0)} ms)`);
+    log('info', `Loaded ${days} days: ${D.kpi.visits} visits, ${D.pages.length} pages, ${(D.srcAct || []).length} sources (${Math.round(performance.now() - t0)} ms)`);
     draw();
   } catch (e) { log('error', 'Load failed: ' + e.message); $('#dbg').open = true; }
 }
-function draw() { if (!D) return; kpis(D); daily(D); recent(D); lists(D); }
+function draw() {
+  if (!D) return; FULL.length = 0; kpis(D);
+  for (const k of ['dailySrc', 'heat', 'depth', 'durs', 'srcAct', 'srcLook']) D[k] = D[k] || [];
+  try {
+    if (tab === 'overview') { daily(D); srcDonut(D); recent(D); topBySource(D); }
+    if (tab === 'sources') sources(D);
+    if (tab === 'content') content(D);
+    if (tab === 'audience') audience(D);
+  } catch (e) { log('error', `Draw ${tab}: ${e.stack || e.message}`); }
+}
+$('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); };
 $('#range').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; days = b.dataset.d; localStorage.setItem('vcc-dash-days', days); load(); };
 $('#reload').onclick = load;
-addEventListener('resize', () => D && daily(D));
-setInterval(load, 5 * 60e3);
-load();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { draw(); if ($('#modal').open) drawModal(); }, 120); });
+setInterval(() => { if (!$('#modal').open) load(); }, 5 * 60e3);
+setTab(tab); load();
 </script>
 </body>
 </html>
