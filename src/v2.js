@@ -1141,7 +1141,7 @@ async function pageTravel() {
 
 // ---- visit tracking (tracker/worker.js): which pages and sections are looked at, where the visit came from.
 // No cookies or storage: one random id per page load (hash changes don't reload). Not from file:// or localhost.
-const TRACK = '';
+const TRACK = 'https://vcc-stats.vcc-sids06.workers.dev/t';
 const TR = { sid: Math.random().toString(36).slice(2, 12).padEnd(10, '0'), n: 0, last: '', secs: new Set() };
 function track(k, d) {
   if (!TRACK || !/^https:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
