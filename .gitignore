@@ -25,3 +25,4 @@ _audit-backup-*/
 
 # Jaarverslag test: photos of the 2025 report, cartoons, cumulative json stay local
 media/jaarverslag/
+tracker/dist/

@@ -1,5 +1,6 @@
 // VCC Stats v2: club, team, player and match pages with cross links. Hash routes: #/club #/team/<label> #/player/<name-slug>-<pid> #/match/<id> #/records/<card>, filters in the query (?y=2025&team=VCC%201&res=W)
 // #/players #/matches #/records. Global controls: season and competitions (scope). Engines: stats.js (season data) and history.json.
+const ENTRY_URL = location.href; // the link the visitor came in on, before the router rewrites the hash (visit tracking)
 const B = window.VCC2, V = window.VCCStats;
 const WAGON_BASE = '../wagon/';
 const $ = s => document.querySelector(s);
@@ -1138,6 +1139,27 @@ async function pageTravel() {
       + sec('seasons', 'Per season', `<div class="grid">${card('Club kilometres per season', seasonBars(per.map(p => ({ y: p.y, v: Math.round(p.km) })), st.year, { fmt: v => kmf(v) }), 5, 'all teams')}${card('', club, 7)}${card('Kilometres per team and season', hm, 12, 'darker = further')}</div>`) };
 }
 
+// ---- visit tracking (tracker/worker.js): which pages and sections are looked at, where the visit came from.
+// No cookies or storage: one random id per page load (hash changes don't reload). Not from file:// or localhost.
+const TRACK = '';
+const TR = { sid: Math.random().toString(36).slice(2, 12).padEnd(10, '0'), n: 0, last: '', secs: new Set() };
+function track(k, d) {
+  if (!TRACK || !/^https:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+  const o = Object.assign({ k, sid: TR.sid, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: navigator.language }, d);
+  if (!TR.n++) Object.assign(o, { entry: ENTRY_URL, ref: document.referrer });
+  try { const b = JSON.stringify(o); if (!(navigator.sendBeacon && navigator.sendBeacon(TRACK, b))) fetch(TRACK, { method: 'POST', body: b, keepalive: true, mode: 'no-cors' }); } catch (e) { /* never break the page */ }
+}
+function trackView(R) {
+  const key = R.key === 'records' ? 'records:' + (decodeURIComponent(hashPath()).split('/')[1] || '') : R.key, id = key + '|' + st.year;
+  if (id === TR.last) return; TR.last = id; TR.secs.clear();
+  track('v', { key, nav: R.nav, title: document.title.replace(/ · VCC Stats$/, ''), y: st.year });
+}
+function trackSec(id) {
+  if (!id || TR.secs.has(id)) return; TR.secs.add(id);
+  const el = document.getElementById(id);
+  track('s', { key: cur, nav: route().nav, sec: id, title: (el && el.dataset.toc) || id, y: st.year });
+}
+
 // ---- router & shell -----------------------------------------------------------------------------------
 function route() {
   const h = decodeURIComponent(hashPath()), [p, ...rest] = h.split('/'), arg = rest.join('/');
@@ -1202,6 +1224,7 @@ async function render(keepScroll) {
   if (tok !== renderTok) return;
   cur = R.key;
   document.title = `${String(P.title).replace(/<[^>]+>/g, '')} · VCC Stats`;
+  trackView(R);
   $('#main').innerHTML = `<div class="ph"><div><div class="crumbs">${P.crumbs || ''}</div><h1>${P.title}</h1>${P.meta ? `<div class="meta">${P.meta}</div>` : ''}</div>${P.side || ''}</div>${P.html}`;
   const panel = sidePanel(P, P.n), nOn = st.f.teams.length + st.f.months.length + st.f.opps.length + ['result', 'venue', 'toss', 'side'].filter(k => st.f[k] !== FDEF[k]).length;
   const fp = $('#filters'), wasOpen = fp.querySelector('details.fp') ? fp.querySelector('details.fp').open : matchMedia('(min-width:1101px)').matches;
@@ -1218,6 +1241,7 @@ async function render(keepScroll) {
   if (P.after) P.after();
   if (document.getElementById('tmap-l')) initTravelMap(); else if (TV.map) { TV.map.remove(); TV.map = null; }
   if (secEl) { // charts and maps can change heights: settle once more after layout
+    trackSec(secId);
     tocLock = Date.now() + 1500; secEl.scrollIntoView({ block: 'start' });
     setTimeout(() => { if (tok === renderTok) { secEl.scrollIntoView({ block: 'start' }); markToc(); } }, 400);
   }
@@ -1229,7 +1253,7 @@ function markToc() {
   as.forEach(a => a.classList.toggle('on', a === on));
   if (Date.now() < tocLock || !as.length) return;
   const id = scrollY < 40 ? null : on && on.dataset.goto;
-  if (id !== secId) { secId = id; syncUrl(); }
+  if (id !== secId) { secId = id; syncUrl(); trackSec(id); }
 }
 addEventListener('scroll', () => requestAnimationFrame(markToc), { passive: true });
 // A link with a query sets the filters; a link without one keeps them (and gets them written into the URL).
@@ -1257,7 +1281,7 @@ document.addEventListener('click', e => {
   const cs = t.closest('button[data-sort][data-k]'); if (cs) { const key = cs.dataset.sort, k = cs.dataset.k, c0 = cst.sorts[key], col = (CL.colReg[key] || []).find(c => c.k === k), first = col && col.num ? (col.asc ? 1 : -1) : 1; cst.sorts[key] = c0 && c0.k === k ? { k, dir: -c0.dir } : { k, dir: first }; return render(true); }
   const cm = t.closest('[data-more][data-step]'); if (cm) { const k = cm.dataset.more; cst.limits[k] = cm.dataset.step === 'all' ? 1e9 : (cst.limits[k] || +cm.dataset.step) + +cm.dataset.step; return render(true); }
   const mb = t.closest('[data-more]'); if (mb) { const w = mb.closest('.more'); w.classList.toggle('open'); mb.textContent = w.classList.contains('open') ? 'Show fewer' : mb.textContent.replace('Show fewer', 'Show all'); if (!w.classList.contains('open')) { const n = w.querySelectorAll('tbody tr, .lr, .wh').length; mb.textContent = `Show all (${n})`; } wireThumbs(); return; }
-  const go = t.closest('[data-goto]'); if (go) { e.preventDefault(); tocLock = Date.now() + 1200; secId = go.dataset.goto; syncUrl(); document.getElementById(go.dataset.goto)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const go = t.closest('[data-goto]'); if (go) { e.preventDefault(); tocLock = Date.now() + 1200; secId = go.dataset.goto; syncUrl(); trackSec(secId); document.getElementById(go.dataset.goto)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const c = t.closest('[data-ui]'); if (c) { if (c.dataset.ui === 'hand') { st.hand = c.dataset.v; save(); } else { ui[c.dataset.ui] = c.dataset.v; if (c.dataset.ui === 'ptab') delete ui.psort; } return render(true); }
   const s = t.closest('th[data-sort]'); if (s) { ui.psort = s.dataset.sort; return render(true); }
   const ww = t.closest('[data-ww]'); if (ww) { e.preventDefault(); return openWagon(+ww.dataset.ww, ww.dataset.wm); }

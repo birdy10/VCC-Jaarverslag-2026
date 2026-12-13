@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VCC Stats · Visitors</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+@theme { --color-vcc: #003366; --color-vccred: #cc0000; --font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.panel { @apply bg-white rounded-lg border border-zinc-200 flex flex-col min-h-0 overflow-hidden; }
+.panel > h2 { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-500 px-3 pt-2.5 pb-1.5 flex justify-between gap-2 shrink-0; }
+.panel > .body { @apply overflow-auto px-3 pb-2 min-h-0 flex-1; }
+.row { @apply grid items-center gap-2 py-[3px] text-[13px]; grid-template-columns: minmax(0,1fr) 72px 34px; }
+.row .bar { @apply h-2 rounded-r bg-vcc/80; }
+.row .lab { @apply truncate; }
+.row .n { @apply text-right tabular-nums font-semibold text-zinc-800; }
+.sub { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-2 mb-0.5; }
+.chip { @apply px-2.5 py-1 rounded-md text-[13px] font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer; }
+.chip[aria-pressed=true] { @apply bg-vcc text-white hover:bg-vcc; }
+.kpi { @apply bg-white rounded-lg border border-zinc-200 px-3 py-2; }
+.kpi b { @apply block text-2xl font-bold tabular-nums text-zinc-900 leading-tight; }
+.kpi span { @apply text-[11px] font-bold uppercase tracking-wider text-zinc-500; }
+.muted { @apply text-zinc-400 italic; }
+</style>
+</head>
+<body class="bg-zinc-50 text-zinc-800 font-sans h-dvh overflow-hidden flex flex-col">
+<header class="flex items-center gap-4 px-4 py-2.5 bg-vcc text-white shrink-0">
+  <div class="flex items-center gap-2 font-bold"><span class="grid place-items-center w-8 h-8 rounded bg-white text-vcc text-xs font-extrabold shadow-[inset_0_-3px_0_#cc0000]">VCC</span>Stats · Visitors</div>
+  <nav id="range" class="flex gap-1 bg-white/10 rounded-lg p-1 ml-auto" role="group">
+    <button class="chip !text-white" data-d="1">Today</button><button class="chip !text-white" data-d="7">7 days</button><button class="chip !text-white" data-d="30">30 days</button><button class="chip !text-white" data-d="90">90 days</button><button class="chip !text-white" data-d="all">All</button>
+  </nav>
+  <button id="reload" class="chip !text-white bg-white/10" title="Reload">↻</button>
+</header>
+
+<main class="flex-1 min-h-0 grid gap-3 p-3" style="grid-template-rows:auto minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)">
+  <section id="kpis" class="grid grid-cols-7 gap-3"></section>
+  <section class="grid grid-cols-4 gap-3 min-h-0">
+    <div class="panel col-span-2"><h2><span>Visitors per day</span><span id="dayhover" class="normal-case tracking-normal font-normal text-zinc-500"></span></h2><div class="body !overflow-hidden" id="daily"></div></div>
+    <div class="panel col-span-2"><h2>Latest visits</h2><div class="body" id="recent"></div></div>
+  </section>
+  <section class="grid grid-cols-4 gap-3 min-h-0">
+    <div class="panel"><h2>Teams</h2><div class="body" id="teams"></div></div>
+    <div class="panel"><h2>Players</h2><div class="body" id="players"></div></div>
+    <div class="panel"><h2>Matches</h2><div class="body" id="matches"></div></div>
+    <div class="panel"><h2>Stats pages &amp; sections</h2><div class="body" id="pages"></div></div>
+  </section>
+  <section class="grid grid-cols-4 gap-3 min-h-0">
+    <div class="panel"><h2>Countries</h2><div class="body" id="countries"></div></div>
+    <div class="panel"><h2>Came from</h2><div class="body" id="sources"></div></div>
+    <div class="panel"><h2>Entry links</h2><div class="body" id="entries"></div></div>
+    <div class="panel"><h2>Devices · seasons</h2><div class="body" id="devices"></div></div>
+  </section>
+</main>
+
+<details id="dbg" class="shrink-0 border-t border-zinc-200 bg-white text-[12px]">
+  <summary class="px-4 py-1 cursor-pointer text-zinc-500 select-none">Debug log</summary>
+  <div class="px-4 pb-2">
+    <div class="flex gap-2 items-center my-1.5">
+      <input id="dbgq" placeholder="Filter" class="border border-zinc-300 rounded px-2 py-0.5 w-56 focus:outline-2 focus:outline-vcc">
+      <div id="dbglv" class="flex gap-1" role="group"><button class="chip" data-l="all" aria-pressed="true">All</button><button class="chip" data-l="info">Info</button><button class="chip" data-l="warn">Warn</button><button class="chip" data-l="error">Error</button><button class="chip" data-l="debug">Debug</button></div>
+      <button id="dbgclr" class="chip ml-auto">Clear</button><button id="dbgcp" class="chip">Copy all</button>
+    </div>
+    <pre id="dbgout" class="h-40 overflow-auto bg-zinc-50 rounded p-2 font-mono text-[11px] whitespace-pre-wrap"></pre>
+  </div>
+</details>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nf = n => Math.round(n || 0).toLocaleString('en-GB');
+
+// ---- debug log ----
+const LOG = []; let lvl = 'all';
+function log(level, msg) { LOG.unshift({ t: new Date(), level, msg: String(msg) }); if (LOG.length > 500) LOG.pop(); drawLog(); }
+function drawLog() {
+  const q = $('#dbgq').value.toLowerCase();
+  $('#dbgout').textContent = LOG.filter(l => (lvl === 'all' || l.level === lvl) && (!q || l.msg.toLowerCase().includes(q)))
+    .map(l => `${l.t.toLocaleTimeString('en-GB')} [${l.level.toUpperCase()}] ${l.msg}`).join('\n');
+}
+$('#dbgq').oninput = drawLog;
+$('#dbglv').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; lvl = b.dataset.l; $('#dbglv').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawLog(); };
+$('#dbgclr').onclick = () => { LOG.length = 0; drawLog(); };
+$('#dbgcp').onclick = () => navigator.clipboard.writeText($('#dbgout').textContent).then(() => log('info', 'Log copied'));
+addEventListener('error', e => log('error', e.message));
+
+// ---- helpers ----
+const REG = new Intl.DisplayNames(['en'], { type: 'region' });
+const flag = c => c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
+const country = c => !c ? '<span class="muted">VPN / unknown</span>' : `${flag(c)} ${esc(c === 'T1' ? 'Tor' : (REG.of(c) || c))}`;
+const shortUrl = u => { try { const x = new URL(u); return decodeURIComponent((x.pathname.replace(/^\/VCC-Jaarverslag-2026/, '') + x.search + x.hash)) || '/'; } catch { return u || '?'; } };
+const ago = ms => { const s = (Date.now() - ms) / 1000; return s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }); };
+const dur = ms => ms < 60e3 ? `${Math.round(ms / 1000)}s` : `${Math.floor(ms / 60e3)}m ${Math.round(ms % 60e3 / 1000)}s`;
+function list(rows, empty = 'Nothing yet') {
+  if (!rows.length) return `<div class="muted text-[13px] py-1">${empty}</div>`;
+  const max = Math.max(...rows.map(r => r.n));
+  return rows.map(r => `<div class="row" title="${esc(r.tip || r.text || '')}"><span class="lab">${r.html ?? esc(r.text)}</span><span><span class="bar block" style="width:${Math.max(3, r.n / max * 100)}%"></span></span><span class="n">${nf(r.n)}</span></div>`).join('');
+}
+
+// ---- render ----
+function kpis(D) {
+  const k = D.kpi, wa = D.sources.filter(s => s.s === 'WhatsApp').reduce((a, s) => a + s.n, 0);
+  const tiles = [['Visitors', nf(k.visitors)], ['Visits', nf(k.visits)], ['Page views', nf(k.views)], ['Pages / visit', k.visits ? (k.views / k.visits).toFixed(1) : '—'],
+    ['Time / visit', k.visits ? dur(k.dur) : '—'], ['From WhatsApp', k.visits ? Math.round(wa / k.visits * 100) + '%' : '—'], ['VPN / unknown', nf(k.vpn)]];
+  $('#kpis').innerHTML = tiles.map(([l, v]) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join('');
+}
+function daily(D) {
+  const el = $('#daily'), W = el.clientWidth || 600, H = Math.max(80, el.clientHeight - 6);
+  const by = new Map(D.daily.map(d => [d.day, d]));
+  const start = new Date((D.since || (D.daily[0] ? Date.parse(D.daily[0].day) : D.now)) + 3600e3), days = [];
+  for (let t = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()); t <= D.now + 3600e3; t += 864e5) days.push(new Date(t).toISOString().slice(0, 10));
+  if (!days.length) days.push(new Date(D.now).toISOString().slice(0, 10));
+  const rows = days.map(day => by.get(day) || { day, visitors: 0, visits: 0, views: 0 }), max = Math.max(1, ...rows.map(r => r.visitors));
+  const padL = 28, padB = 16, bw = (W - padL) / rows.length, h = H - padB, step = Math.ceil(rows.length / Math.floor((W - padL) / 44));
+  const ticks = [0, Math.ceil(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
+  el.innerHTML = `<svg width="${W}" height="${H}" class="block">${ticks.map(v => { const y = h - v / max * (h - 6); return `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="#e4e4e7"/><text x="${padL - 5}" y="${y + 4}" text-anchor="end" font-size="10" fill="#71717a">${v}</text>`; }).join('')}
+    ${rows.map((r, i) => { const bh = r.visitors / max * (h - 6), x = padL + i * bw; return `<g data-i="${i}"><rect x="${x}" y="0" width="${bw}" height="${h}" fill="transparent"/><rect x="${x + bw * .14}" y="${h - bh}" width="${Math.max(1, bw * .72)}" height="${bh}" rx="2" fill="#003366"/>${i % step === 0 ? `<text x="${x + bw / 2}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#71717a">${r.day.slice(8)}/${r.day.slice(5, 7)}</text>` : ''}</g>`; }).join('')}</svg>`;
+  const tot = rows.reduce((a, r) => (a.v += r.visitors, a.s += r.visits, a.p += r.views, a), { v: 0, s: 0, p: 0 });
+  const show = r => { $('#dayhover').textContent = r ? `${new Date(r.day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}: ${r.visitors} visitors · ${r.visits} visits · ${r.views} page views` : `${tot.v} visitors · ${tot.s} visits · ${tot.p} page views`; };
+  show(); el.querySelector('svg').onmousemove = e => { const g = e.target.closest('g[data-i]'); show(g && rows[+g.dataset.i]); }; el.querySelector('svg').onmouseleave = () => show();
+}
+function recent(D) {
+  const tr = new Map(); for (const e of D.trail) { if (!tr.has(e.sid)) tr.set(e.sid, []); tr.get(e.sid).push(e); }
+  $('#recent').innerHTML = D.recent.length ? `<table class="w-full text-[13px]"><tbody>${D.recent.map(r => {
+    const ev = tr.get(r.sid) || [], path = ev.map(e => e.k === 'v' ? esc(e.title) : `<span class="text-zinc-400">↳ ${esc(e.title)}</span>`).join('<br>');
+    return `<tr class="border-t border-zinc-100 align-top"><td class="py-1 pr-2 text-zinc-500 whitespace-nowrap tabular-nums" title="${new Date(r.ts).toLocaleString('en-GB')}">${ago(r.ts)}</td>
+      <td class="py-1 pr-2 whitespace-nowrap" title="${esc(r.asorg || '')}">${country(r.country)}</td>
+      <td class="py-1 pr-2 whitespace-nowrap">${esc(r.src || '?')}<div class="text-[11px] text-zinc-400">${esc(r.dev || '')} · ${esc(r.br || '')}</div></td>
+      <td class="py-1 pr-2 max-w-0 w-full"><details><summary class="truncate cursor-pointer" title="${esc(r.entry || '')}">${esc(shortUrl(r.entry))}</summary><div class="text-[12px] py-1 leading-snug">${path || '<span class="muted">no pages</span>'}${r.ref ? `<div class="text-[11px] text-zinc-400 mt-1">Referrer: ${esc(r.ref)}</div>` : ''}</div></details></td>
+      <td class="py-1 text-right tabular-nums font-semibold">${r.views}</td></tr>`;
+  }).join('')}</tbody></table>` : '<div class="muted text-[13px] py-1">No visits yet</div>';
+}
+function lists(D) {
+  const P = D.pages, pick = pre => P.filter(p => p.key && p.key.startsWith(pre));
+  $('#teams').innerHTML = list(pick('team:').map(p => ({ text: p.key.slice(5), n: p.n, tip: `${p.u} visits` })));
+  $('#players').innerHTML = list(pick('player:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })));
+  $('#matches').innerHTML = list(pick('match:').map(p => ({ text: p.title, n: p.n, tip: `${p.u} visits` })));
+  const other = P.filter(p => !/^(team|player|match):/.test(p.key || ''));
+  $('#pages').innerHTML = `<div class="sub">Pages</div>${list(other.map(p => ({ text: p.title || p.key, n: p.n, tip: p.key })))}<div class="sub">Sections</div>${list(D.secs.map(s => ({ html: `<span class="text-zinc-400">${esc(s.nav)} ›</span> ${esc(s.title)}`, text: `${s.nav} › ${s.title}`, n: s.n })))}`;
+  $('#countries').innerHTML = list(D.countries.map(c => ({ html: country(c.c), text: c.c ? REG.of(c.c) : 'VPN / unknown', n: c.n, tip: `${c.u} visitors` })));
+  $('#sources').innerHTML = list(D.sources.map(s => ({ text: s.s, n: s.n })));
+  $('#entries').innerHTML = list(D.entries.map(e => ({ text: shortUrl(e.e), n: e.n, tip: e.e })));
+  $('#devices').innerHTML = `<div class="sub">Device</div>${list(D.devs.map(d => ({ text: d.k, n: d.n })))}<div class="sub">System</div>${list(D.oss.map(d => ({ text: d.k, n: d.n })))}<div class="sub">Browser</div>${list(D.brs.map(d => ({ text: d.k, n: d.n })))}<div class="sub">Season viewed</div>${list(D.years.map(y => ({ text: y.y === 0 ? 'All seasons' : String(y.y ?? '?'), n: y.n })))}`;
+}
+
+let days = localStorage.getItem('vcc-dash-days') || '30', D = null;
+async function load() {
+  $('#range').querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === days));
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`api/stats?days=${days}`, { cache: 'no-store' }); D = await r.json();
+    if (D.error) throw new Error(D.error);
+    log('info', `Loaded ${days} days: ${D.kpi.visits} visits, ${D.pages.length} pages, ${D.recent.length} recent (${Math.round(performance.now() - t0)} ms)`);
+    draw();
+  } catch (e) { log('error', 'Load failed: ' + e.message); $('#dbg').open = true; }
+}
+function draw() { if (!D) return; kpis(D); daily(D); recent(D); lists(D); }
+$('#range').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; days = b.dataset.d; localStorage.setItem('vcc-dash-days', days); load(); };
+$('#reload').onclick = load;
+addEventListener('resize', () => D && daily(D));
+setInterval(load, 5 * 60e3);
+load();
+</script>
+</body>
+</html>
