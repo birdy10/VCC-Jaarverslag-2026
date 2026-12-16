@@ -97,9 +97,15 @@
       "part": "Voorwerk",
       "name": "Voorwoord Voorzitter",
       "page25": 15,
-      "copyBy": "Richard",
-      "copy": "open",
-      "tables": "na"
+      "copyBy": "Richard de Lange",
+      "copy": "received",
+      "tables": "na",
+      "photos": 2,
+      "texts": [
+        {
+          "file": "voorwoord"
+        }
+      ]
     },
     {
       "id": "mijl-bat",
@@ -180,7 +186,7 @@
           "file": "u15a"
         }
       ],
-      "photos": "9 plus de extra map van Patrick de Leede (minstens 45)",
+      "photos": 55,
       "check": [
         "Tekst geeft Aarav Singh 306 runs; de scorekaarten geven 215 (past ook bij het gemiddelde van 43,0)."
       ]
@@ -230,7 +236,7 @@
           "label": "U13 Oranje (U13-2)"
         }
       ],
-      "photos": 16,
+      "photos": 18,
       "check": [
         "Titel U13 Groen zegt 'Seizoen 2025': moet 2026 zijn."
       ]
@@ -303,9 +309,8 @@
           "file": "u9"
         }
       ],
-      "check": [
-        "Foto's alleen in het document zelf, geen losse bestanden."
-      ]
+      "check": [],
+      "photos": 2
     },
     {
       "id": "flamingo",
@@ -427,9 +432,9 @@
       ],
       "check": [
         "Pragnay Gupta: tekst zegt twee centuries en een fifty; de scorekaarten geven 280 runs met een century en twee fifties.",
-        "Srivatsan 'highest run-scorer': hij heeft 242 runs, Pragnay Gupta 280.",
-        "Foto's alleen in het document en de pdf, geen losse bestanden."
-      ]
+        "Srivatsan 'highest run-scorer': hij heeft 242 runs, Pragnay Gupta 280."
+      ],
+      "photos": 9
     },
     {
       "id": "vcc5",
@@ -666,9 +671,9 @@
       "id": "t-photos26",
       "prio": "high",
       "area": "Kopij",
-      "text": "Place the 2026 photos from the Drive folder (U15-1 has an extra set by Patrick de Leede to choose from).",
-      "status": "todo",
-      "owner": "Claude"
+      "text": "Choose the 2026 photos: node scripts/photo-picker.mjs (132 imported; run python scripts/jaarverslag-photos.py again when new ones arrive).",
+      "status": "doing",
+      "owner": "Harold"
     },
     {
       "id": "t-u11derby",
@@ -746,7 +751,7 @@
       "id": "t-kopij",
       "prio": "med",
       "area": "Kopij",
-      "text": "Open copy: Dames (Carlijn), U17 (Neill), Voorwoord + In memoriam + Bekers (Richard), jeugdbekers (board). Photos: VCC 1 has none.",
+      "text": "Open copy: Dames (Carlijn), U17 (Neill), In memoriam + Bekers (Richard), jeugdbekers (board). Photos: VCC 1 has none.",
       "status": "todo",
       "owner": "Harold"
     },

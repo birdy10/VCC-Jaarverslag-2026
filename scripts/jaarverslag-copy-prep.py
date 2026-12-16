@@ -7,6 +7,8 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'media', 'jaa
 raw = lambda f: open(os.path.join(D, 'raw', f + '.md'), encoding='utf8').read()
 
 def clean(t, tables=False):
+    # the Drive connector returns emoji as their UTF-8 bytes read as Latin-1
+    t = re.sub(r'\xf0[\x80-\xbf]{3}', lambda m: m.group().encode('latin-1').decode('utf8'), t)
     t = re.sub(r'\[\\\[VCC U13 statistieken[^\n]*?\\\]\]\(https?://[^)]*\)', '', t)
     t = re.sub(r'\*{4}[ \t]*\n\*\*', '**\n', t)  # bold that runs on over a line break
     out = []
@@ -16,6 +18,7 @@ def clean(t, tables=False):
         l = l.replace('****', '').replace('***', '**').strip()
         l = re.sub(r'^- \*\*?(.*?)\*?\*$', r'- *\1*', l)
         if re.fullmatch(r'[=*\s]*', l): l = ''
+        l = re.sub(r'^#+ (.*)', r'**\1**', l)
         out.append(l)
     return re.sub(r'\n{3,}', '\n\n', '\n'.join(out)).strip() + '\n'
 
@@ -47,6 +50,7 @@ algemeen = algemeen[:algemeen.index('**Afbeeldingen**')] + '**Afbeeldingen**\n\n
 
 F = {
   'algemeen': algemeen,
+  'voorwoord': clean(raw('Voorwoord_voorzitter_2026')),
   'u15a': drop(clean(raw('20261123_Annual_report_VCC_U15_1')), '**Standings after league phase**', '**Batting VCC U15-1**', '**Bowling VCC U15-1**', '**Fielding VCC U15-1**'),
   'u15b': clean(raw('Jaarverslag_2026_U15_2')),
   'u13.1': clean(raw('Jaarverslag_U13_Green')),

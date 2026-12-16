@@ -149,14 +149,23 @@ const finalStandings = JV.tables.filter(t => t.kind === 'standings' && t.rows.so
 // ---------------------------------------------------------------- sections
 const gaps = [];           // {id, name, part, items:[...]}
 const used = new Set();
+const ALERTS = { kopij: 'Kopij', foto: 'Foto’s', tabel: 'Tabellen', controle: 'Controleren', besluit: 'Te beslissen', opmerking: 'Opmerking' };
+const hash = t => { let h = 5381; for (const c of t) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); }; // a changed text is a new issue
 function missingBox(sec, items) {
-  const notes = [];
-  if (sec.note) notes.push(`<li class="note"><b>Opmerking:</b> ${esc(sec.note)}</li>`);
-  for (const c of sec.check || []) notes.push(`<li class="decide"><b>Controleren:</b> ${esc(c)}</li>`);
-  if (sec.decide) notes.push(`<li class="decide"><b>Te beslissen:</b> ${esc(sec.decide)}</li>`);
-  if (!items.length && !notes.length) return '';
-  return `<aside class="gap"><b>Ontbreekt in deze test</b><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}${notes.join('')}</ul></aside>`;
+  // one coloured box per kind; the Jaarverslag tab adds the filters and the done / later / ignore buttons (renderAlerts in src/index.html)
+  const by = Object.fromEntries(Object.keys(ALERTS).map(k => [k, []]));
+  for (const i of items) by[/^Kopij/.test(i) ? 'kopij' : /^Foto/.test(i) ? 'foto' : 'tabel'].push(i);
+  for (const c of sec.check || []) by[/^(Foto|Geen enkele foto|Josje krijgt)/.test(c) ? 'foto' : 'controle'].push(c);
+  if (sec.decide) by.besluit.push(sec.decide);
+  if (sec.note) by.opmerking.push(sec.note);
+  return Object.entries(by).filter(([, l]) => l.length).map(([k, l]) => `<aside class="gap a-${k}" data-kind="${k}"><b>${ALERTS[k]}</b><ul>${l.map(t => `<li data-key="${sec.id}:${k}:${hash(t)}"><span>${esc(t)}</span></li>`).join('')}</ul></aside>`).join('');
 }
+// 2026 photos: imported by jaarverslag-photos.py, chosen in photo-picker.mjs; private version only
+const P26 = path.join(ROOT, 'media', 'jaarverslag', `photos${YEAR}`);
+const optJson = async f => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+const PICKS = (await optJson(path.join(P26, 'selection.json'))) || {};
+const used26 = new Set();
+const picks = id => EMBED ? '' : (PICKS[id] || []).length ? `<div class="p26">${PICKS[id].map(p => { used26.add(p.id); return `<figure><img loading="lazy" src="img/photos2026/${p.id}.jpg" alt="${esc(p.cap || '')}">${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`; }).join('')}</div>` : '';
 const figs = (id, extraNote = '') => (PHOTOS[id] || []).map(n => {
   if (EMBED) return `<figure class="ph holder"><div>Foto uit het jaarverslag 2025 (placeholder)</div><figcaption>Foto’s staan alleen in de privé-versie van deze test; hier niet getoond</figcaption></figure>`;
   used.add(n);
@@ -177,6 +186,7 @@ function mdHtml(md) {
   return md.trim().split(/\n{2,}/).map(p => {
     if (EMBED && HOLD.some(h => h.test(p))) return '<p class="held">[Alinea volgt: nog niet in deze openbare versie]</p>';
     const pic = /^\[Picture \d+\]\s*(.*)$/s.exec(p);
+    if (pic && !EMBED) return ''; // the chosen photos with their captions stand above the text
     if (pic) return `<figure class="ph holder"><div>Foto 2026</div><figcaption>${inline(pic[1])}</figcaption></figure>`;
     const lines = p.split('\n').filter(Boolean);
     if (lines.every(l => /^- /.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
@@ -235,7 +245,7 @@ function renderSection(sec) {
   const copyOpen = sec.copy === 'open' || sec.copy === 'asked';
   if (copyOpen) items.push(`Kopij${sec.copyBy ? ` (${sec.copyBy})` : ''}: nog niet ontvangen`);
   const hasPhoto = (PHOTOS[sec.id] || []).length > 0;
-  if (sec.photos) items.push(`Foto’s 2026: ${sec.photos} ontvangen in de Drive-map, nog te kiezen en te plaatsen`);
+  if (sec.photos) items.push(`Foto’s 2026: ${sec.photos} ontvangen; definitieve keuze nog maken`);
   else if (sec.copy !== 'na' && sec.id !== 'memoriam') items.push(hasPhoto ? 'Foto’s 2026: nog aanleveren (hieronder staan 2025-foto’s als placeholder)' : 'Foto’s 2026: nog aanleveren');
   if (sec.id === 'memoriam') items.push('Foto’s: bewust geen placeholder (portretten uit 2025 horen hier niet)');
 
@@ -286,7 +296,7 @@ function renderSection(sec) {
 
   gaps.push({ id: sec.id, name: sec.name, part: sec.part, copyBy: sec.copyBy, items, note: sec.note, decide: sec.decide, copy: sec.copy, tables: sec.tables });
   const h = `<h3 id="s-${sec.id}">${esc(sec.name)}</h3><p class="was">Pagina in ’25-verslag: ${sec.page25 ?? '–'}${sec.tablesBy ? ` &middot; tabellen: ${esc(sec.tablesBy)}` : ''}</p>`;
-  return `<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${body}</section>${cartoon(sec.id)}`;
+  return `<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${picks(sec.id)}${body}</section>${cartoon(sec.id)}`;
 }
 
 // ---------------------------------------------------------------- document
@@ -352,11 +362,13 @@ h4.team{font-size:12.5pt;margin:7mm 0 1mm;border-left:5px solid #CC0000;padding-
 h4.team small,h5.tt small{font-weight:400;color:#555;font-size:9pt}
 h5.tt{font-size:10pt;margin:4mm 0 1.5mm;color:#003366;page-break-after:avoid}
 .none{font-style:italic;color:#777}
-.gap{border:1.5px dashed #CC0000;background:#fff5f5;border-radius:3px;padding:2.5mm 4mm;margin:3mm 0;font-size:9pt;page-break-inside:avoid}
-.gap b{color:#CC0000;font-family:Montserrat,Arial,sans-serif}.gap ul{margin:1mm 0 0;padding-left:5mm}.gap li.decide b,.gap li.note b{color:#003366}
+.a-kopij{--c:#CC0000;--b:#fff3f3}.a-foto{--c:#1763a6;--b:#eff6fd}.a-tabel{--c:#0b766b;--b:#edf8f6}.a-controle{--c:#a65300;--b:#fff6ea}.a-besluit{--c:#6b3fa0;--b:#f6f1fc}.a-opmerking{--c:#566273;--b:#f4f6f8}
+.gap{border:1px solid var(--c);border-left-width:5px;background:var(--b);border-radius:3px;padding:2mm 4mm;margin:2mm 0;font-size:9pt;page-break-inside:avoid}
+.gap b{color:var(--c);font-family:Montserrat,Arial,sans-serif}.gap ul{margin:1mm 0 0;padding-left:5mm}
 figure{margin:4mm 0;page-break-inside:avoid}
 figure.ph img{width:100%;max-height:105mm;object-fit:cover;display:block}
 ul{margin:2mm 0;padding-left:6mm}
+.p26{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:4mm 0}.p26 figure{margin:0}.p26 figure:first-child:nth-last-child(odd){grid-column:1/-1}.p26 img{width:100%;max-height:120mm;object-fit:contain;display:block}
 .copy{margin:3mm 0 6mm}.copy p{margin:0 0 2.5mm}h4.ch{font-size:11.5pt;margin:4mm 0 1.5mm}.held{color:#777;font-style:italic;border-left:3px solid #CC0000;padding-left:3mm}
 figcaption{font-size:8pt;color:#777;margin-top:1mm;font-style:italic}
 figure.cartoon{text-align:center;margin:8mm 0;padding:5mm;border:1px solid #ccd5e0;background:#fafcff;page-break-inside:avoid}
@@ -387,7 +399,7 @@ function endNotes() {
   return `<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
 <li><b>Alle-tijden-lijsten:</b> mijlpalen en All Time Greats zijn inclusief 2026. Alleen de totaalstaten Top 100 zijn nog de stand t/m 2025.</li>
 <li><b>Teamverslagen:</b> letterlijk overgenomen uit de Drive-map (december 2026). Statistiektabellen in de verslagen zelf zijn weggelaten, omdat dezelfde tabellen uit de Matchcentre eronder staan.</li>
-<li><b>Foto’s:</b> de 2026-foto’s zijn ontvangen maar nog niet geplaatst. Getoonde foto’s komen uit het jaarverslag 2025. In memoriam-portretten zijn niet hergebruikt.</li>
+<li><b>Foto’s:</b> de 2026-foto’s zijn ontvangen en staan (voor zover gekozen) alleen in de privé-versie. Getoonde foto’s komen uit het jaarverslag 2025. In memoriam-portretten zijn niet hergebruikt.</li>
 <li><b>Cartoons:</b> voorbeeldversies (laag-resolutie, met watermerk) van CartoonStock; voor publicatie is een licentie per cartoon nodig.</li>
 <li><b>Lay-out:</b> kolommen en opmaak volgen het schema (Format-tabbladen); lettertypen Century Gothic / Microsoft Sans Serif vallen terug op een ander lettertype als ze op het systeem ontbreken.</li>`;
 }
@@ -396,7 +408,16 @@ function endNotes() {
 if (EMBED) {
   const embedCss = `
 :host{display:block;font-family:'Open Sans',Arial,sans-serif;color:#1b2430;font-size:10.5pt;line-height:1.45}
-.jvdoc{background:#fff;border:1px solid #d5dce6;border-radius:10px;padding:0 22px 26px;overflow:hidden}
+.jvdoc{background:#fff;border:1px solid #d5dce6;border-radius:10px;padding:0 22px 26px;overflow:clip}
+[hidden]{display:none!important}
+.abar{position:sticky;z-index:5;background:#fff;margin:0 -22px;padding:8px 22px;border-bottom:1px solid #d5dce6;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:9pt}
+.abar>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.abar .lb{color:#566273;margin-right:2px}
+.abar button,.st-b button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--c,#003366);background:#fff;color:var(--c,#003366);padding:2px 9px}
+.abar button[aria-pressed=true]{background:var(--c,#003366);color:#fff}.abar button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+.abar button:focus-visible,.st-b button:focus-visible{outline:2px solid #003366;outline-offset:2px}
+.gap li{margin:3px 0}.gap li[data-st]>span{opacity:.6}.gap li[data-st=done]>span{text-decoration:line-through}
+.st-b{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.st-b button{font-size:8pt;padding:0 7px;border-color:#b9c4d3;color:#445063}
+.st-b button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 .jvdoc .banner{background:#003366;color:#fff;margin:0 -22px;padding:20px 22px}
 .jvdoc .banner h1{color:#fff;font-size:26pt;margin:0}.jvdoc .banner h1 b{color:#CC0000;background:#fff;padding:0 6px}
 .jvdoc .banner p{margin:6px 0 0;font-size:9.5pt;opacity:.92}
@@ -413,7 +434,7 @@ table.st th,table.st td{white-space:nowrap}
 .jvdoc .scroll{overflow-x:auto}
 `;
   const holderFix = html0 => html0.replace(/<table /g, '<div class="scroll"><table ').replace(/<\/table>/g, '</table></div>');
-  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, en wat nog ontbreekt (rode kaders en overzicht achterin). Foto\u2019s en cartoons staan alleen in de priv\u00e9-versie.</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
+  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, en wat nog ontbreekt (gekleurde kaders per soort en overzicht achterin). Foto\u2019s en cartoons staan alleen in de priv\u00e9-versie.</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
   const file = path.join(ROOT, 'data', `jaarverslag-${YEAR}-doc.html`);
   await fs.writeFile(file, frag);
   console.log(`Wrote ${path.relative(ROOT, file)} (${(frag.length / 1024).toFixed(0)} KB), ${gaps.filter(g => g.items.length).length} sections with gaps`);
@@ -442,6 +463,10 @@ await fs.mkdir(path.join(OUT, 'img', 'photos2025'), { recursive: true });
 await fs.mkdir(path.join(OUT, 'img', 'cartoons'), { recursive: true });
 for (const f of await fs.readdir(path.join(ROOT, 'media', 'jaarverslag', 'photos2025'))) await fs.copyFile(path.join(ROOT, 'media', 'jaarverslag', 'photos2025', f), path.join(OUT, 'img', 'photos2025', f));
 for (const f of await fs.readdir(path.join(ROOT, 'media', 'jaarverslag', 'cartoons'))) await fs.copyFile(path.join(ROOT, 'media', 'jaarverslag', 'cartoons', f), path.join(OUT, 'img', 'cartoons', f));
+const OUT26 = path.join(OUT, 'img', 'photos2026');
+await fs.rm(OUT26, { recursive: true, force: true }); await fs.mkdir(OUT26, { recursive: true });
+for (const id of used26) await fs.copyFile(path.join(P26, 'web', `${id}.jpg`), path.join(OUT26, `${id}.jpg`));
 await fs.writeFile(path.join(OUT, 'index.html'), html);
+console.log(`${used26.size} photos of ${YEAR} placed`);
 console.log(`Wrote ${path.relative(ROOT, path.join(OUT, 'index.html'))}: ${STATUS.sections.length} sections, ${gaps.filter(g => g.items.length).length} with gaps, ${used.size} photos, ${Object.keys(CARTOONS).length} cartoons`);
 console.log(`all-teams: ${ALL.bat.rows.length} batters (${ALL.bat.totals.runs} runs), ${ALL.bowl.rows.length} bowlers, ${ALL.fld.rows.length} fielders`);

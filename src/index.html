@@ -738,6 +738,7 @@ footer p { margin: 0; max-width: 90ch; }
 .doc-toc button.dpart { font-weight: 700; color: var(--brand, #003366); margin-top: 8px; }
 .doc-toc button.dsec { padding-left: 20px; }
 .doc-toc button[aria-current="true"] { border-left-color: #CC0000; background: #eef3f9; color: #003366; font-weight: 600; }
+.doc-toc .gapdot[hidden] { display: none !important; }
 .doc-toc .gapdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #CC0000; margin-left: 5px; vertical-align: middle; }
 .doc-toc .dleg { font-size: 11px; color: #667; padding: 6px 10px 2px; margin: 0; }
 @media (min-width: 1000px) {
@@ -4468,6 +4469,62 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
   }
   // ---- Jaarverslag document: the report (scripts/build-jaarverslag.mjs --embed) sits in a shadow root, so its own styles stay apart
   let docRoot = null;
+  // issues in the report: filter per kind and per status; the marks are kept in this browser only
+  function renderAlerts(root) {
+    const KEY = 'vcc-jv-alerts-' + D.season, boxes = [...root.querySelectorAll('aside.gap[data-kind]')];
+    if (!boxes.length) return;
+    const ST = { open: 'Open', done: 'Klaar', later: 'Later', ignore: 'Negeren' };
+    let mem = { st: {}, off: [] };
+    try { mem = { ...mem, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+    const off = new Set(mem.off), st = mem.st;
+    const kinds = new Map();
+    boxes.forEach(b => kinds.set(b.dataset.kind, b.querySelector('b').textContent));
+    const order = ['kopij', 'foto', 'tabel', 'controle', 'besluit', 'opmerking'].filter(k => kinds.has(k));
+    const lis = boxes.flatMap(b => [...b.querySelectorAll('li[data-key]')].map(li => ({ li, kind: b.dataset.kind, key: li.dataset.key })));
+    lis.forEach(x => x.li.insertAdjacentHTML('beforeend', '<span class="st-b">' + ['done', 'later', 'ignore'].map(s => `<button type="button" data-set="${s}">${ST[s]}</button>`).join('') + '</span>'));
+    const bar = document.createElement('div');
+    bar.className = 'abar';
+    const chip = (f, label, cls) => `<button type="button" class="${cls || ''}" data-f="${f}">${esc(label)} <span></span></button>`;
+    bar.innerHTML = `<div role="group" aria-label="Soort"><span class="lb">Toon:</span>${order.map(k => chip('k:' + k, kinds.get(k), 'a-' + k)).join('')}</div>`
+      + `<div role="group" aria-label="Status"><span class="lb">Status:</span>${Object.keys(ST).map(s => chip('s:' + s, ST[s])).join('')}</div>`;
+    root.querySelector('.banner').after(bar);
+    const place = () => {
+      bar.style.top = document.querySelector('.tabbar').offsetHeight + 'px';
+      const m = document.querySelector('.tabbar').offsetHeight + bar.offsetHeight + 12;
+      root.querySelectorAll('.part, .sec h3, .end').forEach(el => { el.style.scrollMarginTop = m + 'px'; });
+    };
+    const draw = () => {
+      const of = x => st[x.key] || 'open';
+      lis.forEach(x => {
+        const s = of(x);
+        if (s === 'open') delete x.li.dataset.st; else x.li.dataset.st = s;
+        x.li.hidden = off.has('k:' + x.kind) || off.has('s:' + s);
+        x.li.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === s)));
+      });
+      boxes.forEach(b => { b.hidden = ![...b.querySelectorAll('li[data-key]')].some(li => !li.hidden); });
+      bar.querySelectorAll('[data-f]').forEach(b => {
+        const [t, v] = b.dataset.f.split(':');
+        b.setAttribute('aria-pressed', String(!off.has(b.dataset.f)));
+        b.querySelector('span').textContent = lis.filter(x => t === 'k' ? x.kind === v && !off.has('s:' + of(x)) : of(x) === v && !off.has('k:' + x.kind)).length;
+      });
+      // the dots in the table of contents follow what is still shown
+      root.querySelectorAll('section.sec').forEach(sec => {
+        const dot = document.querySelector(`#doc-toc-list [data-docgo="${sec.querySelector('h3').id}"] .gapdot`);
+        if (dot) dot.hidden = !sec.querySelector('aside.gap:not([hidden])');
+      });
+      place();
+    };
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-f], [data-set]');
+      if (!b) return;
+      if (b.dataset.f) { if (!off.delete(b.dataset.f)) off.add(b.dataset.f); }
+      else { const k = b.closest('li').dataset.key; if (st[k] === b.dataset.set) delete st[k]; else st[k] = b.dataset.set; }
+      try { localStorage.setItem(KEY, JSON.stringify({ st, off: [...off] })); } catch (err) {}
+      draw();
+    });
+    addEventListener('resize', place);
+    draw();
+  }
   function renderDoc() {
     if (docRoot !== null) return;
     const host = $('#doc-host'), tpl = $('#doc-tpl');
@@ -4485,13 +4542,14 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       else { const h = el.querySelector('h3'); items.push(`<button class="dsec" data-docgo="${h.id}">${esc(h.textContent)}${el.querySelector('.gap') ? '<i class="gapdot" title="onderdelen ontbreken"></i>' : ''}</button>`); }
     });
     $('#doc-toc-list').innerHTML = items.join('') + '<p class="dleg"><i class="gapdot" style="margin:0 4px 0 0"></i>= er ontbreekt iets in dit onderdeel</p>';
+    renderAlerts(docRoot);
     if (matchMedia('(min-width: 1000px)').matches) $('#doc-toc').open = true;
     const marks = [...docRoot.querySelectorAll('.part, section.sec h3, .end')].map(el => [el.id, el]);
     let tick = false;
     const mark = () => {
       tick = false;
       if (state.tab !== 'doc') return;
-      const line = document.querySelector('.tabbar').offsetHeight + 40;
+      const line = document.querySelector('.tabbar').offsetHeight + (docRoot.querySelector('.abar')?.offsetHeight || 0) + 40;
       let cur = marks[0][0];
       for (const [id, el] of marks) { if (el.getBoundingClientRect().top <= line) cur = id; else break; }
       const list = $('#doc-toc-list'), btns = [...list.querySelectorAll('[data-docgo]')];
@@ -4695,7 +4753,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     if (t.dataset.docgo) {
       const el = docRoot && docRoot.getElementById(t.dataset.docgo);
       if (el) {
-        const y = el.getBoundingClientRect().top + scrollY - document.querySelector('.tabbar').offsetHeight - 10;
+        const y = el.getBoundingClientRect().top + scrollY - document.querySelector('.tabbar').offsetHeight - (docRoot.querySelector('.abar')?.offsetHeight || 0) - 10;
         scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         if (!matchMedia('(min-width: 1000px)').matches) $('#doc-toc').open = false;
       }
