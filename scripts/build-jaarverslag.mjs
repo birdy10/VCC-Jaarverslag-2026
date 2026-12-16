@@ -4,6 +4,7 @@
 //   - 2026 stats: data/jaarverslag-2026.json (node scripts/export-tables.mjs 2026) + 'all teams' totals computed here
 //   - all-time lists: data/jaarverslag-cumulative-2025.json (python -I scripts/jaarverslag-prep.py) -> through 2025 only
 //   - photos of the 2025 report and the cartoons: media/jaarverslag/ (prep script / downloaded), copied next to the HTML
+//   - 2026 texts: media/jaarverslag/copy2026/<section>.md (python -I scripts/jaarverslag-copy-prep.py); local only, the embed holds back the paragraphs in HOLD
 // Everything that is missing is flagged inside the document and listed at the end.
 //
 // Usage: node scripts/build-jaarverslag.mjs [year]            -> dist/jaarverslag-<year>-test/ (private version with photos + cartoons)
@@ -24,6 +25,9 @@ const JV = await rd(`data/jaarverslag-${YEAR}.json`);
 const STATUS = await rd(`data/jv-status-${YEAR}.json`);
 const CUM = await rd('data/jaarverslag-cumulative-2025.json');
 const data = await rd(`data/season-${YEAR}.json`);
+const MILES = await rd(`data/milestones-${YEAR}.json`);
+const BEKER = await rd(`data/beker-${YEAR}.json`);
+const REC = await rd(`data/records-${YEAR}.json`);
 let fixes = [];
 try { fixes = (await rd(`data/fixes-${YEAR}.json`)).fixes || []; } catch {}
 const fixCount = V.applyFixes(data, fixes);
@@ -148,6 +152,7 @@ const used = new Set();
 function missingBox(sec, items) {
   const notes = [];
   if (sec.note) notes.push(`<li class="note"><b>Opmerking:</b> ${esc(sec.note)}</li>`);
+  for (const c of sec.check || []) notes.push(`<li class="decide"><b>Controleren:</b> ${esc(c)}</li>`);
   if (sec.decide) notes.push(`<li class="decide"><b>Te beslissen:</b> ${esc(sec.decide)}</li>`);
   if (!items.length && !notes.length) return '';
   return `<aside class="gap"><b>Ontbreekt in deze test</b><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}${notes.join('')}</ul></aside>`;
@@ -163,6 +168,54 @@ const cartoon = id => {
   if (EMBED) return `<figure class="cartoon holder"><div>Cartoon (${esc(c.by)}, CartoonStock ${c.id})</div><figcaption>Cartoon staat alleen in de privé-versie (licentie nodig voor publicatie)</figcaption></figure>`;
   return `<figure class="cartoon${c.tall ? ' tall' : ''}"><img src="img/cartoons/${c.file}" alt=""><figcaption>Cartoon: ${esc(c.by)} via CartoonStock (${c.id}) &ndash; voorbeeldversie met watermerk; voor druk is een licentie nodig</figcaption></figure>`;
 };
+
+// ---------------------------------------------------------------- 2026 texts
+const COPY_DIR = path.join(ROOT, 'media', 'jaarverslag', `copy${YEAR}`);
+const HOLD = [/The team rallied together/]; // personal details: not in the public embed until the person agreed
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>');
+function mdHtml(md) {
+  return md.trim().split(/\n{2,}/).map(p => {
+    if (EMBED && HOLD.some(h => h.test(p))) return '<p class="held">[Alinea volgt: nog niet in deze openbare versie]</p>';
+    const pic = /^\[Picture \d+\]\s*(.*)$/s.exec(p);
+    if (pic) return `<figure class="ph holder"><div>Foto 2026</div><figcaption>${inline(pic[1])}</figcaption></figure>`;
+    const lines = p.split('\n').filter(Boolean);
+    if (lines.every(l => /^- /.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+    if (lines.length === 1 && /^(\*\*[^*]+\*\*\s*)+$/.test(p)) return `<h4 class="ch">${esc(p.replace(/\*\*/g, ''))}</h4>`;
+    return `<p>${lines.map(inline).join('<br>')}</p>`;
+  }).join('');
+}
+async function readCopy(sec) {
+  let html = '';
+  for (const c of sec.texts || []) {
+    const md = await fs.readFile(path.join(COPY_DIR, `${c.file}.md`), 'utf8'); // a listed text that is missing must stop the build
+    html += `${c.label ? `<h4 class="team">${esc(c.label)}</h4>` : ''}<div class="copy">${mdHtml(md)}</div>`;
+  }
+  return html;
+}
+const COPYTXT = Object.fromEntries(await Promise.all(STATUS.sections.map(async s => [s.id, await readCopy(s)])));
+
+// ---------------------------------------------------------------- records, milestones, bekers (same data as the Records & bekers tab)
+const simple = (cls, head, rows) => table(`sp ${cls}`, head, rows.map(r => tr(r)).join(''));
+function milesTable(cat) {
+  const rows = MILES.rows.filter(r => r.cat === cat);
+  return rows.length ? table('miles', ['', 'Name', 'Mijlpaal', 'Totaal t/m 2026'], rows.map((r, i) => tr([i + 1, r.name + (r.sec === 'dames' ? ' (Dames)' : ''), dots(r.milestone), dots(r.after)])).join('')) : '<p class="none">Geen mijlpalen in 2026.</p>';
+}
+const atgBat = rows => table('bat atg', ['', 'Name', 'runs', 'hs', 'inn', 'no', 'avg', 'ct', 'st', 'laatste jaar'], rows.map(r => tr([r.rank, r.name, dots(r.runs), r.hs ?? '', r.inn, r.no, f2(r.avg), r.ct, r.st, r.lastPlayed ?? ''])).join(''));
+const atgBowl = rows => table('bowl atg', ['', 'Name', 'overs', 'runs', 'wkts', 'avg', 'econ', 'laatste jaar'], rows.map(r => tr([r.rank, r.name, r.overs, dots(r.runsB), r.wkts, f2(r.bavg), f2(r.econ), r.lastPlayed ?? ''])).join(''));
+const recordTables = () => Object.entries(REC.recordTable).map(([team, rows]) => `<h5 class="tt">${esc(team)}</h5>` + simple('rec', ['Wkt', 'Runs', 'Batters', 'Opponent', 'Date', 'From-to'],
+  rows.map(r0 => {
+    const n = (REC.newRecords || []).find(x => x.team === team && x.wkt === r0.wkt);
+    return n ? { ...r0, wkt: `${n.wkt} (nieuw)`, runs: n.runs, notout: n.unbroken, a: n.a, b: n.b, ar: '', br: '', ao: false, bo: false, opp: n.opp, date: n.date, from: '', to: '' } : r0;
+  }).map(r => [r.wkt, `${r.runs}${r.notout ? '*' : ''}`, `${r.a} ${r.ar ?? ''}${r.ao ? '*' : ''} & ${r.b} ${r.br ?? ''}${r.bo ? '*' : ''}`, r.opp, r.date, r.to === '' ? '' : `${r.from}-${r.to}`]))).join('');
+function bekerTables() {
+  const prog = rows => table('beker', ['', 'Name', 'inn', 'runs', 'avg 2026', 'avg 2023-25', 'verschil'], rows.slice(0, 5).map((r, i) => tr([i + 1, r.name, r.inns, r.runs, f2(r.avg), f2(r.prevAvg), `+${f2(r.diff)}`])).join(''));
+  const top = (h, rows, f) => table('beker', ['', 'Name', ...h], rows.slice(0, 5).map(r => tr([r.rank, r.name, ...f(r)])).join(''));
+  return `<h5 class="tt">Joop van Tuijl Beker: senioren</h5>${prog(BEKER.senior)}<h5 class="tt">Joop van Tuijl Beker: jeugd</h5>${prog(BEKER.youth)}`
+    + `<h5 class="tt">Openingsbokaal</h5>${top(['inn', 'hs', 'runs'], REC.opening, r => [r.n, r.hs, r.runs])}`
+    + `<h5 class="tt">Bowlingbeker</h5>${top(['wkts', 'runs', 'avg'], REC.bowling, r => [r.wkts, r.runs, f2(r.avg)])}`
+    + `<h5 class="tt">Fieldingbeker</h5>${top(['ct'], REC.fielding, r => [r.ct])}`
+    + `<h5 class="tt">Wicketkeepersbeker</h5>${top(['ct-wk', 'st', 'tot'], REC.keeper, r => [r.ctwk, r.st, r.tot])}`;
+}
 
 function teamBlock(tid) {
   const t = teamById[tid];
@@ -182,9 +235,11 @@ function renderSection(sec) {
   const copyOpen = sec.copy === 'open' || sec.copy === 'asked';
   if (copyOpen) items.push(`Kopij${sec.copyBy ? ` (${sec.copyBy})` : ''}: nog niet ontvangen`);
   const hasPhoto = (PHOTOS[sec.id] || []).length > 0;
-  if (sec.copy !== 'na' && sec.id !== 'memoriam') items.push(hasPhoto ? 'Foto’s 2026: nog aanleveren (hieronder staan 2025-foto’s als placeholder)' : 'Foto’s 2026: nog aanleveren');
+  if (sec.photos) items.push(`Foto’s 2026: ${sec.photos} ontvangen in de Drive-map, nog te kiezen en te plaatsen`);
+  else if (sec.copy !== 'na' && sec.id !== 'memoriam') items.push(hasPhoto ? 'Foto’s 2026: nog aanleveren (hieronder staan 2025-foto’s als placeholder)' : 'Foto’s 2026: nog aanleveren');
   if (sec.id === 'memoriam') items.push('Foto’s: bewust geen placeholder (portretten uit 2025 horen hier niet)');
 
+  body += COPYTXT[sec.id];
   if (sec.standings) {
     const junior = sec.group === 'Junior';
     const list = finalStandings.filter(t => isJuniorTitle(t.title) === junior);
@@ -202,17 +257,22 @@ function renderSection(sec) {
     items.push('Practice-wedstrijden/vriendschappelijke wedstrijden zijn niet meegeteld (alleen competitie en beker)');
   } else if (sec.id === 'all-bowl') {
     body += `<h5 class="tt">Bowling &ndash; alle competitieteams ${YEAR}</h5>` + bowlTable(ALL.bowl.rows, ALL.bowl.totals);
+  } else if (sec.id.startsWith('mijl-')) {
+    body += milesTable({ 'mijl-bat': 'runs', 'mijl-bowl': 'wkts', 'mijl-field': 'ct' }[sec.id]);
+  } else if (sec.id === 'p-record') {
+    body += recordTables();
+  } else if (sec.id === 'bekers') {
+    body += bekerTables();
+    items.push('Winnaars nog te bevestigen: dit zijn de ranglijsten uit de data, geen toekenning');
   } else if (sec.id === 'atg-bat') {
-    body += `<h5 class="tt">All Time Greats batten &ndash; Heren, Top 25 (t/m 2025)</h5>` + cumBat(CUM.gents_bat, 25);
-    body += `<h5 class="tt">All Time batten &ndash; Dames, Top 10 (t/m 2025)</h5>` + cumBat(CUM.dames_bat, 10);
-    items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld (spelers matchen op naam/code is nog niet gedaan)');
+    body += `<h5 class="tt">All Time Greats batten &ndash; Heren, Top 25 (t/m 2026)</h5>` + atgBat(REC.atg.bat.slice(0, 25));
+    body += `<h5 class="tt">All Time batten &ndash; Dames, Top 10 (t/m 2026)</h5>` + atgBat(REC.atgDames.bat.slice(0, 10));
   } else if (sec.id === 'tot-bat') {
     body += `<h5 class="tt">Totaalstaat batten en fielden &ndash; Heren, Top 100 (t/m 2025)</h5>` + cumBat(CUM.gents_bat, 100);
     items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
   } else if (sec.id === 'atg-bowl') {
-    body += `<h5 class="tt">All Time Greats bowlen &ndash; Heren, Top 25 (t/m 2025)</h5>` + cumBowl(CUM.gents_bowl, 25);
-    body += `<h5 class="tt">All Time bowlen &ndash; Dames, Top 10 (t/m 2025)</h5>` + cumBowl(CUM.dames_bowl, 10);
-    items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
+    body += `<h5 class="tt">All Time Greats bowlen &ndash; Heren, Top 25 (t/m 2026)</h5>` + atgBowl(REC.atg.bowl.slice(0, 25));
+    body += `<h5 class="tt">All Time bowlen &ndash; Dames, Top 10 (t/m 2026)</h5>` + atgBowl(REC.atgDames.bowl.slice(0, 10));
   } else if (sec.id === 'tot-bowl') {
     body += `<h5 class="tt">Totaalstaat bowlen &ndash; Heren, Top 100 (t/m 2025)</h5>` + cumBowl(CUM.gents_bowl, 100);
     items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
@@ -223,12 +283,10 @@ function renderSection(sec) {
   } else if (sec.tables === 'build') {
     items.push('Tabel nog te bouwen');
   }
-  if (sec.id === 'p-record') items.push('Alle-tijden-lijst sinds 1932 (Excel-template) + de nieuwe 2026-partnerships ontbreken');
-  if (sec.id === 'mijl-bat' || sec.id === 'mijl-bowl' || sec.id === 'mijl-field') items.push('Mijlpalen 2026 (carrièretotalen incl. 2026) nog niet te berekenen');
 
   gaps.push({ id: sec.id, name: sec.name, part: sec.part, copyBy: sec.copyBy, items, note: sec.note, decide: sec.decide, copy: sec.copy, tables: sec.tables });
   const h = `<h3 id="s-${sec.id}">${esc(sec.name)}</h3><p class="was">Pagina in ’25-verslag: ${sec.page25 ?? '–'}${sec.tablesBy ? ` &middot; tabellen: ${esc(sec.tablesBy)}` : ''}</p>`;
-  return `<section class="sec" data-id="${sec.id}">${h}${figs(sec.id)}${missingBox(sec, items)}${body}</section>${cartoon(sec.id)}`;
+  return `<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${body}</section>${cartoon(sec.id)}`;
 }
 
 // ---------------------------------------------------------------- document
@@ -258,7 +316,7 @@ const gapRows = gaps.map(g => {
   const st = [];
   const copy = g.copy === 'na' ? '&ndash;' : (g.copy === 'open' || g.copy === 'asked') ? `<b class="bad">open</b>${g.copyBy ? ` (${esc(g.copyBy)})` : ''}` : esc(g.copy);
   const tab = g.tables === 'na' ? '&ndash;' : g.tables === 'auto' ? 'uit Matchcentre' : g.tables === 'build' ? 'berekend (test)' : `<b class="bad">${esc(g.tables)}</b>`;
-  const cumTab = ['atg-bat', 'tot-bat', 'atg-bowl', 'tot-bowl'].includes(g.id) ? 'stand t/m 2025' : null;
+  const cumTab = ['tot-bat', 'tot-bowl'].includes(g.id) ? 'stand t/m 2025' : null;
   return `<tr><td>${esc(g.part)}</td><td>${esc(g.name)}</td><td>${copy}</td><td>${cumTab ? `<b class="warn">${cumTab}</b>` : tab}</td><td>${g.decide ? esc(g.decide) : esc(g.note || '')}</td></tr>`;
 }).join('');
 
@@ -298,6 +356,8 @@ h5.tt{font-size:10pt;margin:4mm 0 1.5mm;color:#003366;page-break-after:avoid}
 .gap b{color:#CC0000;font-family:Montserrat,Arial,sans-serif}.gap ul{margin:1mm 0 0;padding-left:5mm}.gap li.decide b,.gap li.note b{color:#003366}
 figure{margin:4mm 0;page-break-inside:avoid}
 figure.ph img{width:100%;max-height:105mm;object-fit:cover;display:block}
+ul{margin:2mm 0;padding-left:6mm}
+.copy{margin:3mm 0 6mm}.copy p{margin:0 0 2.5mm}h4.ch{font-size:11.5pt;margin:4mm 0 1.5mm}.held{color:#777;font-style:italic;border-left:3px solid #CC0000;padding-left:3mm}
 figcaption{font-size:8pt;color:#777;margin-top:1mm;font-style:italic}
 figure.cartoon{text-align:center;margin:8mm 0;padding:5mm;border:1px solid #ccd5e0;background:#fafcff;page-break-inside:avoid}
 figure.cartoon img{max-width:125mm;max-height:100mm;width:auto;height:auto}
@@ -325,8 +385,9 @@ p.tot{margin:3mm 0 4mm;font:10pt 'Microsoft Sans Serif',Tahoma,Arial,sans-serif}
 
 function endNotes() {
   return `<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
-<li><b>Alle-tijden-lijsten:</b> stand t/m 2025 uit de Print Tab van de Gents/Dames Excel; 2026 is er nog niet bij opgeteld, dus ook de mijlpalen 2026 en de Top 25/Top 100 kloppen na dit seizoen niet meer.</li>
-<li><b>Foto’s:</b> alle foto’s komen uit het jaarverslag 2025 (ingebed in Word, vaak onder 300 dpi). Nieuwe 2026-foto’s moeten als origineel bestand komen. In memoriam-portretten zijn niet hergebruikt.</li>
+<li><b>Alle-tijden-lijsten:</b> mijlpalen en All Time Greats zijn inclusief 2026. Alleen de totaalstaten Top 100 zijn nog de stand t/m 2025.</li>
+<li><b>Teamverslagen:</b> letterlijk overgenomen uit de Drive-map (december 2026). Statistiektabellen in de verslagen zelf zijn weggelaten, omdat dezelfde tabellen uit de Matchcentre eronder staan.</li>
+<li><b>Foto’s:</b> de 2026-foto’s zijn ontvangen maar nog niet geplaatst. Getoonde foto’s komen uit het jaarverslag 2025. In memoriam-portretten zijn niet hergebruikt.</li>
 <li><b>Cartoons:</b> voorbeeldversies (laag-resolutie, met watermerk) van CartoonStock; voor publicatie is een licentie per cartoon nodig.</li>
 <li><b>Lay-out:</b> kolommen en opmaak volgen het schema (Format-tabbladen); lettertypen Century Gothic / Microsoft Sans Serif vallen terug op een ander lettertype als ze op het systeem ontbreken.</li>`;
 }
@@ -352,7 +413,7 @@ table.st th,table.st td{white-space:nowrap}
 .jvdoc .scroll{overflow-x:auto}
 `;
   const holderFix = html0 => html0.replace(/<table /g, '<div class="scroll"><table ').replace(/<\/table>/g, '</table></div>');
-  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de stand t/m 2025 van de alle-tijden-lijsten en wat nog ontbreekt (rode kaders en overzicht achterin). Foto\u2019s en cartoons staan alleen in de priv\u00e9-versie.</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
+  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, en wat nog ontbreekt (rode kaders en overzicht achterin). Foto\u2019s en cartoons staan alleen in de priv\u00e9-versie.</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
   const file = path.join(ROOT, 'data', `jaarverslag-${YEAR}-doc.html`);
   await fs.writeFile(file, frag);
   console.log(`Wrote ${path.relative(ROOT, file)} (${(frag.length / 1024).toFixed(0)} KB), ${gaps.filter(g => g.items.length).length} sections with gaps`);
