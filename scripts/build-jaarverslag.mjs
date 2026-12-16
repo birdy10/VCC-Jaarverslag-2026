@@ -171,7 +171,7 @@ const cartoon = id => {
 
 // ---------------------------------------------------------------- 2026 texts
 const COPY_DIR = path.join(ROOT, 'media', 'jaarverslag', `copy${YEAR}`);
-const HOLD = [/The team rallied together/]; // personal details: not in the public embed until the person agreed
+const HOLD = []; // personal details: paragraphs matching these patterns stay out of the public embed
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>');
 function mdHtml(md) {
   return md.trim().split(/\n{2,}/).map(p => {
