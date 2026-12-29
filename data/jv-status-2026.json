@@ -377,7 +377,7 @@
       ],
       "decide": [
         {
-          "t": "U13 Oranje (PDF) heeft eigen statistieken als plaatjes (Batting, Bowling, Season Leaders, Best in a Match). Die staan nu in de tekst, en de Matchcentre-tabellen staan eronder. Beide houden, of één van de twee?",
+          "t": "De vier statistiek-plaatjes van U13 Oranje (PDF) zijn vervangen door echte tabellen uit de seizoensdata, met dezelfde kolommen (Harold, 29 dec). Daardoor staan Batting en Bowling van U13-2 twee keer: in de tekst en in de vaste Matchcentre-tabellen eronder. Allebei houden, of de vaste tabellen van U13-2 weglaten?",
           "src": "claude"
         }
       ]

@@ -62,10 +62,11 @@ def vcc4():
 
 def u13b():
     t = clean(raw('VCC_U13_2_Jaarverslag_2026_pdf'))
-    # the last PDF page: 'Photos and Stats.' with five images of stat tables and two photos, captions in page order
+    # the last PDF page: 'Photos and Stats.' with a scoreboard photo, four screenshots of stat tables and two photos, captions in page order.
+    # The screenshots show our own Season Facts tables: they become real tables from the season data (Harold, 29 Dec)
     i = t.index('Photos and Stats.')
-    imgs = ['[[img:540f44dd0d00]]', '[[tab:32f09cabfbbf|Batting: Season Totals]]', '[[tab:9727f4286749|Bowling: Season Totals]]',
-            '[[tab:f26a2abc63a0|Season Leaders]]', '[[tab:fcdf89e6bfad|Best in a Match]]',
+    imgs = ['[[img:540f44dd0d00]]', '[[stats:75914-2:bat|Batting: Season Totals]]', '[[stats:75914-2:bowl|Bowling: Season Totals]]',
+            '[[stats:75914-2:leaders|Season Leaders]]', '[[stats:75914-2:best|Best in a Match]]',
             '[[img:0e85036f1f57|Post-match analysis between team and coach Georgia]]', '[[img:1b120e11489d|Aurelio & Srisreshta: Partnership of 156* in Round 6]]']
     for c in ('Batting: Season Totals', 'Bowling: Season Totals', 'Season Leaders', 'Best in a Match', 'Post-match analysis between team and coach Georgia'): assert c in t[i:], c
     return t[:i].strip() + '\n\n**Photos and Stats.**\n\n' + '\n\n'.join(imgs) + '\n'
@@ -100,4 +101,4 @@ F = {
 }
 for k, v in F.items():
     open(os.path.join(D, k + '.md'), 'w', encoding='utf8', newline='\n').write(v)
-    print(k, len(v.split()), 'words', len(re.findall(r'\[\[(?:img|tab):', v)), 'photos', len(re.findall(r'^\|', v, re.M)), 'table rows', 'LEFTOVER' if re.search(r'\\|sharepoint|\*\*\*', v) else '')
+    print(k, len(v.split()), 'words', len(re.findall(r'\[\[(?:img|tab|stats):', v)), 'photos', len(re.findall(r'^\|', v, re.M)), 'table rows', 'LEFTOVER' if re.search(r'\\|sharepoint|\*\*\*', v) else '')

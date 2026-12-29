@@ -228,6 +228,56 @@ const cartoon = id => {
 const COPY_DIR = path.join(ROOT, 'media', 'jaarverslag', `copy${YEAR}`);
 const HOLD = []; // personal details: paragraphs matching these patterns stay out of the public embed
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>');
+// [[stats:<team id>:<bat|bowl|leaders|best>|caption]] = a team's statistics where the author placed them (U13 Oranje's PDF had screenshots of them):
+// same columns as in the document, computed from the season data with the captains' fixes applied, so the numbers follow the Matchcentre.
+// Partnerships: the ball-by-ball stands are also used when their only flag is that both batters left at once (two retirements at the same score).
+const PCACHE = await rd('data/pships.json');
+const f1 = x => (x == null ? '–' : x.toFixed(1));
+const rowH = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+const tabH = (cls, head, rows) => `<table class="st ds ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(rowH).join('')}</tbody></table>`;
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function docStats(tid, kind, cap) {
+  const R = V.apply(S, { teams: new Set([tid]), result: 'all', venue: 'all', toss: 'all', side: 'v' });
+  if (!R.matches.length) throw new Error(`[[stats:${tid}]]: no played matches`);
+  const nm = pid => esc(listName(pid));
+  const vs = m => `<small class="vs">v ${esc(m.opp)}, round ${esc(m.round)}</small>`;
+  const top = (arr, n = 5) => arr.slice(0, n);
+  const bat = V.batting(R.bat, R.apps).sort((a, b) => b.runs - a.runs || (b.avg ?? -1) - (a.avg ?? -1));
+  const bowl = V.bowling(R.bowl).sort((a, b) => b.wkts - a.wkts || (a.avg ?? 1e9) - (b.avg ?? 1e9) || a.runs - b.runs);
+  const fld = V.fielding(R.field).sort((a, b) => b.tot - a.tot || b.ct - a.ct);
+  const hs = b => `${b.hs}${b.hsNo ? '*' : ''}`;
+  const h = (t, x, wide) => `<div${wide ? ' class="w"' : ''}><h6 class="ds">${esc(t)}</h6>${x}</div>`;
+  let html;
+  if (kind === 'bat') html = tabH('dbat', ['', 'Name', 'M', 'Inn', 'NO', 'R', 'HS', 'Avg', 'SR', '50s', '100s', '4s', '6s', '0s'],
+    bat.map((b, i) => [i + 1, nm(b.pid), b.mat, b.inns, b.no, b.runs, hs(b), f1(b.avg), f1(b.sr), b.fifties, b.hundreds, b.fours, b.sixes, b.ducks]));
+  else if (kind === 'bowl') html = tabH('dbowl', ['', 'Name', 'Inn', 'O', 'M', 'R', 'W', 'Best', 'Avg', 'Econ', 'SR', 'Wd'],
+    bowl.map((b, i) => [i + 1, nm(b.pid), b.spells, b.overs, b.maidens, b.runs, b.wkts, b.best, f1(b.avg), b.econ == null ? '–' : b.econ.toFixed(2), f1(b.sr), b.wides]));
+  else if (kind === 'leaders') html = `<div class="dgrid">`
+    + h('Most runs', tabH('', ['', 'Name', 'M', 'Inn', 'NO', 'R', 'HS', 'Avg', 'SR', '50/100', '6s'], top(bat).map((b, i) => [i + 1, nm(b.pid), b.mat, b.inns, b.no, b.runs, hs(b), f1(b.avg), f1(b.sr), `${b.fifties}/${b.hundreds}`, b.sixes])), 1)
+    + h('Most wickets', tabH('', ['', 'Name', 'O', 'M', 'R', 'W', 'Best', 'Avg', 'Econ'], top(bowl).map((b, i) => [i + 1, nm(b.pid), b.overs, b.maidens, b.runs, b.wkts, b.best, f1(b.avg), b.econ.toFixed(2)])), 1)
+    + h('Most dismissals in the field', tabH('', ['', 'Name', 'Ct', 'St', 'RO', 'Tot'], top(fld).map((f, i) => [i + 1, nm(f.pid), f.ct, f.st, f.ro, f.tot])))
+    + h('Most sixes', tabH('', ['', 'Name', '6s', '4s', 'Inn'], top([...bat].sort((a, b) => b.sixes - a.sixes || b.fours - a.fours)).map((b, i) => [i + 1, nm(b.pid), b.sixes, b.fours, b.inns])))
+    + `</div>`;
+  else if (kind === 'best') {
+    const ps = [];
+    for (const inn of new Set(R.pship.map(p => p.inn))) {
+      const m = R.pship.find(p => p.inn === inn).m, c = PCACHE[`${m.id}|${inn.order}`];
+      const both = c && !c.ok && c.st && c.flags.length && c.flags.every(x => /both batters changed without a wicket/.test(x));
+      if (both) c.st.forEach(s => ps.push({ m, wkt: s[0], runs: s[1], a: s[2], b: s[3], unbroken: !!s[4], retired: !!s[5], approx: false }));
+      else ps.push(...R.pship.filter(p => p.inn === inn));
+    }
+    const hi = top([...R.bat].sort((a, b) => b.runs - a.runs || a.out - b.out));
+    const bb = top([...R.bowl].sort((a, b) => b.wkts - a.wkts || a.runs - b.runs));
+    const fm = top(V.fieldingByMatch(R.field).sort((a, b) => b.tot - a.tot || b.ct - a.ct));
+    html = `<div class="dgrid">`
+      + h('Highest scores', tabH('', ['', 'Name', 'R', 'B', '6s', 'SR'], hi.map((b, i) => [i + 1, nm(b.pid) + vs(b.m), `${b.runs}${b.out ? '' : '*'}`, b.balls ?? '', b.sixes, f1(b.sr)])))
+      + h('Best bowling', tabH('', ['', 'Name', 'O', 'M', 'Fig', 'Econ'], bb.map((b, i) => [i + 1, nm(b.pid) + vs(b.m), b.overs, b.maidens, `${b.wkts}-${b.runs}`, b.econ == null ? '' : b.econ.toFixed(2)])))
+      + h('Biggest partnerships', tabH('', ['', 'Batters', 'Wkt', 'R'], top(ps.sort((a, b) => b.runs - a.runs)).map((p, i) => [i + 1, `${nm(p.a)} &amp; ${nm(p.b)}${vs(p.m)}`, ord(p.wkt), `${p.approx ? '~' : ''}${p.runs}${p.unbroken || p.retired ? '*' : ''}`])))
+      + h('Most dismissals in a match', tabH('', ['', 'Name', 'Ct', 'St', 'RO', 'Tot'], fm.map((f, i) => [i + 1, nm(f.pid) + vs(f.m), f.ct, f.st, f.ro, f.tot])))
+      + `</div>` + (ps.some(p => p.approx) ? '<p class="dnote">~ Een batter ging retired tijdens de stand; de scorekaart zegt niet bij welke score. * Niet gebroken (geen wicket).</p>' : '<p class="dnote">* Niet gebroken (geen wicket).</p>');
+  } else throw new Error(`[[stats:${tid}:${kind}]]: unknown kind`);
+  return `<div class="dstats"><h5 class="tt">${esc(cap)}</h5>${html}</div>`;
+}
 function docTable(lines) {
   const rows = lines.map(l => l.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()));
   const [h, ...b] = rows;
@@ -248,6 +298,7 @@ function mdHtml(md, sid) {
       else buf.push(o);
       continue;
     }
+    if ((m = /^\[\[stats:([\w-]+):(\w+)\|(.*)\]\]$/.exec(p))) { flush(); out.push(docStats(m[1], m[2], m[3])); continue; }
     if ((m = /^\[Picture \d+\]\s*(.*)$/s.exec(p))) { if (buf.length) buf[buf.length - 1].cap = m[1].replace(/\*/g, ''); continue; }
     flush();
     if (EMBED && HOLD.some(h => h.test(p))) { out.push('<p class="held">[Alinea volgt: nog niet in deze openbare versie]</p>'); continue; }
@@ -473,6 +524,8 @@ p.tot{margin:3mm 0 4mm;font:10pt 'Microsoft Sans Serif',Tahoma,Arial,sans-serif}
 .dtab{margin:2mm 0 4mm}table.st.doc td:first-child{font:inherit;text-align:left;width:auto;color:inherit}table.st.doc th{text-align:left}
 table.st.strip th{font:700 10pt Montserrat,Arial,sans-serif;color:#003366;border:0;border-top:2px solid #CC0000;padding:2mm 3mm;text-align:center}
 figure.pm.full img{width:100%;height:auto;display:block}
+.dstats{margin:3mm 0 4mm;clear:both}.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm}.dgrid>div{break-inside:avoid}.dgrid>div.w{grid-column:1/-1}h6.ds{font:700 8.5pt Montserrat,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#CC0000;margin:2mm 0 1mm}
+table.st.ds{font-size:9pt}table.st.ds th,table.st.ds td{padding:1px 3px}table.st.dbat,table.st.dbowl{font-size:8.5pt}table.st.dbat th,table.st.dbowl th{font-size:8pt}table.st.ds small.vs{display:block;font-size:7.5pt;color:#777;white-space:nowrap}.dgrid table.st.ds td:nth-child(2){white-space:normal}.dnote{font-size:8pt;color:#666;margin:1mm 0 0}
 small.src{font-size:7.5pt;border-radius:8px;padding:0 6px;background:#fff;border:1px solid #b9c4d3;color:#445063;white-space:nowrap}
 small.s-mail{border-color:#1763a6;color:#1763a6}small.s-doc{border-color:#0b766b;color:#0b766b}small.s-schema{border-color:#6b3fa0;color:#6b3fa0}small.s-claude{border-color:#a65300;color:#a65300}
 a.lk{font-size:8pt;margin-left:6px;color:#1763a6}.was a{color:#1763a6}.method li{margin-bottom:1mm}
