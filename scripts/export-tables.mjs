@@ -14,7 +14,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { loadRemap, applyRemap } from './jv-remap.mjs';
+import { loadRemap, applyRemap, loadSplit, applySplit } from './jv-remap.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -30,7 +30,7 @@ if (ARGS.includes('--no-fixes')) {
   console.log(`Captains' fixes: ${fixes.length} saved, ${V.applyFixes(data, fixes)} changes applied`);
 }
 const REMAP = loadRemap(ROOT, YEAR);
-console.log(`Jaarverslag player corrections (jv-remap): ${applyRemap(data, REMAP)} changes`);
+console.log(`Jaarverslag corrections (jv-remap): ${applySplit(data, loadSplit(ROOT, YEAR))} derby split, ${applyRemap(data, REMAP)} player changes`);
 const S = V.prepare(data);
 
 // ---- names as the jaarverslag writes them: "Lange de, Cedric" ------------------

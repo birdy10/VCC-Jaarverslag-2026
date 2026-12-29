@@ -2,8 +2,29 @@
 // in the matches of the given teams. Changes the season data in place, before V.prepare. The website keeps the ResultsVault data.
 import fs from 'node:fs';
 import path from 'node:path';
-export function loadRemap(root, year) {
-  try { return JSON.parse(fs.readFileSync(path.join(root, 'data', `jv-remap-${year}.json`), 'utf8')).remap || []; } catch { return []; }
+const file = (root, year) => { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', `jv-remap-${year}.json`), 'utf8')); } catch { return {}; } };
+export function loadRemap(root, year) { return file(root, year).remap || []; }
+export function loadSplit(root, year) { return file(root, year).split || []; }
+// A match between two VCC teams stored once: one copy per team, each with that team's players on the VCC side ('v').
+export function applySplit(data, split) {
+  let n = 0;
+  for (const s of split) {
+    const i = data.matches.findIndex(m => m.id === s.match && m.team === s.stored);
+    if (i < 0) continue;
+    const src = data.matches[i], copies = [];
+    for (const [team, o] of Object.entries(s.as)) {
+      const m = JSON.parse(JSON.stringify(src));
+      m.team = team; m.opp = o.opp;
+      if (o.swap) {
+        for (const inn of m.innings) inn.side = inn.side === 'v' ? 'o' : 'v';
+        m.result = { W: 'L', L: 'W' }[m.result] || m.result;
+        if (m.toss) m.toss = m.toss === 'v' ? 'o' : 'v';
+      }
+      copies.push(m);
+    }
+    data.matches.splice(i, 1, ...copies); n++;
+  }
+  return n;
 }
 export function applyRemap(data, remap) {
   let n = 0;

@@ -1,11 +1,31 @@
 {
-  "note": "Jaarverslag only (not the website): players booked under the wrong name in ResultsVault. Applied by export-tables.mjs and build-jaarverslag.mjs.",
+  "note": "Jaarverslag only (not the website). split: a match between two VCC teams that ResultsVault stores once, under one team; remap: players booked under the wrong name. Applied by export-tables.mjs and build-jaarverslag.mjs (split first).",
   "remap": [
     {
       "from": 11866028,
       "to": -324803608,
-      "teams": ["75916-1", "75916-2"],
+      "teams": [
+        "75916-1",
+        "75916-2"
+      ],
       "why": "Arya Apsingekar (U11-2) has no RV profile; his U11 matches were booked on his brother Shaurya (U13-1). Harold, 29 Dec 2026."
+    }
+  ],
+  "split": [
+    {
+      "match": 7675245,
+      "stored": "75916-1",
+      "as": {
+        "75916-1": {
+          "opp": "VCC U11 2",
+          "swap": true
+        },
+        "75916-2": {
+          "opp": "VCC U11 1",
+          "swap": false
+        }
+      },
+      "why": "U11 derby of 17 May (U11-1 won by 6 runs) is stored as U11-1 v U11-1 with the U11-2 players on the VCC side. Harold: fix, 29 Dec 2026."
     }
   ]
 }

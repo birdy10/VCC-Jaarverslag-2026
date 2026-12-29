@@ -75,10 +75,10 @@ algemeen = clean(raw('Algemene_informatie_2026'))
 # the Shirtsponsor sits in a two-column layout table in the document (29 Dec version): written out as heading + line
 assert 'Shirtsponsor' in raw('Algemene_informatie_2026')
 algemeen = algemeen.replace('**Redactie en samenstelling', '**Shirtsponsor**\n\nADEPTVIEW (www.adeptview.com)\n\n**Redactie en samenstelling')
-# co-authors: the list in the document misses some confirmed authors (Harold, 29 Dec); added in the order of the report
+# co-authors: the list in the document misses some confirmed authors and names Ricardo Goncalves, who wrote no report (VCC 2 is by Floris de Lange) (Harold, 29 Dec)
 CO = 'Noah Croes, Ricardo Goncalves, Shujat Ali (Jinko), Saif Ullah, Stefan de Graaff, Hamilcar Knops, Martin Oosterheert, Jaco Stemmet, Mirjam Jonker, Neill Lawrence, Carlijn van Koolwijk'
 assert CO in algemeen, 'co-author list changed in the document'
-algemeen = algemeen.replace(CO, 'Noah Croes, Floris de Lange, Ricardo Goncalves, Shujat Ali (Jinko), Saif Ullah, Stefan de Graaff, Carlijn van Koolwijk, Georgia Atkinson, Hamilcar Knops, Mirjam Jonker, Martin Oosterheert, Rogier Klimbie, Sander van Wissen, Sunny Adarsh Desai, Jaco Stemmet, Aman Gupta, Neill Lawrence')
+algemeen = algemeen.replace(CO, 'Noah Croes, Floris de Lange, Shujat Ali (Jinko), Saif Ullah, Stefan de Graaff, Carlijn van Koolwijk, Georgia Atkinson, Hamilcar Knops, Mirjam Jonker, Martin Oosterheert, Rogier Klimbie, Sander van Wissen, Sunny Adarsh Desai, Jaco Stemmet, Aman Gupta, Neill Lawrence')
 # 'Afbeeldingen / Cover design / Reproductie' is a three-column layout in the document: written out one under the other
 algemeen = algemeen[:algemeen.index('**Afbeeldingen**')] + '**Afbeeldingen**\n\nPatrick de Leede, Diverse VCC fotografen\n\n**Cover design**\n\nMark Steffelaar\n\n**Reproductie**\n\nMike Vroom, MultiMike\n'
 
@@ -90,7 +90,7 @@ def sign(md, name):
 
 F = {
   'algemeen': algemeen,
-  'voorwoord': clean(raw('docx-voorwoord')),
+  'voorwoord': sign(clean(raw('docx-voorwoord')), 'Richard de Lange'),
   'u15a': clean(raw('docx-u15a'), tables=True),
   'u15b': sign(clean(raw('Jaarverslag_2026_U15_2')), 'Mirjam Jonker'),
   'u13.1': sign(clean(raw('docx-u13')), 'Martin Oosterheert, Rogier Klimbie & Sander van Wissen'),
@@ -107,8 +107,30 @@ F = {
   'vrouwen': re.sub(r'^(.*?) \((Jaarverslag VCC vrouwenteam Seizoen 2026)\)\n', r'**\1**\n\n*\2*\n', clean(raw('VCC_Dames_2026'))) + '\nCarlijn van Koolwijk & Georgia Atkinson\n',
   'u17a': sign(clean(raw('VCC_U17_2026')), 'Neill Lawrence'),
   'int1': clean(raw('20261120_Yearbook_Mark_v1')),
-  'int2': re.sub(r'\*\*(But what was it like[^*]*)\*\*?', r'\1', clean(raw('20261214_ETPL_final')).replace('*Countless', 'Countless').replace('\u2026**', '\u2026')),
+  'int2': sign(re.sub(r'\*\*(But what was it like[^*]*)\*\*?', r'\1', clean(raw('20261214_ETPL_final')).replace('*Countless', 'Countless').replace('\u2026**', '\u2026')), 'Karel Philipsen'),
 }
+
+# corrections asked by Harold in the review (29 Dec): each old text must still be in the document
+def unbold_inline(md):
+    """Bold only for whole-line headings; bold names inside a paragraph become plain text."""
+    return '\n\n'.join(p if re.fullmatch(r'(\*\*[^*]+\*\*\s*)+', p.strip()) else p.replace('**', '') for p in md.split('\n\n'))
+ED = {
+  'algemeen': [('Bestuur cricketseizoen 2025', 'Bestuur cricketseizoen 2026')],
+  'u13.1': [('Seizoen 2025**', 'Seizoen 2026**')],
+  'u11-2': [(r'\bAgarwal\b', 'Agarwala')],
+  'u15a': [('| 2 | Aarav Singh | 8 | 7 | 2 | 306 |', '| 2 | Aarav Singh | 8 | 7 | 2 | 215 |')],
+  'u17a': [('Ruchir en Rosalie', 'Ruchir and Rosalie'), ('Carlijn, Pranav en Pragnay.', 'Carlijn and Pranav, with Pragnay right on 25.')],
+  'vcc4': [('2 centuries | 1 half-century', '1 century | 2 half-centuries'), ('two centuries and a half-century', 'a century and two half-centuries')],
+  'vrouwen': [('Parisa en Willemijn debuteerde ', 'Parisa en Willemijn debuteerden '), ('All Start', 'All Stars')],
+  'zami': [('Joop van Tuijl', 'Joop van Thuijl')],
+}
+for k, eds in ED.items():
+    for old, new in eds:
+        if old.startswith('\\b'):
+            assert re.search(old, F[k]), (k, old); F[k] = re.sub(old, new, F[k])
+        else:
+            assert old in F[k], (k, old); F[k] = F[k].replace(old, new)
+F['u13.1'] = unbold_inline(F['u13.1'])
 for k, v in F.items():
     open(os.path.join(D, k + '.md'), 'w', encoding='utf8', newline='\n').write(v)
     print(k, len(v.split()), 'words', len(re.findall(r'\[\[(?:img|tab|stats):', v)), 'photos', len(re.findall(r'^\|', v, re.M)), 'table rows', 'LEFTOVER' if re.search(r'\\|sharepoint|\*\*\*', v) else '')

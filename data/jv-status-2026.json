@@ -57,16 +57,7 @@
           "file": "algemeen"
         }
       ],
-      "check": [
-        {
-          "t": "Kop zegt 'Bestuur cricketseizoen 2025': moet 2026 zijn?",
-          "src": "claude"
-        },
-        {
-          "t": "Co-auteurs onder ‘Redactie en samenstelling’ aangevuld met de bevestigde schrijvers die ontbraken: Floris de Lange (VCC 2), Georgia Atkinson (Vrouwen), Rogier Klimbie en Sander van Wissen (U13 Groen), Sunny Adarsh Desai (U13 Oranje), Aman Gupta (U9). Ricardo Goncalves staat erin maar heeft geen verslag in de Drive: klopt dat (bijv. een stukje dat nog komt)?",
-          "src": "claude"
-        }
-      ],
+      "check": [],
       "copyBy25": "Josje",
       "docs": [
         [
@@ -202,7 +193,7 @@
         "75943-1"
       ],
       "note": {
-        "t": "2026: one U17 team. Tekst ontvangen 17 dec (via Josje). Geen foto’s.",
+        "t": "2026: one U17 team. Tekst ontvangen 17 dec (via Josje). 1 foto in de Drive (29 dec).",
         "src": "mail"
       },
       "copyBy": "Neill Lawrence",
@@ -212,28 +203,14 @@
           "file": "u17a"
         }
       ],
-      "check": [
-        {
-          "t": "Tekst noemt Pragnay bij de U17-bowlers met een gemiddelde onder 25; in de U17 is het precies 25,00 (1 wicket, 25 runs). Over al zijn teams is het 22,13. De andere genoemde bowlers en de broers Abi en Rushi kloppen.",
-          "src": "claude",
-          "links": [
-            [
-              "Pragnay Gupta (Matchcentre)",
-              "https://matchcentre.kncb.nl/player/11193384/21"
-            ]
-          ]
-        },
-        {
-          "t": "Tekst is Engels maar gebruikt twee keer ‘en’ (‘Ruchir en Rosalie’, ‘Pranav en Pragnay’).",
-          "src": "claude"
-        }
-      ],
+      "check": [],
       "docs": [
         [
           "Origineel document",
           "https://docs.google.com/document/d/1YrzIxLOSOFpelHChxbxk_2zJAOBl69Zr-_4RlNCTgH0/edit"
         ]
-      ]
+      ],
+      "photos": 1
     },
     {
       "id": "u17b",
@@ -265,18 +242,7 @@
         }
       ],
       "photos": 55,
-      "check": [
-        {
-          "t": "Tabel in het document geeft Aarav Singh 306 runs; de scorekaarten geven 215. Het gemiddelde (43,0) en de strike rate (133,54) in diezelfde tabel passen precies bij 215 runs (215/5 en 215 uit 161 ballen), dus 306 is een tikfout. Ook niet verklaard door andere teams: U17 = 5 runs.",
-          "src": "claude",
-          "links": [
-            [
-              "Aarav M Singh (Matchcentre)",
-              "https://matchcentre.kncb.nl/player/12109803/21"
-            ]
-          ]
-        }
-      ],
+      "check": [],
       "docs": [
         [
           "Origineel document",
@@ -347,20 +313,6 @@
       "photos": 18,
       "check": [
         {
-          "t": "Titel U13 Groen zegt 'Seizoen 2025': moet 2026 zijn.",
-          "src": "claude"
-        },
-        {
-          "t": "Het document verwijst zes keer naar ‘VCC U13 statistieken’ (een Word-bestand op SharePoint van Sander van Wissen). Dat bestand is niet bereikbaar; de link valt weg in de export. Hier staan de Matchcentre-tabellen van U13 Groen (U13-1). Vraag het bestand aan Sander als die eigen tabellen erin moeten.",
-          "src": "doc",
-          "links": [
-            [
-              "Origineel document",
-              "https://docs.google.com/document/d/1Z0iAf_BdvnbIYR3nAxrPehILS-QjhTgn05aT7m-pBeg/edit"
-            ]
-          ]
-        },
-        {
           "t": "Shaurya Apsingekar: zijn 9 U11-wedstrijden (eigenlijk Arya, U11-2) zijn in het jaarverslag van hem afgehaald; zijn U13-1- en U15-2-cijfers blijven. Op de website en in de Matchcentre staan ze nog bij Shaurya.",
           "src": "auto",
           "links": [
@@ -408,7 +360,7 @@
       "photos": 3,
       "check": [
         {
-          "t": "7 zeges uit 11: op de ranglijst 8 zeges uit 10. De onderlinge wedstrijd U11-1 tegen U11-2 (17 mei, gewonnen door U11-1) staat in onze data als verlies van U11-1, met de spelers van U11-2 in de U11-1-tabellen. Eerst de data corrigeren, dan tekst en tabellen.",
+          "t": "Tekst zegt drie keer ‘7 wins from 11’. Met de onderlinge wedstrijd van 17 mei nu goed in het jaarverslag (gewonnen door U11-1) is het 8 zeges uit 11 (10 competitie + A-E-H Combinatie); de ranglijst geeft 8 uit 10. Tekst aanpassen naar 8 wins from 11? De data geven 1.916 runs en 96 wickets (tekst: 1.910 en 86).",
           "src": "claude",
           "links": [
             [
@@ -445,27 +397,7 @@
       "photos": 4,
       "check": [
         {
-          "t": "Tabellen hieronder missen de onderlinge wedstrijd van 17 mei (staat bij U11-1).",
-          "src": "claude",
-          "links": [
-            [
-              "U11-1 v U11-2, 17 mei (Matchcentre)",
-              "https://matchcentre.kncb.nl/match/134453-7675245/scorecard/"
-            ]
-          ]
-        },
-        {
-          "t": "Naam: 'Rishaan Agarwal' en 'Agarwala' door elkaar.",
-          "src": "claude",
-          "links": [
-            [
-              "Rishaan Agarwala (Matchcentre)",
-              "https://matchcentre.kncb.nl/player/11862159/21"
-            ]
-          ]
-        },
-        {
-          "t": "Arya Apsingekar (U11-2) heeft geen profiel in ResultsVault; 9 wedstrijden staan op naam van Shaurya Apsingekar (U13-1). Alleen in het jaarverslag omgezet naar Arya (data/jv-remap-2026.json, besluit Harold 29 dec): U11-2-tabellen, partnerships en totalen tellen hem nu als Arya (9 wedstrijden, 34 runs, 1 wicket). De website en de Matchcentre houden Shaurya.",
+          "t": "Arya Apsingekar (U11-2) heeft geen profiel in ResultsVault; 9 wedstrijden staan op naam van Shaurya Apsingekar (U13-1). Alleen in het jaarverslag omgezet naar Arya (data/jv-remap-2026.json, besluit Harold 29 dec): U11-2-tabellen, partnerships en totalen tellen hem nu als Arya (10 wedstrijden, 38 runs: gelijk aan de tabel in het document). De website en de Matchcentre houden Shaurya.",
           "src": "auto",
           "links": [
             [
@@ -574,16 +506,7 @@
         }
       ],
       "photos": 9,
-      "check": [
-        {
-          "t": "Typfout in de tekst: ‘The Hague All Start’ (moet All Stars zijn).",
-          "src": "claude"
-        },
-        {
-          "t": "‘Parisa en Willemijn debuteerde’: moet ‘debuteerden’ zijn.",
-          "src": "claude"
-        }
-      ],
+      "check": [],
       "docs": [
         [
           "Origineel document",
@@ -615,18 +538,14 @@
           "file": "vcc1"
         }
       ],
-      "check": [
-        {
-          "t": "Geen enkele foto van VCC 1 in de Drive-map; niet genoemd in de mail van Josje.",
-          "src": "claude"
-        }
-      ],
+      "check": [],
       "docs": [
         [
           "Origineel document",
           "https://docs.google.com/document/d/1nTbRi3uTha4EJhSgLMIX3sgm0p329F4ZqiKrzooBWQc/edit"
         ]
-      ]
+      ],
+      "photos": 10
     },
     {
       "id": "vcc2",
@@ -704,16 +623,6 @@
         }
       ],
       "check": [
-        {
-          "t": "Pragnay Gupta: tekst zegt voor VCC 4 ‘bijna 300 runs, twee centuries en een fifty’. Per team nagerekend (29 dec): VCC 4 = 280 runs in 4 innings (35, 106, 88, 51*): één century en twee fifties. U15-1 = 436 runs met 5 fifties (zoals in Harolds overzicht), VCC 3 = 26, U17 = 0; samen 742 runs, één century. Een tweede century staat in geen enkele VCC-scorekaart; misschien telt de schrijver een wedstrijd van Netherlands U15 mee (niet in onze data). Navragen bij de schrijver.",
-          "src": "claude",
-          "links": [
-            [
-              "Pragnay Gupta (Matchcentre)",
-              "https://matchcentre.kncb.nl/player/11193384/21"
-            ]
-          ]
-        },
         {
           "t": "Srivatsan ‘highest run-scorer’: in VCC 4 heeft hij 242 runs, Pragnay 280 (in maar 4 wedstrijden). Bedoeld is waarschijnlijk ‘topscorer van de vaste spelers’; voorstel: zo opschrijven. Over alle teams: Srivatsan 266, Pragnay 742.",
           "src": "claude",
@@ -988,12 +897,7 @@
         }
       ],
       "photos": 2,
-      "check": [
-        {
-          "t": "Spelling 'Joop van Thuijl' of 'Van Tuijl' (zoals de beker)?",
-          "src": "claude"
-        }
-      ],
+      "check": [],
       "copyBy25": "Karel",
       "docs": [
         [
@@ -1007,7 +911,7 @@
       "part": "In gesprek met (oud) spelers",
       "name": "Interview 2: ETPL - Bas de Leede en Noah Croes",
       "page25": 108,
-      "copyBy": "Karel Philipsen (te bevestigen)",
+      "copyBy": "Karel Philipsen",
       "copy": "received",
       "tables": "na",
       "note": "",
@@ -1017,12 +921,7 @@
         }
       ],
       "photos": 16,
-      "check": [
-        {
-          "t": "Josje krijgt nog foto's van Mark Steffelaar, en mogelijk een actiefoto van Noah.",
-          "src": "mail"
-        }
-      ],
+      "check": [],
       "copyBy25": "Karel",
       "docs": [
         [

@@ -16,7 +16,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { loadRemap, applyRemap } from './jv-remap.mjs';
+import { loadRemap, applyRemap, loadSplit, applySplit } from './jv-remap.mjs';
 import { photoModules, printCheck } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -51,7 +51,7 @@ let fixes = [];
 try { fixes = (await rd(`data/fixes-${YEAR}.json`)).fixes || []; } catch {}
 const fixCount = V.applyFixes(data, fixes);
 const REMAP = loadRemap(ROOT, YEAR);
-console.log(`Jaarverslag player corrections (jv-remap): ${applyRemap(data, REMAP)} changes`);
+console.log(`Jaarverslag corrections (jv-remap): ${applySplit(data, loadSplit(ROOT, YEAR))} derby split, ${applyRemap(data, REMAP)} player changes`);
 const S = V.prepare(data);
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -354,7 +354,7 @@ const recordTables = () => Object.entries(REC.recordTable).map(([team, rows]) =>
 function bekerTables() {
   const prog = rows => table('beker', ['', 'Name', 'inn', 'runs', 'avg 2026', 'avg 2023-25', 'verschil'], rows.slice(0, 5).map((r, i) => tr([i + 1, r.name, r.inns, r.runs, f2(r.avg), f2(r.prevAvg), `+${f2(r.diff)}`])).join(''));
   const top = (h, rows, f) => table('beker', ['', 'Name', ...h], rows.slice(0, 5).map(r => tr([r.rank, r.name, ...f(r)])).join(''));
-  return `<h5 class="tt">Joop van Tuijl Beker: senioren</h5>${prog(BEKER.senior)}<h5 class="tt">Joop van Tuijl Beker: jeugd</h5>${prog(BEKER.youth)}`
+  return `<h5 class="tt">Joop van Thuijl Beker: senioren</h5>${prog(BEKER.senior)}<h5 class="tt">Joop van Thuijl Beker: jeugd</h5>${prog(BEKER.youth)}`
     + `<h5 class="tt">Openingsbokaal</h5>${top(['inn', 'hs', 'runs'], REC.opening, r => [r.n, r.hs, r.runs])}`
     + `<h5 class="tt">Bowlingbeker</h5>${top(['wkts', 'runs', 'avg'], REC.bowling, r => [r.wkts, r.runs, f2(r.avg)])}`
     + `<h5 class="tt">Fieldingbeker</h5>${top(['ct'], REC.fielding, r => [r.ct])}`
@@ -399,7 +399,9 @@ function renderSection(sec) {
   body += copy;
   if (sec.standings) {
     const junior = sec.group === 'Junior';
-    const list = finalStandings.filter(t => isJuniorTitle(t.title) === junior);
+    // seniors: the 50-over Topklasse and Hoofdklasse first, then T20 and the lower classes; the women's competitions after Zami (Harold, 29 Dec)
+    const rank = t => /^Topklasse Men/.test(t.title) ? 0 : /^Hoofdklasse Men/.test(t.title) ? 1 : /Women/.test(t.title) ? 3 : 2;
+    const list = finalStandings.filter(t => isJuniorTitle(t.title) === junior).map((t, i) => [t, i]).sort((a, b) => (junior ? 0 : rank(a[0]) - rank(b[0])) || a[1] - b[1]).map(x => x[0]);
     body += list.map(standTable).join('');
     items.push({ src: 'schema', t: junior ? 'Eindstand-regel (finale/play-off) nog met de hand toevoegen' : 'Play-off-opmerking, kampioen/degradant nog met de hand toevoegen; standen zijn de reguliere ronde (voor play-offs)' });
   } else if (sec.teams && sec.teams.length) {
