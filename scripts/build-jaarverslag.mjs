@@ -16,6 +16,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { photoModules, printCheck } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -168,16 +169,24 @@ function missingBox(sec, items) {
 const P26 = path.join(ROOT, 'media', 'jaarverslag', `photos${YEAR}`);
 const optJson = async f => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 const PICKS = (await optJson(path.join(P26, 'selection.json'))) || {};
-const CANDS = {}; // photos available per section (manifest of jaarverslag-photos.py)
-for (const p of (await optJson(path.join(P26, 'manifest.json'))) || []) CANDS[p.sec] = (CANDS[p.sec] || 0) + 1;
+const CANDS = {}, MAN = {}; // photos available per section (manifest of jaarverslag-photos.py)
+for (const p of (await optJson(path.join(P26, 'manifest.json'))) || []) { CANDS[p.sec] = (CANDS[p.sec] || 0) + 1; MAN[p.id] = p; }
+const PREP = (await optJson(path.join(P26, 'prep.json'))) || {}; // photo-prep: focal points, size of the web file, rotation check
+const GRID = await fs.readFile(path.join(ROOT, 'scripts', 'print-layout', 'print-grid.css'), 'utf8');
 const used26 = new Set();
 const PICKER = 'http://localhost:5179/'; // scripts/photo-picker.mjs, on Harold's computer
 const src26 = id => EMBED ? `media/jv${YEAR}/${id}.jpg` : `img/photos2026/${id}.jpg`;
+const photoList = id => (PICKS[id] || []).map(p => {
+  const m = MAN[p.id] || {}, q = PREP[p.id] || {};
+  return { id: p.id, name: m.name, src: src26(p.id), w: q.w || m.w, h: q.h || m.h, cap: p.cap, fx: q.fx, fy: q.fy, fxManual: p.fx, fyManual: p.fy, box: q.faces ? q.box : null, rotate: q.rotate,
+    ow: m.w, oh: m.h }; // original pixel size (manifest, after any manual turn)
+});
 const picks = id => {
   const l = PICKS[id] || [];
-  const html = l.length ? `<div class="p26">${l.map(p => { used26.add(p.id); return `<figure><img loading="lazy" src="${src26(p.id)}" alt="${esc(p.cap || '')}">${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`; }).join('')}</div>` : '';
+  l.forEach(p => used26.add(p.id));
+  const html = photoModules(photoList(id), { esc });
   const more = EMBED && CANDS[id] ? `<p class="pick"><a href="${PICKER}#${id}" target="_blank" rel="noopener">Andere foto’s kiezen</a> <span>${l.length} van ${CANDS[id]} gekozen &middot; werkt alleen op de computer met de fotokiezer (node scripts/photo-picker.mjs)</span></p>` : '';
-  return html + more;
+  return { mods: html ? html.split(/(?=<figure class="pm )/) : [], more };
 };
 const figs = (id, extraNote = '') => PROOF ? '' : (PHOTOS[id] || []).map(n => {
   if (EMBED) return `<figure class="ph holder"><div>Foto uit het jaarverslag 2025 (placeholder)</div><figcaption>Foto’s staan alleen in de privé-versie van deze test; hier niet getoond</figcaption></figure>`;
@@ -261,8 +270,18 @@ function renderSection(sec) {
   if (sec.photos) items.push(`Foto’s 2026: ${sec.photos} ontvangen; definitieve keuze nog maken`);
   else if (sec.copy !== 'na' && sec.id !== 'memoriam') items.push(hasPhoto ? 'Foto’s 2026: nog aanleveren (hieronder staan 2025-foto’s als placeholder)' : 'Foto’s 2026: nog aanleveren');
   if (sec.id === 'memoriam') items.push('Foto’s: bewust geen placeholder (portretten uit 2025 horen hier niet)');
+  for (const x of printCheck(photoList(sec.id))) items.push(`Foto’s 2026: ‘${x.photo.name}’ is te klein voor druk (${x.ppi} ppi op ${x.wmm} mm breed; past tot ${x.maxMm} mm): vraag het origineel op of kies een andere`);
 
-  body += COPYTXT[sec.id];
+  // photo modules: the first above the text, the others spread evenly over the text, each after a paragraph
+  const pk = picks(sec.id);
+  let copy = COPYTXT[sec.id];
+  if (pk.mods.length > 1 && copy) {
+    const parts0 = copy.split(/(?<=<\/p>)/), rest = pk.mods.slice(1), np = parts0.length - 1;
+    const at = rest.map((_, k) => Math.max(1, Math.round((k + 1) * np / (rest.length + 1))));
+    copy = parts0.map((x, i) => { let add = ''; at.forEach((a, k) => { if (a === i + 1) add += rest[k]; }); return x + add; }).join('');
+    pk.mods = pk.mods.slice(0, 1);
+  }
+  body += copy;
   if (sec.standings) {
     const junior = sec.group === 'Junior';
     const list = finalStandings.filter(t => isJuniorTitle(t.title) === junior);
@@ -309,7 +328,7 @@ function renderSection(sec) {
 
   gaps.push({ id: sec.id, name: sec.name, part: sec.part, copyBy: sec.copyBy, copyBy25: sec.copyBy25, items, note: sec.note, decide: sec.decide, copy: sec.copy, tables: sec.tables });
   const h = `<h3 id="s-${sec.id}">${esc(sec.name)}</h3>` + (PROOF ? '' : `<p class="was">Pagina in ’25-verslag: ${sec.page25 ?? '–'} &middot; kopij 2026: ${esc(sec.copyBy || 'onbekend')}${sec.copyBy25 ? ` &middot; kopij 2025: ${esc(sec.copyBy25)}` : ''}${sec.tablesBy ? ` &middot; tabellen: ${esc(sec.tablesBy)}` : ''}</p>`);
-  return `<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${picks(sec.id)}${body}</section>${cartoon(sec.id)}`;
+  return `<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${pk.mods.join('')}${pk.more}${body}</section>${cartoon(sec.id)}`;
 }
 
 // ---------------------------------------------------------------- document
@@ -343,7 +362,7 @@ const gapRows = gaps.map(g => {
   return `<tr><td>${esc(g.part)}</td><td>${esc(g.name)}</td><td>${copy}</td><td>${g.copy === 'na' ? '&ndash;' : esc(g.copyBy25 || '')}</td><td>${cumTab ? `<b class="warn">${cumTab}</b>` : tab}</td><td>${g.decide ? esc(g.decide) : esc(g.note || '')}</td></tr>`;
 }).join('');
 
-const css = `
+const css = (PROOF ? GRID : GRID.replace(/@page :first[^}]*}/, '')) + `
 @page{size:A4;margin:18mm 15mm 20mm;@bottom-right{content:counter(page);font:9pt Arial;color:#666}}
 *{box-sizing:border-box}
 html{font-family:'Open Sans',Arial,sans-serif;color:#1b2430;font-size:10.5pt;line-height:1.45}
@@ -381,7 +400,6 @@ h5.tt{font-size:10pt;margin:4mm 0 1.5mm;color:#003366;page-break-after:avoid}
 figure{margin:4mm 0;page-break-inside:avoid}
 figure.ph img{width:100%;max-height:105mm;object-fit:cover;display:block}
 ul{margin:2mm 0;padding-left:6mm}
-.p26{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:4mm 0}.p26 figure{margin:0}.p26 figure:first-child:nth-last-child(odd){grid-column:1/-1}.p26 img{width:100%;max-height:120mm;object-fit:contain;display:block}
 .copy{margin:3mm 0 6mm}.copy p{margin:0 0 2.5mm}h4.ch{font-size:11.5pt;margin:4mm 0 1.5mm}.held{color:#777;font-style:italic;border-left:3px solid #CC0000;padding-left:3mm}
 figcaption{font-size:8pt;color:#777;margin-top:1mm;font-style:italic}
 figure.cartoon{text-align:center;margin:8mm 0;padding:5mm;border:1px solid #ccd5e0;background:#fafcff;page-break-inside:avoid}
@@ -432,6 +450,7 @@ if (EMBED) {
 .st-b{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.st-b button{font-size:8pt;padding:0 7px;border-color:#b9c4d3;color:#445063}
 .st-b button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 .st-b button[data-note]{border-style:dashed}.abar .lv{--c:#1b2430}
+.abar [data-reset]{margin-left:6px;--c:#CC0000}.abar [data-reset][aria-pressed]{background:#fff;color:#CC0000;text-decoration:none;opacity:1}.abar .anone{flex-basis:100%;margin:2px 0 0;color:#CC0000;font-weight:600}
 .gap .nt{margin:3px 0 4px;padding:4px 7px;background:#fff;border:1px solid #d5dce6;border-radius:4px;font-size:9pt;color:#1b2430}
 .gap .nt textarea{display:block;width:100%;font:inherit;padding:4px 6px;border:1px solid #b9c4d3;border-radius:4px;margin-bottom:4px}
 .gap .nt button{font:inherit;font-size:8.5pt;cursor:pointer;border:1px solid #003366;background:#003366;color:#fff;border-radius:10px;padding:1px 10px;margin-right:4px}.gap .nt button[data-ncancel]{background:#fff;color:#003366}
@@ -473,7 +492,7 @@ if (coverPick) used26.add(coverPick.id);
 const proofCss = `@page:first{margin:0}.pcover{margin:0 -15mm;height:297mm;page-break-after:always;background:#003366}.pcover img{width:100%;height:100%;object-fit:cover;display:block}
 .pnote{font-size:8.5pt;color:#777;margin-top:8mm}@media print{.pcover{margin:0;width:210mm;height:296.5mm}}`;
 const html = PROOF ? `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; drukproef</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}${proofCss}</style></head><body><div class="page">
-<div class="pcover">${coverPick ? `<img src="img/photos2026/${coverPick.id}.jpg" alt="Omslag jaarverslag ${YEAR}">` : ''}</div>
+<div class="pcover">${coverPick ? `<img src="img/photos2026/${coverPick.id}.jpg" data-ow="${(MAN[coverPick.id] || {}).w || ""}" alt="Omslag jaarverslag ${YEAR}">` : ''}</div>
 <div class="toc"><h2>Inhoud</h2><ul>${toc.replace(/ <i class="dot"[^>]*><\/i>/g, '')}</ul><p class="pnote">Drukproef van ${genDate} (concept). Onderdelen zonder kopij zijn nog leeg; foto\u2019s: zoals nu gekozen.</p></div>
 ${parts}
 </div></body></html>` : `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">

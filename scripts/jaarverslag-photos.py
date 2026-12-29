@@ -11,6 +11,9 @@ SEC = {'Voorwoord': 'voorwoord', 'U17': 'u17a', 'U15 1': 'u15a', 'U15 2': 'u15b'
        'VCC Dames': 'vrouwen', 'VCC1': 'vcc1', 'VCC2': 'vcc2', 'VCC3': 'vcc3', 'VCC4': 'vcc4', 'Zami': 'zami', 'Interview Mark Steffelaar': 'int1', 'Interview ETPL': 'int2'}
 EXT = ('.jpg', '.jpeg', '.png', '.tif', '.tiff', '.webp')
 for d in ('thumb', 'web'): os.makedirs(os.path.join(OUT, d), exist_ok=True)
+ROT = {}   # manual turns (photo picker 'Turn' button / photo-prep --turn), clockwise degrees, applied on every import
+try: ROT = json.load(open(os.path.join(OUT, 'rotations.json'), encoding='utf8'))
+except FileNotFoundError: pass
 
 def dhash(im):
     g = list(im.convert('L').resize((9, 8)).getdata())
@@ -28,6 +31,7 @@ def add(sec, group, name, data, doc):
     if im.mode in ('RGBA', 'LA', 'P'):
         im = im.convert('RGBA'); bg = Image.new('RGB', im.size, 'white'); bg.paste(im, mask=im.getchannel('A')); im = bg
     im = im.convert('RGB'); h = dhash(im)
+    if ROT.get(pid): im = im.rotate(-ROT[pid], expand=True)
     near = 4 if doc else 0                              # document copies of a loose photo are recompressed; loose photos must be identical
     for k, (h2, s2) in seen.items():
         if s2 == sec and (k == pid or (doc and bin(h ^ h2).count('1') <= near)): dup += 1; return

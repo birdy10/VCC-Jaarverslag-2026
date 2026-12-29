@@ -4491,7 +4491,8 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const chip = (f, label, cls) => `<button type="button" class="${cls || ''}" data-f="${f}">${esc(label)} <span></span></button>`;
     bar.innerHTML = `<div role="group" aria-label="Soort"><span class="lb">Toon:</span>${order.map(k => chip('k:' + k, kinds.get(k), 'a-' + k)).join('')}</div>`
       + `<div role="group" aria-label="Status"><span class="lb">Status:</span>${Object.keys(ST).map(s => chip('s:' + s, ST[s])).join('')}</div>`
-      + `<div><button type="button" class="lv" data-list aria-controls="alist">Lijst van alle punten</button></div>`;
+      + `<div><button type="button" class="lv" data-list aria-controls="alist">Lijst van alle punten</button><button type="button" class="lv" data-reset>Alles tonen</button></div>`
+      + `<p class="anone" role="status" hidden>Er is niets zichtbaar: alle soorten of alle statussen staan uit. Klik op een knop om die weer aan te zetten, of op Alles tonen.</p>`;
     root.querySelector('.banner').after(bar);
     const list = document.createElement('div');
     list.className = 'alist'; list.id = 'alist';
@@ -4520,6 +4521,8 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
         x.li.querySelector('[data-note]').textContent = notes[x.key] ? 'Notitie bewerken' : 'Notitie';
       });
       bar.querySelector('[data-list]').setAttribute('aria-pressed', String(listOn));
+      bar.querySelector('[data-reset]').hidden = !off.size;
+      bar.querySelector('.anone').hidden = lis.some(x => !x.li.hidden);
       drawList(lis.filter(x => !x.li.hidden), of);
       boxes.forEach(b => { b.hidden = ![...b.querySelectorAll('li[data-key]')].some(li => !li.hidden); });
       bar.querySelectorAll('[data-f]').forEach(b => {
@@ -4535,7 +4538,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       place();
     };
     root.addEventListener('click', e => {
-      const b = e.target.closest('[data-f], [data-set], [data-note], [data-list], [data-go], [data-nsave], [data-ncancel]');
+      const b = e.target.closest('[data-f], [data-set], [data-note], [data-list], [data-reset], [data-go], [data-nsave], [data-ncancel]');
       if (!b) return;
       if (b.dataset.go !== undefined) {
         const x = lis.find(y => y.key === b.dataset.go);
@@ -4555,6 +4558,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
         li.querySelector('.nt').innerHTML = '';
       } else if (b.dataset.ncancel !== undefined) b.closest('li').querySelector('.nt').innerHTML = '';
       else if (b.dataset.list !== undefined) listOn = !listOn;
+      else if (b.dataset.reset !== undefined) off.clear();
       else if (b.dataset.f) { if (!off.delete(b.dataset.f)) off.add(b.dataset.f); }
       else { const k = b.closest('li').dataset.key; if (st[k] === b.dataset.set) delete st[k]; else st[k] = b.dataset.set; }
       save();

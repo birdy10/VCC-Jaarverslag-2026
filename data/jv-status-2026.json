@@ -743,7 +743,7 @@
       "id": "t-history-add",
       "prio": "high",
       "area": "Cumulative history",
-      "text": "Milestones, All Time Greats and records include 2026. Still to do: the two Top 100 totals (batting/fielding, bowling).",
+      "text": "Milestones, All Time Greats and records include 2026. The two Top 100 totals (batting/fielding, bowling) are still up to 2025: add 2026 step by step with Harold (1. counting rules, checked against how 2025 was added; 2. match 2026 players to the historic list; 3. per-player difference table; 4. Harold approves, then into the report).",
       "status": "doing",
       "owner": "Claude"
     },
@@ -834,6 +834,14 @@
       "text": "How do we mention these players in the stats? Sam Cassidy (VRA) · Udit Nashier (VRA) · Charlotte Lovell (Guest) · Michaela Hanekom (Guest) · Laila Dierkens Schuttevaer (Guest). And: Name (Substitute player), Name (Guest player), or without a name?",
       "status": "todo",
       "owner": "Harold"
+    },
+    {
+      "id": "t-oldreports",
+      "prio": "med",
+      "area": "Cumulative history",
+      "text": "When the older jaarverslagen are digitised (expected early January 2027): add up the seasons per player and compare with the career totals in the history workbooks; make a clear difference report (per player, per season) for the former Excel keepers.",
+      "status": "todo",
+      "owner": "Claude"
     }
   ],
   "risks": [
