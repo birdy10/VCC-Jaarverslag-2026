@@ -119,7 +119,9 @@ const ctls = {};     // key -> [control elements]
 const off = new Set();
 const say = t => { $('msg').hidden = !t; $('msg').textContent = t || ''; };
 const issueOf = Object.create(null);
-const statusOf = k => (R[k] && R[k].status) || (issueOf[k] && issueOf[k].def) || 'open';
+// an open point with a reply or 'Claude: los dit op' is with Claude, not open
+const baseOf = k => (R[k] && R[k].status) || (issueOf[k] && issueOf[k].def) || 'open';
+const statusOf = k => { const r = R[k] || {}, s = baseOf(k); return s === 'open' && (r.reply || r.fix) ? 'claude' : s; };
 
 function ctl(i) {
   const el = document.createElement('div');
@@ -162,7 +164,7 @@ function paint(k, only) {
 }
 async function save(i, patch) {
   const prev = R[i.key] || {};
-  const next = { key: i.key, sec: i.sec, secName: i.secName, kind: i.kind, text: i.text, src: i.src, status: patch.status ?? prev.status ?? statusOf(i.key), reply: patch.reply ?? prev.reply ?? '', fix: patch.fix ?? prev.fix ?? false, at: Date.now() };
+  const next = { key: i.key, sec: i.sec, secName: i.secName, kind: i.kind, text: i.text, src: i.src, status: patch.status ?? prev.status ?? baseOf(i.key), reply: patch.reply ?? prev.reply ?? '', fix: patch.fix ?? prev.fix ?? false, at: Date.now() };
   if (!db) { say('Opslaan werkt niet: deze weergave heeft geen verbinding met de opslag. Open de pagina via claude.ai (ingelogd).'); return false; }
   try {
     await db.doc('replies/' + safe(i.key)).set(next);
@@ -189,8 +191,8 @@ function filter() {
     root.querySelectorAll('aside.gap').forEach(a => { a.hidden = !a.querySelector('li[data-key]:not([hidden])'); });
   }
   document.querySelectorAll('#list tr[data-key]').forEach(tr => { tr.hidden = !vis(issueOf[tr.dataset.key]); });
-  const replied = D.issues.filter(i => R[i.key] && R[i.key].reply).length, open = D.issues.filter(i => statusOf(i.key) === 'open').length, fx = D.issues.filter(i => R[i.key] && R[i.key].fix).length;
-  $('cnt').textContent = `${n} getoond · ${open} open · ${replied} met reactie · ${fx} voor Claude`;
+  const replied = D.issues.filter(i => R[i.key] && R[i.key].reply).length, open = D.issues.filter(i => statusOf(i.key) === 'open').length, withC = D.issues.filter(i => statusOf(i.key) === 'claude').length, fx = D.issues.filter(i => R[i.key] && R[i.key].fix).length;
+  $('cnt').textContent = `${n} getoond · ${open} open · ${withC} bij Claude · ${replied} met reactie · ${fx} voor Claude`;
   toc();
 }
 
@@ -206,7 +208,7 @@ function chips() {
   });
   mk('fk', 'k', k, v => KIND[v] || v, 'a-');
   mk('fs', 's', s, v => D.src[v] || v, 's-');
-  for (const [v, l] of [['', 'alle'], ['open', 'open'], ['done', 'klaar'], ['later', 'later'], ['ignore', 'negeren'], ['reply', 'met reactie'], ['fix', 'voor Claude']]) {
+  for (const [v, l] of [['', 'alle'], ['open', 'open'], ['claude', 'bij Claude'], ['done', 'klaar'], ['later', 'later'], ['ignore', 'negeren'], ['reply', 'met reactie'], ['fix', 'voor Claude']]) {
     const b = document.createElement('button');
     b.className = 'chip'; b.type = 'button'; b.dataset.v = v; b.textContent = l; b.setAttribute('aria-pressed', String(v === FST));
     b.addEventListener('click', () => { FST = v; $('fst').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === FST))); filter(); });
@@ -305,7 +307,7 @@ $('impb').addEventListener('click', async () => {
     const i = issueOf[k];
     if (!i) { miss++; continue; }
     const prev = R[k] || {}, note = (j.notes || {})[k];
-    await save(i, { status: (j.st || {})[k] || prev.status || statusOf(k), reply: note ? (prev.reply && !prev.reply.includes(note) ? prev.reply + '\n' + note : note) : (prev.reply || '') });
+    await save(i, { status: (j.st || {})[k] || prev.status || baseOf(k), reply: note ? (prev.reply && !prev.reply.includes(note) ? prev.reply + '\n' + note : note) : (prev.reply || '') });
     n++;
   }
   $('impm').textContent = `${n} punten overgenomen${miss ? `; ${miss} horen bij een oudere versie van een punt (tekst gewijzigd) en zijn overgeslagen` : ''}.`;
