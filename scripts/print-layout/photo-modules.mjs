@@ -118,10 +118,13 @@ const imgStyle = (p, fx, fy) => `object-position:${fx}% ${fy}%` + (p.zoom > 1 ? 
 
 // one photo inside the text, floated left or right so the text wraps around it (Harold, 29 Dec: no photos on their own)
 // landscape 3:2 at half the text width, portrait 4:5 and square 1:1 a bit narrower
+// frame (w/h ratio) each photo got in the last render, by photo id: the photo picker's crop dialog shows this shape
+export const FRAMES = {};
 export const FLOAT = { L: [(COL - GUT) / 2, 3 / 2], P: [COL * .34, 4 / 5], S: [COL * .4, 1] };
 export const floatCell = p => FLOAT[orient(p)];
 export function photoFloat(p, side, { esc = plain, ppiAttr = true } = {}) {
   const [wmm, ratio] = floatCell(p), [fx, fy] = cropPosition(p, ratio);
+  if (p.id) FRAMES[p.id] = ratio;
   const attrs = (ppiAttr && p.ow ? ` data-ow="${p.ow}" data-oh="${p.oh}"` : '') + (p.box ? ` data-box="${p.box.join(',')}"` : '') + (p.rotate ? ` data-rotate="${p.rotate}"` : '');
   return `<figure class="pm pf pf-${side}" data-n="1" style="width:${wmm.toFixed(1)}mm"><div class="pm-g" style="aspect-ratio:${ratio}"><div class="pm-c"><img src="${esc(p.src)}" alt="${esc(p.alt ?? p.cap ?? '')}" style="${imgStyle(p, fx, fy)}"${attrs} loading="lazy"></div></div>${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`;
 }
@@ -130,6 +133,7 @@ export function photoModules(photos, { esc = plain, labels = POS, ppiAttr = true
   return plan(photos).map(m => {
     const cells = m.photos.map((p, k) => {
       const [fx, fy] = cropPosition(p, m.cells[k].ratio);
+      if (p.id) FRAMES[p.id] = m.cells[k].ratio;
       const attrs = (ppiAttr && p.ow ? ` data-ow="${p.ow}" data-oh="${p.oh}"` : '') + (p.box ? ` data-box="${p.box.join(',')}"` : '') + (p.rotate ? ` data-rotate="${p.rotate}"` : '');
       return `<div class="pm-c"><img src="${esc(p.src)}" alt="${esc(p.alt ?? p.cap ?? '')}" style="${imgStyle(p, fx, fy)}"${attrs} loading="lazy"></div>`;
     }).join('');

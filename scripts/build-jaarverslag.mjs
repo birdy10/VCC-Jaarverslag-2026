@@ -17,7 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { loadRemap, applyRemap, loadSplit, applySplit } from './jv-remap.mjs';
-import { photoModules, photoFloat, printCheck } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
+import { photoModules, photoFloat, printCheck, FRAMES } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -118,23 +118,22 @@ ALL.bowl.totals = { balls: aBowl.reduce((s, b) => s + b.balls, 0), runs: aBowl.r
 ALL.fld.totals = ['ct', 'ctwk', 'st', 'ro', 'tot'].reduce((o, k) => (o[k] = ALL.fld.rows.reduce((s, r) => s + r[k], 0), o), {});
 
 // ---------------------------------------------------------------- table renderers (layout of the 'Format ...' sheets)
-const table = (cls, head, body, foot = '') => `<table class="st ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>${foot}`;
+// totals go in a footer row, each number under its own column (Harold, 30 Dec)
+const table = (cls, head, body, foot = null) => `<table class="st ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody>${foot ? `<tfoot>${tr(foot)}</tfoot>` : ''}</table>`;
 const tr = (cells, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}>${cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`;
 const star = hs => { const s = String(hs); return s.endsWith('*') ? [s.slice(0, -1), '*'] : [s, '']; };
 
 function batTable(rows, totalRuns) {
   const body = rows.map(r => { const [h, a] = star(r.hs); return tr([r.rank, r.name, r.matches, r.inn, r.no, r.runs, h, a, r.avg, r.sr]); }).join('');
-  return table('bat', ['', 'Name', 'matches', 'inn', 'no', 'runs', 'hs', '', 'avg', 'sr'], body) + `<p class="tot"><i>TOTAL</i> <span>${dots(totalRuns)}</span></p>`;
+  return table('bat', ['', 'Name', 'matches', 'inn', 'no', 'runs', 'hs', '', 'avg', 'sr'], body, ['', 'Totaal', '', '', '', dots(totalRuns), '', '', '', '']);
 }
 function bowlTable(rows, t) {
   const body = rows.map(r => tr([r.rank, r.name, r.oversWhole, r.b, r.runs, r.wkts, r.avg, r.balls, r.econ])).join('');
-  return table('bowl', ['', 'Name', 'overs', 'b', 'runs', 'wkts', 'avg', 'balls', 'econ'], body)
-    + `<p class="tot"><i>TOTALS</i> <span>${Math.floor(t.balls / 6)} overs${t.balls % 6 ? ` ${t.balls % 6} b` : ''} &middot; ${dots(t.runs)} runs &middot; ${dots(t.wkts)} wkts &middot; ${dots(t.balls)} balls</span></p>`;
+  return table('bowl', ['', 'Name', 'overs', 'b', 'runs', 'wkts', 'avg', 'balls', 'econ'], body, ['', 'Totaal', dots(Math.floor(t.balls / 6)), t.balls % 6 || '', dots(t.runs), dots(t.wkts), '', dots(t.balls), '']);
 }
 function fldTable(rows, t) {
   const body = rows.map(r => tr([r.rank, r.name, r.m, r.ct, r.ctwk, r.st, r.ro, r.tot])).join('');
-  return table('fld', ['', 'Name', 'M', 'Ct', 'Ct-wk', 'St', 'Ro', 'Tot'], body)
-    + `<p class="tot"><i>TOTALS</i> <span>Ct ${dots(t.ct)} &middot; Ct-wk ${dots(t.ctwk ?? 0)} &middot; St ${dots(t.st)} &middot; Ro ${dots(t.ro)} &middot; Tot ${dots(t.tot)}</span></p>`;
+  return table('fld', ['', 'Name', 'M', 'Ct', 'Ct-wk', 'St', 'Ro', 'Tot'], body, ['', 'Totaal', '', dots(t.ct), dots(t.ctwk ?? 0), dots(t.st), dots(t.ro), dots(t.tot)]);
 }
 function standTable(t) {
   const body = t.rows.map(r => tr([r.rank, r.club, r.played, r.points, r.nrr], r.isVcc ? 'vcc' : '')).join('');
@@ -380,13 +379,14 @@ function bekerTables() {
     + `<h5 class="tt">Wicketkeepersbeker</h5>${top(['ct-wk', 'st', 'tot'], REC.keeper, r => [r.ctwk, r.st, r.tot])}`;
 }
 
-function teamBlock(tid) {
+function teamBlock(tid, docStand) {
   const t = teamById[tid];
   if (!t) return '';
   const bat = byKey[`${tid}-bat`], bowl = byKey[`${tid}-bowl`], fld = byKey[`${tid}-field`];
   const head = `<h4 class="team">${esc(t.label)} <small>${esc(t.grade)}</small></h4>`;
   if (!bat) return head + `<p class="none">Geen gespeelde wedstrijden in de Matchcentre-data.</p>`;
-  return head + standingsFor(tid).map(standTable).join('')
+  // the document has its own standings table (U11-2, U15-1): that one is used, not the Matchcentre one (Harold, 30 Dec)
+  return head + (docStand ? '' : standingsFor(tid).map(standTable).join(''))
     + `<h5 class="tt">Batting</h5>` + batTable(bat.rows, bat.totals.runs)
     + `<h5 class="tt">Bowling</h5>` + bowlTable(bowl.rows, bowl.totals)
     + `<h5 class="tt">Fielding</h5>` + fldTable(fld.rows, fld.totals);
@@ -475,7 +475,8 @@ function renderSection(sec) {
     body += list.map(standTable).join('');
     items.push({ src: 'schema', t: junior ? 'Eindstand-regel (finale/play-off) nog met de hand toevoegen' : 'Play-off-opmerking, kampioen/degradant nog met de hand toevoegen; standen zijn de reguliere ronde (voor play-offs)' });
   } else if (sec.teams && sec.teams.length) {
-    body += sec.teams.map(teamBlock).join('');
+    const docStand = /Standings after league phase/.test(COPYTXT[sec.id] || '');
+    body += sec.teams.map(t => teamBlock(t, docStand)).join('');
   } else if (sec.special) {
     const t = byKey[sec.special];
     const kind = sec.special.replace('special-', '');
@@ -637,27 +638,36 @@ figure.opener{text-align:center}figure.opener img{max-width:100%;max-height:200m
 .cols p{margin:0 0 1mm;font-size:9.5pt}.cols h5.tt{margin-top:2.5mm}
 table.kv{border-collapse:collapse;font-size:9.5pt;width:100%}table.kv td{padding:0 3mm .7mm 0;vertical-align:top}table.kv td:first-child{white-space:nowrap}
 section[data-id=algemeen] .copy p{margin-bottom:1.6mm}section[data-id=algemeen] h4.ch{margin:3mm 0 1mm;font-size:10.5pt}
-/* columns line up from table to table: fixed widths, text left, numbers centred */
-table.st:not(.ds):not(.doc){table-layout:fixed}
-table.st:not(.ds):not(.doc):not(.sp) th:first-child{width:9mm}
-table.st:not(.ds):not(.doc):not(.sp) th:nth-child(2){width:62mm}
-table.st.bat:not(.cum):not(.atg) th:nth-child(8),table.st.bat.cum th:nth-child(5){width:4mm}
-table.st.sp:not(.rec):not(.p75) th:nth-child(1){width:24mm}table.st.sp:not(.rec):not(.p75) th:nth-child(2){width:42mm}table.st.sp:not(.rec):not(.p75) th:nth-child(4){width:24mm}
+/* tables only as wide as they need (Harold, 30 Dec); the same widths per kind of table, so columns line up from table to table */
+table.st:not(.ds):not(.doc){width:auto;table-layout:auto}
+table.st:not(.ds):not(.doc) th{width:15mm}
+table.st:not(.ds):not(.doc):not(.sp) th:first-child{width:8mm}
+table.st:not(.ds):not(.doc):not(.sp) th:nth-child(2){width:60mm}
+table.st td{white-space:nowrap}
+table.st.stand th:nth-child(3){width:24mm}
+table.st.bat:not(.atg) th:nth-child(7),table.st.bat.cum th:nth-child(4){width:10mm}table.st.bat:not(.cum):not(.atg) th:nth-child(8),table.st.bat.cum th:nth-child(5){width:5mm}
+table.st.beker th:nth-child(n+3){width:22mm;white-space:nowrap}table.st.miles th:nth-child(n+3){width:30mm}table.st.atg th:last-child{width:22mm}
+table.st.sp:not(.rec):not(.p75) th:nth-child(1){width:24mm}table.st.sp:not(.rec):not(.p75) th:nth-child(2){width:40mm}table.st.sp:not(.rec):not(.p75) th:nth-child(3){width:60mm}table.st.sp:not(.rec):not(.p75) th:nth-child(4){width:20mm}
 table.st.sp:not(.rec):not(.p75) td:nth-child(-n+3),table.st.sp:not(.rec):not(.p75) th:nth-child(-n+3){text-align:left}
-table.st.rec th:nth-child(1){width:18mm}table.st.rec th:nth-child(2){width:13mm}table.st.rec th:nth-child(4){width:30mm}table.st.rec th:nth-child(5){width:22mm}table.st.rec th:nth-child(6){width:20mm}
-table.st.rec td:nth-child(1){font:inherit;text-align:left;color:inherit}table.st.rec td:nth-child(n+3),table.st.rec th:nth-child(n+3),table.st.rec th:nth-child(1){text-align:left}
-table.st.p75 th:nth-child(1){width:22mm}table.st.p75 th:nth-child(2){width:30mm}table.st.p75 th:nth-child(3),table.st.p75 th:nth-child(4){width:12mm}table.st.p75 th:nth-child(5){width:20mm}
-table.st.p75 td:nth-child(-n+2),table.st.p75 th:nth-child(-n+2),table.st.p75 td:nth-child(6),table.st.p75 th:nth-child(6){text-align:left}
-table.st td{overflow:hidden;text-overflow:ellipsis}
+table.st.sp:not(.rec):not(.p75) td:nth-child(1),table.st.sp:not(.rec):not(.p75) th:nth-child(1){text-align:right;padding-right:4mm}
+table.st.rec th:nth-child(1){width:18mm}table.st.rec th:nth-child(2){width:12mm}table.st.rec th:nth-child(3){width:78mm}table.st.rec th:nth-child(4){width:28mm}table.st.rec th:nth-child(5){width:20mm}table.st.rec th:nth-child(6){width:18mm}
+table.st.rec td:nth-child(1){font:inherit;text-align:left;color:inherit}table.st.rec td:nth-child(3),table.st.rec td:nth-child(4),table.st.rec td:nth-child(6),table.st.rec th:nth-child(3),table.st.rec th:nth-child(4),table.st.rec th:nth-child(6),table.st.rec th:nth-child(1){text-align:left}
+table.st.rec td:nth-child(5),table.st.rec th:nth-child(5){text-align:right;padding-right:4mm}
+table.st.p75 th:nth-child(1){width:22mm}table.st.p75 th:nth-child(2){width:30mm}table.st.p75 th:nth-child(3),table.st.p75 th:nth-child(4){width:12mm}table.st.p75 th:nth-child(5){width:20mm}table.st.p75 th:nth-child(6){width:80mm}
+table.st.p75 td:nth-child(1),table.st.p75 th:nth-child(1){text-align:right;padding-right:4mm}table.st.p75 td:nth-child(2),table.st.p75 th:nth-child(2),table.st.p75 td:nth-child(6),table.st.p75 th:nth-child(6){text-align:left}
+table.st tfoot td{font-weight:700;border-bottom:0;border-top:1px solid #003366;padding-top:1mm}table.st tfoot td:first-child{border-top:1px solid #003366}
 `;
 // three table designs with fewer lines (Harold, 29 Dec): <html class="tb-a|tb-b|tb-c">; ?tb=a in the address bar of the proof, or the switch at the bottom right
-const TBCSS = `
-.tb-a table.st td{border-bottom:0}.tb-a table.st tbody tr:nth-child(even) td{background:#f1f4f8}.tb-a table.st th{border-bottom:1px solid #003366;font:600 8.5pt Montserrat,Arial,sans-serif;font-style:normal}
-.tb-b table.st th{border-bottom:.5px solid #9aa8ba;font:600 8pt Montserrat,Arial,sans-serif;font-style:normal;color:#566273;text-transform:uppercase;letter-spacing:.03em;padding-bottom:1.2mm}.tb-b table.st td{border-bottom:0;padding-top:.6mm;padding-bottom:.6mm}.tb-b table.st td:first-child{color:#8a96a6}.tb-b table.st tbody tr:last-child td{border-bottom:.5px solid #9aa8ba}
-.tb-c table.st th{background:#003366;color:#fff;border:0;font:600 8.5pt Montserrat,Arial,sans-serif;font-style:normal;padding:1mm 4px}.tb-c table.st td{border-bottom:0}.tb-c table.st td:first-child{color:#CC0000;font-style:normal;font-weight:700}.tb-c table.st tbody tr:last-child td{border-bottom:1.5px solid #003366}.tb-c table.st.stand tr.vcc td{background:#fdecec}
-#tbsw{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid #b9c4d3;border-radius:8px;padding:6px 8px;font:12px Arial;box-shadow:0 2px 6px #0003;z-index:9}#tbsw button{font:inherit;margin-left:4px;border:1px solid #003366;background:#fff;color:#003366;border-radius:10px;padding:1px 9px;cursor:pointer}#tbsw button[aria-pressed=true]{background:#003366;color:#fff}
+const TBC = `table.st th{background:#003366;color:#fff;border:0;font:600 8.5pt Montserrat,Arial,sans-serif;font-style:normal;padding:1mm 4px}table.st td{border-bottom:0}table.st tbody tr:last-child td{border-bottom:0}table.st tfoot td{border-top:1px solid #003366}`;
+const scope = (cls, css) => css.replace(/(^|})\s*([^{}]+)\{/g, (m, a, sel) => `${a}${sel.split(',').map(x => `.${cls} ${x.trim()}`).join(',')}{`);
+const TBCSS = scope('tb-c', TBC + `table.st td:first-child{color:#CC0000;font-style:normal;font-weight:700}table.st.stand tr.vcc td{background:#fdecec}`)
+  + scope('tb-c1', TBC + `table.st td:first-child{color:#003366;font-style:normal}table.st.stand tr.vcc td{background:#e4ecf6;font-weight:700}`)
+  + scope('tb-c2', TBC + `table.st td:first-child{color:#7f8da0;font-style:normal}table.st tbody tr:nth-child(even) td{background:#f3f6fa}table.st.stand tr.vcc td{background:#dbe6f3;font-weight:700}`)
+  + scope('tb-c3', TBC.replace('background:#003366;color:#fff', 'background:#e3e9f1;color:#003366') + `table.st td:first-child{color:#003366;font-style:normal}table.st.stand tr.vcc td{background:none;font-weight:700;box-shadow:none}table.st.stand tr.vcc td:first-child{box-shadow:inset 3px 0 0 #003366}`)
+  + `#tbsw{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid #b9c4d3;border-radius:8px;padding:6px 8px;font:12px Arial;box-shadow:0 2px 6px #0003;z-index:9}#tbsw button{font:inherit;margin-left:4px;border:1px solid #003366;background:#fff;color:#003366;border-radius:10px;padding:1px 9px;cursor:pointer}#tbsw button[aria-pressed=true]{background:#003366;color:#fff}
 @media print{#tbsw{display:none}}`;
-const TBSWITCH = `<div id="tbsw">Tabelontwerp:<button data-t="">Nu</button><button data-t="a">A</button><button data-t="b">B</button><button data-t="c">C</button></div><script>(()=>{const set=t=>{document.documentElement.className=t?'tb-'+t:'';document.querySelectorAll('#tbsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))};set(new URLSearchParams(location.search).get('tb')||'');document.getElementById('tbsw').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.t)}})()</script>`;
+const TBDEF = 'c1'; // the design the PDFs use until Harold picks one
+const TBSWITCH = `<div id="tbsw">Tabelontwerp:<button data-t="c">C</button><button data-t="c1">C1</button><button data-t="c2">C2</button><button data-t="c3">C3</button></div><script>(()=>{const set=t=>{document.documentElement.className=t?'tb-'+t:'';document.querySelectorAll('#tbsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))};set(new URLSearchParams(location.search).get('tb')||'${TBDEF}');document.getElementById('tbsw').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.t)}})()</script>`;
 
 function endNotes() {
   return `<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
@@ -716,7 +726,7 @@ table.st th,table.st td{white-space:nowrap}
 .jvdoc .scroll{overflow-x:auto}
 `;
   const holderFix = html0 => html0.replace(/<table /g, '<div class="scroll"><table ').replace(/<\/table>/g, '</table></div>');
-  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, de gekozen 2026-foto\u2019s, en wat nog ontbreekt (gekleurde kaders per soort en overzicht achterin). Cartoons en 2025-foto\u2019s staan alleen in de priv\u00e9-versie.</p><p class="proof"><a href="drukproef/" target="_blank" rel="noopener">Drukproef bekijken</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef.pdf" target="_blank" rel="noopener">Drukproef als PDF</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef-afloop.pdf" target="_blank" rel="noopener">PDF met afloop (3 mm)</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef-snijtekens.pdf" target="_blank" rel="noopener">PDF met afloop en snijtekens</a> <span>A4, zoals het naar de drukker gaat, zonder de kaders</span></p><p class="legend-src">Bron van elk punt: ${Object.keys(SRC).map(k => `<small class="src s-${k}" title="${esc(SRCT[k])}">${SRC[k]}</small>${{ mail: 'mail van Josje', doc: 'staat in het document', schema: 'opzet 2025', claude: 'eigen lezing Claude (kan fout zijn)', auto: 'controle door het script' }[k]}`).join(' &middot; ')}</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><h3>Per onderdeel</h3><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij 2026</th><th>Kopij 2025</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
+  const frag = `<style>${css}${embedCss}${TBCSS}</style><div class="jvdoc tb-${TBDEF}"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, de gekozen 2026-foto\u2019s, en wat nog ontbreekt (gekleurde kaders per soort en overzicht achterin). Cartoons en 2025-foto\u2019s staan alleen in de priv\u00e9-versie.</p><p class="proof"><a href="drukproef/" target="_blank" rel="noopener">Drukproef bekijken</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef.pdf" target="_blank" rel="noopener">Drukproef als PDF</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef-afloop.pdf" target="_blank" rel="noopener">PDF met afloop (3 mm)</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef-snijtekens.pdf" target="_blank" rel="noopener">PDF met afloop en snijtekens</a> <span>A4, zoals het naar de drukker gaat, zonder de kaders</span></p><p class="legend-src">Bron van elk punt: ${Object.keys(SRC).map(k => `<small class="src s-${k}" title="${esc(SRCT[k])}">${SRC[k]}</small>${{ mail: 'mail van Josje', doc: 'staat in het document', schema: 'opzet 2025', claude: 'eigen lezing Claude (kan fout zijn)', auto: 'controle door het script' }[k]}`).join(' &middot; ')}</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><h3>Per onderdeel</h3><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij 2026</th><th>Kopij 2025</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
   const file = path.join(ROOT, 'data', `jaarverslag-${YEAR}-doc.html`);
   await fs.writeFile(file, frag);
   await fs.mkdir(path.join(ROOT, 'dist'), { recursive: true });
@@ -761,7 +771,7 @@ svg.marks{position:absolute;inset:0;width:100%;height:100%}
 @media print{.page{padding:0 ${side}mm}.pcover,.popen{margin:0 0 0 -${side}mm}.part{margin:0 -${15 + B}mm;padding-left:${15 + B}mm;padding-right:${15 + B}mm}}
 @media screen{.pcover,.popen{margin:0 -15mm;width:auto;height:auto;aspect-ratio:${210 + 2 * B}/${297 + 2 * B}}.pin{inset:0}svg.marks{display:none}}`;
 }
-const proofHtml = ({ B, K }) => `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; drukproef${K ? ' met snijtekens' : B ? ' met afloop' : ''}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}${proofCss(B, K)}${TBCSS}</style></head><body><div class="page">
+const proofHtml = ({ B, K }) => `<!DOCTYPE html><html lang="nl" class="tb-${TBDEF}"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; drukproef${K ? ' met snijtekens' : B ? ' met afloop' : ''}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}${proofCss(B, K)}${TBCSS}</style></head><body><div class="page">
 <div class="pcover"><div class="pin">${coverPick ? `<img src="img/photos2026/${coverPick.id}.jpg" data-ow="${(MAN[coverPick.id] || {}).w || ''}" alt="Omslag jaarverslag ${YEAR}">` : ''}</div>${marksSvg(B, K)}</div>
 <div class="toc"><h2>Inhoud</h2><ul>${toc.replace(/ <i class="dot"[^>]*><\/i>/g, '')}</ul><p class="pnote">Drukproef van ${genDate} (concept). Onderdelen zonder kopij zijn nog leeg; foto\u2019s: zoals nu gekozen.</p></div>
 ${parts.replace(/<!--MARKS-->/g, marksSvg(B, K))}
@@ -797,6 +807,7 @@ await fs.rm(OUT26, { recursive: true, force: true }); await fs.mkdir(OUT26, { re
 for (const id of used26) await fs.copyFile(path.join(P26, 'web', `${id}.jpg`), path.join(OUT26, `${id}.jpg`));
 await fs.writeFile(path.join(OUT, 'index.html'), html);
 if (PROOF) for (const v of VARIANTS.slice(1)) await fs.writeFile(path.join(OUT, v.file), proofHtml(v));
+await fs.writeFile(path.join(P26, 'frames.json'), JSON.stringify(FRAMES)); // the frame each photo has in the report, for the picker's crop dialog
 console.log(`${used26.size} photos of ${YEAR} placed`);
 console.log(`Wrote ${path.relative(ROOT, path.join(OUT, 'index.html'))}: ${STATUS.sections.length} sections, ${gaps.filter(g => g.items.length).length} with gaps, ${used.size} photos, ${Object.keys(CARTOONS).length} cartoons`);
 console.log(`all-teams: ${ALL.bat.rows.length} batters (${ALL.bat.totals.runs} runs), ${ALL.bowl.rows.length} bowlers, ${ALL.fld.rows.length} fielders`);
