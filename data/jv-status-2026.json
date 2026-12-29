@@ -624,20 +624,6 @@
       ],
       "check": [
         {
-          "t": "Srivatsan ‘highest run-scorer’: in VCC 4 heeft hij 242 runs, Pragnay 280 (in maar 4 wedstrijden). Bedoeld is waarschijnlijk ‘topscorer van de vaste spelers’; voorstel: zo opschrijven. Over alle teams: Srivatsan 266, Pragnay 742.",
-          "src": "claude",
-          "links": [
-            [
-              "Srivatsan Subbaraman (Matchcentre)",
-              "https://matchcentre.kncb.nl/player/11193552/21"
-            ],
-            [
-              "Pragnay Gupta (Matchcentre)",
-              "https://matchcentre.kncb.nl/player/11193384/21"
-            ]
-          ]
-        },
-        {
           "t": "Foto’s: de gecorrigeerde PDF is de tekst; de foto’s komen uit de Season Review (Google Doc), in betere resolutie en in de volgorde van de PDF. De twee bijna gelijke diner-selfies staan in het Google Doc allebei; hier staat er één (de andere staat in de fotokiezer). Wie op welke prijsfoto staat, heb ik afgeleid uit de volgorde van de bijschriften.",
           "src": "claude",
           "links": [
@@ -928,24 +914,8 @@
           "Origineel document",
           "https://docs.google.com/document/d/1qkyLScRzVJYns5fLoKzsyGY0wBOWOB5z_0SIqd8Uz1o/edit"
         ]
-      ]
-    },
-    {
-      "id": "int3",
-      "part": "In gesprek met (oud) spelers",
-      "name": "Interview 3",
-      "page25": 112,
-      "copy": "open",
-      "tables": "na",
-      "note": {
-        "t": "2025: Waseem Mohsen.",
-        "src": "schema"
-      },
-      "decide": {
-        "t": "Er zijn dit jaar twee interviews: dit onderdeel laten vervallen?",
-        "src": "claude"
-      },
-      "copyBy25": "Karel"
+      ],
+      "opener": "19e1e5576b20"
     }
   ],
   "todos": [

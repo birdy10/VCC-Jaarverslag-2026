@@ -17,7 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { loadRemap, applyRemap, loadSplit, applySplit } from './jv-remap.mjs';
-import { photoModules, printCheck } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
+import { photoModules, photoFloat, printCheck } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -144,11 +144,12 @@ function specialTable(t, kind) {
   const cols = kind === 'p75'
     ? ['Date', 'Opponent', 'Runs', 'Wkt', 'From–to', 'Batters']
     : ['Date', 'Opponent', 'Name', kind === '5w' ? 'Figures' : kind === '3d' ? 'Dismissals' : 'Score'];
+  const cls = kind === 'p75' ? 'sp p75' : 'sp';
   return t.groups.map(g => {
     const body = g.rows.map(r => kind === 'p75'
       ? tr([r.date, r.opponent, r.runs, r.wkt, `${r.from}–${r.to}`, `${r.by} ${r.byScore} & ${r.and} ${r.andScore}`])
       : tr([r.date, r.opponent, r.name, r.score])).join('');
-    return `<h5 class="tt">${esc(g.team)} <small>${esc(g.grade)}</small></h5>` + table('sp', cols, body);
+    return `<h5 class="tt">${esc(g.team)} <small>${esc(g.grade)}</small></h5>` + table(cls, cols, body);
   }).join('');
 }
 function cumBat(rows, n, hasMax) {
@@ -209,17 +210,19 @@ const PICKS = (await optJson(path.join(P26, 'selection.json'))) || {};
 const CANDS = {}, MAN = {}; // photos available per section (manifest of jaarverslag-photos.py)
 for (const p of (await optJson(path.join(P26, 'manifest.json'))) || []) { CANDS[p.sec] = (CANDS[p.sec] || 0) + 1; MAN[p.id] = p; }
 const PREP = (await optJson(path.join(P26, 'prep.json'))) || {};
-const ROTS = (await optJson(path.join(P26, 'rotations.json'))) || {}; // manual turns; 0 = checked by hand, upright (photo-prep's guess is wrong) // photo-prep: focal points, size of the web file, rotation check
+const ROTS = (await optJson(path.join(P26, 'rotations.json'))) || {};
+const CROPS = (await optJson(path.join(P26, 'crops.json'))) || {}; // hand-set crops from the photo picker: { id: { x, y, z } } (position in %, zoom) // manual turns; 0 = checked by hand, upright (photo-prep's guess is wrong) // photo-prep: focal points, size of the web file, rotation check
 const GRID = await fs.readFile(path.join(ROOT, 'scripts', 'print-layout', 'print-grid.css'), 'utf8');
 const used26 = new Set();
 const PICKER = 'http://localhost:5179/'; // scripts/photo-picker.mjs, on Harold's computer
 const src26 = id => EMBED ? `media/jv${YEAR}/${id}.jpg` : `img/photos2026/${id}.jpg`;
 const photoObj = (id, cap, p = {}) => {
   const m = MAN[id] || {}, q = PREP[id] || {};
-  return { id, name: m.name, src: src26(id), w: q.w || m.w, h: q.h || m.h, cap, fx: q.fx, fy: q.fy, fxManual: p.fx, fyManual: p.fy, box: q.faces ? q.box : null, rotate: id in ROTS ? 0 : q.rotate,
+  const c = CROPS[id] || {};
+  return { id, name: m.name, src: src26(id), w: q.w || m.w, h: q.h || m.h, cap, fx: q.fx, fy: q.fy, fxManual: c.x ?? p.fx, fyManual: c.y ?? p.fy, zoom: c.z || 1, box: q.faces ? q.box : null, rotate: id in ROTS ? 0 : q.rotate,
     ow: m.w, oh: m.h }; // original pixel size (manifest, after any manual turn)
 };
-const DOCIDS = new Set(), DOCPH = {}; // photos the documents place themselves (filled while reading the texts)
+const DOCIDS = new Set(), DOCPH = {}, DOCFL = {}; // photos the documents place themselves (filled while reading the texts)
 const extraPicks = id => (PICKS[id] || []).filter(p => !DOCIDS.has(p.id)); // picker photos that are not in the document already
 const photoList = id => extraPicks(id).map(p => photoObj(p.id, p.cap, p));
 const picks = id => {
@@ -305,7 +308,8 @@ function docTable(lines) {
 function mdHtml(md, sid) {
   const out = [];
   let buf = [];
-  const flush = () => { if (buf.length) out.push(photoModules(buf, { esc })); buf = []; };
+  // the document's photos become tokens: renderSection puts them in the text (floated, text wraps) or groups them when there is no text left
+  const flush = () => { for (const o of buf) { (DOCFL[sid] ||= []).push(o); out.push(`\u0001${DOCFL[sid].length - 1}\u0001`); } buf = []; };
   for (const p of md.trim().split(/\n{2,}/)) {
     let m;
     if ((m = /^\[\[(img|tab):([0-9a-f]{12})(?:\|(.*))?\]\]$/s.exec(p))) {
@@ -316,6 +320,8 @@ function mdHtml(md, sid) {
       continue;
     }
     if ((m = /^\[\[stats:([\w-]+):(\w+)\|(.*)\]\]$/.exec(p))) { flush(); out.push(docStats(m[1], m[2], m[3])); continue; }
+    // [[cols|Heading|a;b|a;b||Heading|line]] = blocks side by side (the Voorwerk lists, so the page fits on one A4)
+    if ((m = /^\[\[cols\|(.*)\]\]$/s.exec(p))) { flush(); const bl = m[1].split('||').map(b => b.split('|')); out.push(`<div class="cols c${bl.length}">${bl.map(([hd, ...ls]) => `<div><h5 class="tt">${esc(hd)}</h5>${ls.every(l => l.includes(';')) ? `<table class="kv">${ls.map(l => `<tr>${l.split(';').map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : ls.map(l => `<p>${inline(l)}</p>`).join('')}</div>`).join('')}</div>`); continue; }
     if ((m = /^\[Picture \d+\]\s*(.*)$/s.exec(p))) { if (buf.length) buf[buf.length - 1].cap = m[1].replace(/\*/g, ''); continue; }
     flush();
     if (EMBED && HOLD.some(h => h.test(p))) { out.push('<p class="held">[Alinea volgt: nog niet in deze openbare versie]</p>'); continue; }
@@ -346,11 +352,24 @@ function milesTable(cat) {
 }
 const atgBat = rows => table('bat atg', ['', 'Name', 'runs', 'hs', 'inn', 'no', 'avg', 'ct', 'st', 'laatste jaar'], rows.map(r => tr([r.rank, r.name, dots(r.runs), r.hs ?? '', r.inn, r.no, f2(r.avg), r.ct, r.st, r.lastPlayed ?? ''])).join(''));
 const atgBowl = rows => table('bowl atg', ['', 'Name', 'overs', 'runs', 'wkts', 'avg', 'econ', 'laatste jaar'], rows.map(r => tr([r.rank, r.name, r.overs, dots(r.runsB), r.wkts, f2(r.bavg), f2(r.econ), r.lastPlayed ?? ''])).join(''));
+// dates as 18-7-2026 everywhere (the record file has 16.05.93); two-digit years after 26 are 19xx (the club started in 1932)
+const dmy = d => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(String(d ?? '')); if (!m) return d ?? ''; const y = m[3].length === 4 ? m[3] : (+m[3] > 26 ? '19' : '20') + m[3]; return `${+m[1]}-${+m[2]}-${y}`; };
+// a new record stand of 2026: score at the start and the end of the stand, and each batter's score in that innings
+function standDetail(n) {
+  const id = Number(/match\/134453-(\d+)/.exec(n.url || '')?.[1]);
+  const all = S.rows.pship.filter(p => p.m.id === id && p.side === 'v');
+  const p = all.find(x => x.wkt === n.wkt && x.runs === n.runs);
+  if (!p) return {};
+  const from = all.filter(x => x.inn === p.inn && x.wkt < p.wkt).reduce((s, x) => s + x.runs, 0);
+  const sc = pid => S.rows.bat.find(b => b.m.id === id && b.inn === p.inn && b.pid === pid);
+  const a = sc(n.pa), b = sc(n.pb);
+  return { from, to: from + p.runs, ar: a ? a.runs : '', ao: a ? !a.out : false, br: b ? b.runs : '', bo: b ? !b.out : false };
+}
 const recordTables = () => Object.entries(REC.recordTable).map(([team, rows]) => `<h5 class="tt">${esc(team)}</h5>` + simple('rec', ['Wkt', 'Runs', 'Batters', 'Opponent', 'Date', 'From-to'],
   rows.map(r0 => {
     const n = (REC.newRecords || []).find(x => x.team === team && x.wkt === r0.wkt);
-    return n ? { ...r0, wkt: `${n.wkt} (nieuw)`, runs: n.runs, notout: n.unbroken, a: n.a, b: n.b, ar: '', br: '', ao: false, bo: false, opp: n.opp, date: n.date, from: '', to: '' } : r0;
-  }).map(r => [r.wkt, `${r.runs}${r.notout ? '*' : ''}`, `${r.a} ${r.ar ?? ''}${r.ao ? '*' : ''} & ${r.b} ${r.br ?? ''}${r.bo ? '*' : ''}`, r.opp, r.date, r.to === '' ? '' : `${r.from}-${r.to}`]))).join('');
+    return n ? { ...r0, wkt: `${n.wkt} (nieuw)`, runs: n.runs, notout: n.unbroken, a: n.a, b: n.b, ar: '', br: '', ao: false, bo: false, opp: n.opp, date: n.date, from: '', to: '', ...standDetail(n) } : r0;
+  }).map(r => [r.wkt, `${r.runs}${r.notout ? '*' : ''}`, `${r.a} ${r.ar ?? ''}${r.ao ? '*' : ''} & ${r.b} ${r.br ?? ''}${r.bo ? '*' : ''}`, r.opp, dmy(r.date), r.to === '' || r.to == null || r.from == null ? '' : `${r.from}-${r.to}`]))).join('');
 function bekerTables() {
   const prog = rows => table('beker', ['', 'Name', 'inn', 'runs', 'avg 2026', 'avg 2023-25', 'verschil'], rows.slice(0, 5).map((r, i) => tr([i + 1, r.name, r.inns, r.runs, f2(r.avg), f2(r.prevAvg), `+${f2(r.diff)}`])).join(''));
   const top = (h, rows, f) => table('beker', ['', 'Name', ...h], rows.slice(0, 5).map(r => tr([r.rank, r.name, ...f(r)])).join(''));
@@ -373,6 +392,58 @@ function teamBlock(tid) {
     + `<h5 class="tt">Fielding</h5>` + fldTable(fld.rows, fld.totals);
 }
 
+// photos in the text (Harold, 29 Dec): a landscape photo before the first paragraph opens the text across the full width;
+// every other photo floats left / right (alternating) before a paragraph, so the text wraps around it.
+// The document's photos stay at their place; photos after the last paragraph and the extra picks are spread over the paragraphs.
+function layoutText(copy, docs, extra, leadFromExtra) {
+  const pieces = copy.split(/(?=<p>)/);
+  const isText = x => x.startsWith('<p>') && x.replace(/<[^>]+>/g, '').length > 120;
+  const at = new Map(), loose = []; // piece index -> photos to float before it
+  let lead = null;
+  pieces.forEach((x, i) => x.replace(/\u0001(\d+)\u0001/g, (_, n) => {
+    const o = docs[+n];
+    if (!lead && i === 0) { lead = o; return ''; }
+    const j = pieces.findIndex((y, k) => k > i && isText(y));
+    if (j < 0 || at.has(j)) loose.push(o); else at.set(j, [o]);
+    return '';
+  }));
+  for (let i = 0; i < pieces.length; i++) pieces[i] = pieces[i].replace(/\u0001\d+\u0001/g, '');
+  // a float needs about 900 characters of text beside it (a 3:2 photo at half width is ~13 lines high); with less text
+  // the photos would stack up with white gaps, so photos that do not fit go into one group at the end of the text
+  const len = pieces.map(x => x.replace(/<[^>]+>/g, '').length), GAP = 900, TAIL = 600; // TAIL = text needed after a float
+  const total = len.reduce((x, y) => x + y, 0);
+  let c = 0;
+  const cum = len.map(l => (c += l) - l);
+  const rest = [...extra];
+  let since = GAP;
+  const keep = new Map();
+  pieces.forEach((x, i) => {
+    if (at.has(i)) { if (since >= GAP && total - cum[i] >= TAIL) { keep.set(i, at.get(i)); since = 0; } else loose.push(...at.get(i)); }
+    since += len[i];
+  });
+  rest.unshift(...loose);
+  if (!lead && leadFromExtra && rest.length) lead = rest.shift();
+  at.clear(); keep.forEach((v, k) => at.set(k, v));
+  // free places for the other photos: text paragraphs at least GAP characters after the previous float and before the next
+  const want = Math.min(rest.length, Math.max(0, Math.floor(total / GAP) - at.size));
+  const target = [...Array(want)].map((_, k) => (k + .5) * total / want);
+  for (const t of target) {
+    const cand = pieces.map((x, i) => i).filter(i => i > 0 && isText(pieces[i]) && !at.has(i) && total - cum[i] >= TAIL && [...at.keys()].every(k => Math.abs(cum[k] - cum[i]) >= GAP));
+    if (!cand.length) break;
+    const i = cand.reduce((b0, i0) => Math.abs(cum[i0] - t) < Math.abs(cum[b0] - t) ? i0 : b0);
+    at.set(i, [rest.shift()]);
+  }
+  let side = 0;
+  // full width only when the photo is sharp enough for 180 mm (200 ppi); otherwise it floats at half width like the others
+  const wideLead = lead && lead.w / lead.h >= 1.15 && (lead.ow || lead.w) / (180 / 25.4) >= 200;
+  if (lead && !wideLead) { const j = pieces.findIndex(isText); if (j >= 0 && !at.has(j)) { at.set(j, [lead]); lead = null; } }
+  const leadHtml = lead ? photoModules([lead], { esc }) : '';
+  // the opening photo goes after the text's own heading lines (label, title), before its first paragraph
+  const out = pieces.map((x, i) => (at.get(i) || []).map(o => photoFloat(o, side++ % 2 ? 'l' : 'r', { esc })).join('') + x);
+  if (leadHtml) { const j = out.findIndex((x, i) => i > 0 && pieces[i].startsWith('<p>')); if (j > 0) out[j] = leadHtml + out[j]; else out[0] += leadHtml; }
+  return out.join('') + (rest.length ? photoModules(rest, { esc }) : '');
+}
+
 function renderSection(sec) {
   const items = [];
   let body = '';
@@ -385,17 +456,16 @@ function renderSection(sec) {
   if (sec.id === 'memoriam') items.push('Foto’s: bewust geen placeholder (portretten uit 2025 horen hier niet)');
   for (const x of printCheck([...(DOCPH[sec.id] || []), ...photoList(sec.id)])) items.push({ t: `Foto’s 2026: ‘${x.photo.name}’ is te klein voor druk (${x.ppi} ppi op ${x.wmm} mm breed; past tot ${x.maxMm} mm): vraag het origineel op${DOCIDS.has(x.photo.id) ? ' (de foto staat zo in het document)' : ' of kies een andere'}`, src: 'auto', links: [['Foto bekijken in de fotokiezer', `${PICKER}#${sec.id}`]] });
 
-  // photo modules: the first above the text, the others spread evenly over the text, each after a paragraph
-  const pk = picks(sec.id);
-  let copy = COPYTXT[sec.id];
-  // when the document places its own photos, its first photo opens the section and the extra picks are all spread over the text
-  const lead = (DOCPH[sec.id] || []).length ? 0 : 1;
-  if (pk.mods.length > lead && copy) {
-    const parts0 = copy.split(/(?<=<\/p>)/), rest = pk.mods.slice(lead), np = parts0.length - 1;
-    const at = rest.map((_, k) => Math.max(1, Math.round((k + 1) * np / (rest.length + 1))));
-    copy = parts0.map((x, i) => { let add = ''; at.forEach((a, k) => { if (a === i + 1) add += rest[k]; }); return x + add; }).join('');
-    pk.mods = pk.mods.slice(0, lead);
-  }
+  // photos in the text (Harold, 29 Dec): the section opens with one photo across the full width when it is landscape;
+  // every other photo floats left / right (alternating) before a paragraph, so the text wraps around it.
+  // The document's photos stay at their place; photos after the last paragraph and the extra picks are spread over the paragraphs.
+  const extra = photoList(sec.id).filter(o => o.id !== sec.opener); extraPicks(sec.id).forEach(p => used26.add(p.id));
+  const pk = { mods: [], more: picks(sec.id).more };
+  const docs = DOCFL[sec.id] || [];
+  // each text of the section on its own (U13 has two teams): its photos stay with it; the extra picks go with the first text
+  const segs = (COPYTXT[sec.id] || '').split(/(?=<h4 class="team">)/);
+  let copy = segs.map((seg, si) => layoutText(seg, docs, si === 0 ? extra : [], !docs.length)).join('');
+  if (!COPYTXT[sec.id] && extra.length) pk.mods = [photoModules(extra, { esc })];
   body += copy;
   if (sec.standings) {
     const junior = sec.group === 'Junior';
@@ -445,7 +515,14 @@ function renderSection(sec) {
 
   gaps.push({ id: sec.id, name: sec.name, part: sec.part, copyBy: sec.copyBy, copyBy25: sec.copyBy25, items, note: sec.note, decide: sec.decide, copy: sec.copy, tables: sec.tables });
   const h = `<h3 id="s-${sec.id}">${esc(sec.name)}</h3>` + (PROOF ? '' : `<p class="was">Pagina in ’25-verslag: ${sec.page25 ?? '–'} &middot; kopij 2026: ${esc(sec.copyBy || 'onbekend')}${sec.copyBy25 ? ` &middot; kopij 2025: ${esc(sec.copyBy25)}` : ''}${sec.tablesBy ? ` &middot; tabellen: ${esc(sec.tablesBy)}` : ''}${(sec.docs || []).map(([l, u]) => ` &middot; <a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</p>`);
-  return `<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${pk.mods.join('')}${pk.more}${body}</section>${cartoon(sec.id)}`;
+  // a full page before the section (the ETPL poster before interview 2, Harold 29 Dec); <!--MARKS--> = crop marks of the print variant
+  let opener = '';
+  if (sec.opener) {
+    used26.add(sec.opener);
+    opener = PROOF ? `<div class="popen"><div class="pin"><img src="${src26(sec.opener)}" alt="" data-ow="${(MAN[sec.opener] || {}).w || ''}"></div><!--MARKS--></div>`
+      : `<figure class="pm opener"><img src="${src26(sec.opener)}" alt=""><figcaption>Paginagrote foto v\u00f3\u00f3r dit interview</figcaption></figure>`;
+  }
+  return `${opener}<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${pk.mods.join('')}${pk.more}${body}</section>${cartoon(sec.id)}`;
 }
 
 // ---------------------------------------------------------------- document
@@ -549,7 +626,38 @@ small.src{font-size:7.5pt;border-radius:8px;padding:0 6px;background:#fff;border
 small.s-mail{border-color:#1763a6;color:#1763a6}small.s-doc{border-color:#0b766b;color:#0b766b}small.s-schema{border-color:#6b3fa0;color:#6b3fa0}small.s-claude{border-color:#a65300;color:#a65300}
 a.lk{font-size:8pt;margin-left:6px;color:#1763a6}.was a{color:#1763a6}.method li{margin-bottom:1mm}
 @media print{body{background:#fff}.page{max-width:none;padding:0}.cover,.part{margin:0 -15mm}}
+/* photos in the text: floated, the text wraps around them */
+figure.pf{clear:both;margin:1mm 0 3mm}figure.pf-r{float:right;margin-left:5mm}figure.pf-l{float:left;margin-right:5mm}
+figure.pf .pm-g{display:block;position:relative;width:100%}figure.pf .pm-c{position:absolute;inset:0}
+.copy::after{content:'';display:block;clear:both}
+.dtab,.dstats,table.st,h4.team,h4.ch,h5.tt,.cols{clear:both}
+figure.opener{text-align:center}figure.opener img{max-width:100%;max-height:200mm}
+/* Voorwerk: lists side by side */
+.cols{display:grid;gap:1mm 7mm;margin:1mm 0 2mm}.cols.c2{grid-template-columns:1fr 1fr}.cols.c3{grid-template-columns:1fr 1.7fr 1fr}
+.cols p{margin:0 0 1mm;font-size:9.5pt}.cols h5.tt{margin-top:2.5mm}
+table.kv{border-collapse:collapse;font-size:9.5pt;width:100%}table.kv td{padding:0 3mm .7mm 0;vertical-align:top}table.kv td:first-child{white-space:nowrap}
+section[data-id=algemeen] .copy p{margin-bottom:1.6mm}section[data-id=algemeen] h4.ch{margin:3mm 0 1mm;font-size:10.5pt}
+/* columns line up from table to table: fixed widths, text left, numbers centred */
+table.st:not(.ds):not(.doc){table-layout:fixed}
+table.st:not(.ds):not(.doc):not(.sp) th:first-child{width:9mm}
+table.st:not(.ds):not(.doc):not(.sp) th:nth-child(2){width:62mm}
+table.st.bat:not(.cum):not(.atg) th:nth-child(8),table.st.bat.cum th:nth-child(5){width:4mm}
+table.st.sp:not(.rec):not(.p75) th:nth-child(1){width:24mm}table.st.sp:not(.rec):not(.p75) th:nth-child(2){width:42mm}table.st.sp:not(.rec):not(.p75) th:nth-child(4){width:24mm}
+table.st.sp:not(.rec):not(.p75) td:nth-child(-n+3),table.st.sp:not(.rec):not(.p75) th:nth-child(-n+3){text-align:left}
+table.st.rec th:nth-child(1){width:18mm}table.st.rec th:nth-child(2){width:13mm}table.st.rec th:nth-child(4){width:30mm}table.st.rec th:nth-child(5){width:22mm}table.st.rec th:nth-child(6){width:20mm}
+table.st.rec td:nth-child(1){font:inherit;text-align:left;color:inherit}table.st.rec td:nth-child(n+3),table.st.rec th:nth-child(n+3),table.st.rec th:nth-child(1){text-align:left}
+table.st.p75 th:nth-child(1){width:22mm}table.st.p75 th:nth-child(2){width:30mm}table.st.p75 th:nth-child(3),table.st.p75 th:nth-child(4){width:12mm}table.st.p75 th:nth-child(5){width:20mm}
+table.st.p75 td:nth-child(-n+2),table.st.p75 th:nth-child(-n+2),table.st.p75 td:nth-child(6),table.st.p75 th:nth-child(6){text-align:left}
+table.st td{overflow:hidden;text-overflow:ellipsis}
 `;
+// three table designs with fewer lines (Harold, 29 Dec): <html class="tb-a|tb-b|tb-c">; ?tb=a in the address bar of the proof, or the switch at the bottom right
+const TBCSS = `
+.tb-a table.st td{border-bottom:0}.tb-a table.st tbody tr:nth-child(even) td{background:#f1f4f8}.tb-a table.st th{border-bottom:1px solid #003366;font:600 8.5pt Montserrat,Arial,sans-serif;font-style:normal}
+.tb-b table.st th{border-bottom:.5px solid #9aa8ba;font:600 8pt Montserrat,Arial,sans-serif;font-style:normal;color:#566273;text-transform:uppercase;letter-spacing:.03em;padding-bottom:1.2mm}.tb-b table.st td{border-bottom:0;padding-top:.6mm;padding-bottom:.6mm}.tb-b table.st td:first-child{color:#8a96a6}.tb-b table.st tbody tr:last-child td{border-bottom:.5px solid #9aa8ba}
+.tb-c table.st th{background:#003366;color:#fff;border:0;font:600 8.5pt Montserrat,Arial,sans-serif;font-style:normal;padding:1mm 4px}.tb-c table.st td{border-bottom:0}.tb-c table.st td:first-child{color:#CC0000;font-style:normal;font-weight:700}.tb-c table.st tbody tr:last-child td{border-bottom:1.5px solid #003366}.tb-c table.st.stand tr.vcc td{background:#fdecec}
+#tbsw{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid #b9c4d3;border-radius:8px;padding:6px 8px;font:12px Arial;box-shadow:0 2px 6px #0003;z-index:9}#tbsw button{font:inherit;margin-left:4px;border:1px solid #003366;background:#fff;color:#003366;border-radius:10px;padding:1px 9px;cursor:pointer}#tbsw button[aria-pressed=true]{background:#003366;color:#fff}
+@media print{#tbsw{display:none}}`;
+const TBSWITCH = `<div id="tbsw">Tabelontwerp:<button data-t="">Nu</button><button data-t="a">A</button><button data-t="b">B</button><button data-t="c">C</button></div><script>(()=>{const set=t=>{document.documentElement.className=t?'tb-'+t:'';document.querySelectorAll('#tbsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))};set(new URLSearchParams(location.search).get('tb')||'');document.getElementById('tbsw').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.t)}})()</script>`;
 
 function endNotes() {
   return `<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
@@ -608,7 +716,7 @@ table.st th,table.st td{white-space:nowrap}
 .jvdoc .scroll{overflow-x:auto}
 `;
   const holderFix = html0 => html0.replace(/<table /g, '<div class="scroll"><table ').replace(/<\/table>/g, '</table></div>');
-  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, de gekozen 2026-foto\u2019s, en wat nog ontbreekt (gekleurde kaders per soort en overzicht achterin). Cartoons en 2025-foto\u2019s staan alleen in de priv\u00e9-versie.</p><p class="proof"><a href="drukproef/" target="_blank" rel="noopener">Drukproef bekijken</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef.pdf" target="_blank" rel="noopener">Drukproef als PDF</a> <span>A4, zoals het naar de drukker gaat, zonder de kaders</span></p><p class="legend-src">Bron van elk punt: ${Object.keys(SRC).map(k => `<small class="src s-${k}" title="${esc(SRCT[k])}">${SRC[k]}</small>${{ mail: 'mail van Josje', doc: 'staat in het document', schema: 'opzet 2025', claude: 'eigen lezing Claude (kan fout zijn)', auto: 'controle door het script' }[k]}`).join(' &middot; ')}</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><h3>Per onderdeel</h3><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij 2026</th><th>Kopij 2025</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
+  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, de gekozen 2026-foto\u2019s, en wat nog ontbreekt (gekleurde kaders per soort en overzicht achterin). Cartoons en 2025-foto\u2019s staan alleen in de priv\u00e9-versie.</p><p class="proof"><a href="drukproef/" target="_blank" rel="noopener">Drukproef bekijken</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef.pdf" target="_blank" rel="noopener">Drukproef als PDF</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef-afloop.pdf" target="_blank" rel="noopener">PDF met afloop (3 mm)</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef-snijtekens.pdf" target="_blank" rel="noopener">PDF met afloop en snijtekens</a> <span>A4, zoals het naar de drukker gaat, zonder de kaders</span></p><p class="legend-src">Bron van elk punt: ${Object.keys(SRC).map(k => `<small class="src s-${k}" title="${esc(SRCT[k])}">${SRC[k]}</small>${{ mail: 'mail van Josje', doc: 'staat in het document', schema: 'opzet 2025', claude: 'eigen lezing Claude (kan fout zijn)', auto: 'controle door het script' }[k]}`).join(' &middot; ')}</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><h3>Per onderdeel</h3><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij 2026</th><th>Kopij 2025</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
   const file = path.join(ROOT, 'data', `jaarverslag-${YEAR}-doc.html`);
   await fs.writeFile(file, frag);
   await fs.mkdir(path.join(ROOT, 'dist'), { recursive: true });
@@ -620,13 +728,45 @@ table.st th,table.st td{white-space:nowrap}
 
 const coverPick = (PICKS.cover || [])[0];
 if (coverPick) used26.add(coverPick.id);
-const proofCss = `@page:first{margin:0}.pcover{margin:0 -15mm;height:297mm;page-break-after:always;background:#003366}.pcover img{width:100%;height:100%;object-fit:cover;display:block}
-.pnote{font-size:8.5pt;color:#777;margin-top:8mm}@media print{.pcover{margin:0;width:210mm;height:296.5mm}}`;
-const html = PROOF ? `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; drukproef</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}${proofCss}</style></head><body><div class="page">
-<div class="pcover">${coverPick ? `<img src="img/photos2026/${coverPick.id}.jpg" data-ow="${(MAN[coverPick.id] || {}).w || ""}" alt="Omslag jaarverslag ${YEAR}">` : ''}</div>
+// print variants of the proof (Harold, 29 Dec): A4 to read; with 3 mm bleed (afloop) for the printer; with bleed + crop marks (snijtekens).
+// B = bleed, K = slug with the crop marks. Pages are trim + 2B + 2K; the text margins stay 18 / 15 / 20 mm from the trim.
+// Chrome clips content to the page area, so the page has no side margins: the side margins are padding of .page and the
+// blue banners reach into the bleed. Full pages (cover, opener) have no margins at all and draw their own crop marks.
+const VARIANTS = [{ file: 'index.html', B: 0, K: 0 }, { file: 'druk-afloop.html', B: 3, K: 0 }, { file: 'druk-snijtekens.html', B: 3, K: 10 }];
+const svgUrl = (w, h, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}mm' height='${h}mm' viewBox='0 0 ${w} ${h}'><path d='${d}' stroke='#000' stroke-width='0.25' fill='none'/></svg>`)}")`;
+function marksSvg(B, K) { // crop marks around the bleed box of a full page (absolute, full paper size)
+  if (!K) return '';
+  const W = 210 + 2 * (B + K), H = 297 + 2 * (B + K), t = K + B, g = K - 1;
+  const d = [[t, 0, t, g], [0, t, g, t], [W - t, 0, W - t, g], [W, t, W - g, t], [t, H, t, H - g], [0, H - t, g, H - t], [W - t, H, W - t, H - g], [W, H - t, W - g, H - t]].map(([a, b, c, e]) => `M${a} ${b}L${c} ${e}`).join('');
+  return `<svg class="marks" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" stroke="#000" stroke-width="0.25" fill="none"/></svg>`;
+}
+function proofCss(B, K) {
+  const O = B + K, W = 210 + 2 * O, H = 297 + 2 * O, side = 15 + O, w = K + B + 1, t = K + B, g = K - 1;
+  const box = (pos, d) => K ? `background:${svgUrl(w, w, d)} no-repeat ${pos}/${w}mm ${w}mm;` : '';
+  const mk = {
+    tl: box('left top', `M${t} 0V${g}M0 ${t}H${g}`), tr: box('right top', `M1 0V${g}M${w} ${t}H${w - g}`),
+    bl: box('left bottom', `M${t} ${w}V${w - g}M0 1H${g}`), br: box('right bottom', `M1 ${w}V${w - g}M${w} 1H${w - g}`),
+  };
+  return `
+@page{size:${W}mm ${H}mm;margin:${18 + O}mm 0 ${20 + O}mm;
+ @bottom-right{content:counter(page);font:9pt Arial;color:#666;padding-right:${side}mm;padding-bottom:${12 + O}mm;vertical-align:bottom;width:50%;${mk.br}}
+ ${K ? `@top-left{content:'';width:50%;${mk.tl}}@top-right{content:'';width:50%;${mk.tr}}@bottom-left{content:'';width:50%;${mk.bl}}` : ''}}
+@page full{margin:0;@bottom-right{content:none;background:none}@top-left{content:none;background:none}@top-right{content:none;background:none}@bottom-left{content:none;background:none}}
+@page:first{margin:0}
+.pcover,.popen{page:full;position:relative;break-before:page;break-after:page;width:${W}mm;height:${H - 0.4}mm;background:#fff;overflow:hidden}
+.pcover{break-before:auto}
+.pin{position:absolute;inset:${K}mm;background:#003366;overflow:hidden}.pin img{width:100%;height:100%;object-fit:cover;display:block}
+svg.marks{position:absolute;inset:0;width:100%;height:100%}
+.pnote{font-size:8.5pt;color:#777;margin-top:8mm}
+@media print{.page{padding:0 ${side}mm}.pcover,.popen{margin:0 0 0 -${side}mm}.part{margin:0 -${15 + B}mm;padding-left:${15 + B}mm;padding-right:${15 + B}mm}}
+@media screen{.pcover,.popen{margin:0 -15mm;width:auto;height:auto;aspect-ratio:${210 + 2 * B}/${297 + 2 * B}}.pin{inset:0}svg.marks{display:none}}`;
+}
+const proofHtml = ({ B, K }) => `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; drukproef${K ? ' met snijtekens' : B ? ' met afloop' : ''}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}${proofCss(B, K)}${TBCSS}</style></head><body><div class="page">
+<div class="pcover"><div class="pin">${coverPick ? `<img src="img/photos2026/${coverPick.id}.jpg" data-ow="${(MAN[coverPick.id] || {}).w || ''}" alt="Omslag jaarverslag ${YEAR}">` : ''}</div>${marksSvg(B, K)}</div>
 <div class="toc"><h2>Inhoud</h2><ul>${toc.replace(/ <i class="dot"[^>]*><\/i>/g, '')}</ul><p class="pnote">Drukproef van ${genDate} (concept). Onderdelen zonder kopij zijn nog leeg; foto\u2019s: zoals nu gekozen.</p></div>
-${parts}
-</div></body></html>` : `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">
+${parts.replace(/<!--MARKS-->/g, marksSvg(B, K))}
+</div>${TBSWITCH}</body></html>`;
+const html = PROOF ? proofHtml(VARIANTS[0]) : `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">
 <div class="cover">
  <img class="logo" src="img/photos2025/image2.jpeg" alt="VCC">
  <h1>JAARVERSLAG <b>${YEAR}</b></h1>
@@ -656,6 +796,7 @@ const OUT26 = path.join(OUT, 'img', 'photos2026');
 await fs.rm(OUT26, { recursive: true, force: true }); await fs.mkdir(OUT26, { recursive: true });
 for (const id of used26) await fs.copyFile(path.join(P26, 'web', `${id}.jpg`), path.join(OUT26, `${id}.jpg`));
 await fs.writeFile(path.join(OUT, 'index.html'), html);
+if (PROOF) for (const v of VARIANTS.slice(1)) await fs.writeFile(path.join(OUT, v.file), proofHtml(v));
 console.log(`${used26.size} photos of ${YEAR} placed`);
 console.log(`Wrote ${path.relative(ROOT, path.join(OUT, 'index.html'))}: ${STATUS.sections.length} sections, ${gaps.filter(g => g.items.length).length} with gaps, ${used.size} photos, ${Object.keys(CARTOONS).length} cartoons`);
 console.log(`all-teams: ${ALL.bat.rows.length} batters (${ALL.bat.totals.runs} runs), ${ALL.bowl.rows.length} bowlers, ${ALL.fld.rows.length} fielders`);

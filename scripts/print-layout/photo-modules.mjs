@@ -101,15 +101,29 @@ export function cropPosition(p, ratio) {
   if (p.fxManual != null) return [p.fxManual, p.fyManual ?? 50];
   const r = p.w / p.h, fx = (p.fx ?? 50) / 100, fy = (p.fy ?? 50) / 100;
   const wf = Math.min(1, ratio / r), hf = Math.min(1, r / ratio);           // visible fraction of width / height
-  const axis = (f, vis, lo, hi) => {
+  // across: the focal point in the middle; up-down: faces at one third from the top (head room), other photos centred (Harold 29 Dec)
+  const axis = (f, vis, lo, hi, at = .5) => {
     if (vis >= 1) return 50;
-    let start = Math.min(Math.max(f - vis / 2, 0), 1 - vis);                // window centred on the focal point
+    let start = Math.min(Math.max(f - vis * at, 0), 1 - vis);               // window around the focal point
     if (lo != null && hi - lo <= vis) start = Math.min(Math.max(start, hi - vis), lo); // keep the faces in
     else if (lo != null) start = Math.min(Math.max((lo + hi) / 2 - vis / 2, 0), 1 - vis);
     return Math.round(start / (1 - vis) * 1000) / 10;
   };
   const b = p.box ? p.box.map(v => v / 100) : null;
-  return [axis(fx, wf, b && b[0], b && b[2]), axis(fy, hf, b && b[1], b && b[3])];
+  return [axis(fx, wf, b && b[0], b && b[2]), axis(fy, hf, b && b[1], b && b[3], b ? 1 / 3 : .5)];
+}
+
+// a hand-set crop (photo picker 'Crop'): position x/y in % and zoom z >= 1 inside the cell
+const imgStyle = (p, fx, fy) => `object-position:${fx}% ${fy}%` + (p.zoom > 1 ? `;transform:scale(${p.zoom});transform-origin:${fx}% ${fy}%` : '');
+
+// one photo inside the text, floated left or right so the text wraps around it (Harold, 29 Dec: no photos on their own)
+// landscape 3:2 at half the text width, portrait 4:5 and square 1:1 a bit narrower
+export const FLOAT = { L: [(COL - GUT) / 2, 3 / 2], P: [COL * .34, 4 / 5], S: [COL * .4, 1] };
+export const floatCell = p => FLOAT[orient(p)];
+export function photoFloat(p, side, { esc = plain, ppiAttr = true } = {}) {
+  const [wmm, ratio] = floatCell(p), [fx, fy] = cropPosition(p, ratio);
+  const attrs = (ppiAttr && p.ow ? ` data-ow="${p.ow}" data-oh="${p.oh}"` : '') + (p.box ? ` data-box="${p.box.join(',')}"` : '') + (p.rotate ? ` data-rotate="${p.rotate}"` : '');
+  return `<figure class="pm pf pf-${side}" data-n="1" style="width:${wmm.toFixed(1)}mm"><div class="pm-g" style="aspect-ratio:${ratio}"><div class="pm-c"><img src="${esc(p.src)}" alt="${esc(p.alt ?? p.cap ?? '')}" style="${imgStyle(p, fx, fy)}"${attrs} loading="lazy"></div></div>${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`;
 }
 
 export function photoModules(photos, { esc = plain, labels = POS, ppiAttr = true } = {}) {
@@ -117,7 +131,7 @@ export function photoModules(photos, { esc = plain, labels = POS, ppiAttr = true
     const cells = m.photos.map((p, k) => {
       const [fx, fy] = cropPosition(p, m.cells[k].ratio);
       const attrs = (ppiAttr && p.ow ? ` data-ow="${p.ow}" data-oh="${p.oh}"` : '') + (p.box ? ` data-box="${p.box.join(',')}"` : '') + (p.rotate ? ` data-rotate="${p.rotate}"` : '');
-      return `<div class="pm-c"><img src="${esc(p.src)}" alt="${esc(p.alt ?? p.cap ?? '')}" style="object-position:${fx}% ${fy}%"${attrs} loading="lazy"></div>`;
+      return `<div class="pm-c"><img src="${esc(p.src)}" alt="${esc(p.alt ?? p.cap ?? '')}" style="${imgStyle(p, fx, fy)}"${attrs} loading="lazy"></div>`;
     }).join('');
     const n = m.photos.length;
     const caps = m.photos.map((p, k) => p.cap ? (n === 1 ? esc(p.cap) : `<b>${labels[m.type][k]}:</b> ${esc(p.cap)}`) : '').filter(Boolean);

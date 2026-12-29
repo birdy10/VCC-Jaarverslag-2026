@@ -62,6 +62,7 @@ def vcc4():
 
 def u13b():
     t = clean(raw('VCC_U13_2_Jaarverslag_2026_pdf'))
+    t = re.sub(r'([a-z,;])\n\n([a-z])', r'\1 \2', t)  # a sentence cut by a PDF page break
     # the last PDF page: 'Photos and Stats.' with a scoreboard photo, four screenshots of stat tables and two photos, captions in page order.
     # The screenshots show our own Season Facts tables: they become real tables from the season data (Harold, 29 Dec)
     i = t.index('Photos and Stats.')
@@ -120,7 +121,10 @@ ED = {
   'u11-2': [(r'\bAgarwal\b', 'Agarwala')],
   'u15a': [('| 2 | Aarav Singh | 8 | 7 | 2 | 306 |', '| 2 | Aarav Singh | 8 | 7 | 2 | 215 |')],
   'u17a': [('Ruchir en Rosalie', 'Ruchir and Rosalie'), ('Carlijn, Pranav en Pragnay.', 'Carlijn and Pranav, with Pragnay right on 25.')],
-  'vcc4': [('2 centuries | 1 half-century', '1 century | 2 half-centuries'), ('two centuries and a half-century', 'a century and two half-centuries')],
+  'vcc4': [('2 centuries | 1 half-century', '1 century | 2 half-centuries'), ('two centuries and a half-century', 'a century and two half-centuries'),
+           ('~300 runs in 4 games', '280 runs in 4 games'),
+           # Srivatsan (242 runs in 10 matches) is not the top scorer: Pragnay made 280 in 4 (Harold, 29 Dec)
+           ("finishing as the team’s highest run-scorer", "finishing as the team’s second-highest run-scorer with 242 runs, behind Pragnay’s 280 in just four games")],
   'vrouwen': [('Parisa en Willemijn debuteerde ', 'Parisa en Willemijn debuteerden '), ('All Start', 'All Stars')],
   'zami': [('Joop van Tuijl', 'Joop van Thuijl')],
 }
@@ -131,6 +135,39 @@ for k, eds in ED.items():
         else:
             assert old in F[k], (k, old); F[k] = F[k].replace(old, new)
 F['u13.1'] = unbold_inline(F['u13.1'])
+
+def byline_before(md, label, anchor, name):
+    """The document opens with '[Annual report 2026 - ..., text: <name>]' (a file label, not text for print):
+    it becomes the author line at the end of the report text, before the statistics (Harold, 29 Dec)."""
+    assert md.startswith(label), label
+    md = md[len(label):].lstrip()
+    assert anchor in md, anchor
+    return md.replace(anchor, name + '\n\n' + anchor, 1)
+F['u15a'] = byline_before(F['u15a'], '[Annual report 2026 - VCC U15-1, text: Hamilcar Knops]', '**Batting VCC U15-1**', 'Hamilcar Knops')
+F['u11-2'] = byline_before(F['u11-2'], '[Annual report 2026 - VCC U11-2-Purple, text: Hamilcar Knops]', '**Standings after league phase**', 'Hamilcar Knops')
+
+# U13 Groen squad: a tab-separated grid in the document -> one line of names (Harold, 29 Dec); 'Apsingakar' is a typo for Apsingekar
+i = F['u13.1'].index('The U13 Green Squad:'); j = F['u13.1'].index('Martin Oosterheert, Rogier')
+names = [n.strip() for n in re.split(r'\t+|\n+', F['u13.1'][i + len('The U13 Green Squad:'):j]) if n.strip()]
+assert len(names) == 12, names
+F['u13.1'] = F['u13.1'][:i] + '**The U13 Green Squad**\n\n' + ', '.join(names).replace('Apsingakar', 'Apsingekar') + '\n\n' + F['u13.1'][j:]
+
+# Voorwerk on one page: the name / function lists side by side ([[cols|...]] = columns of small two-column lists)
+def cols(md, heads):
+    """heads: the bold headings of the blocks that go side by side, in order; each block runs to the next heading."""
+    a = md.index('**' + heads[0] + '**')
+    ends = [md.index('**' + h + '**') for h in heads[1:]]
+    nxt = md.index('\n**', md.index('**' + heads[-1] + '**') + 4)
+    blocks, starts = [], [a] + ends
+    for k, st in enumerate(starts):
+        en = starts[k + 1] if k + 1 < len(starts) else nxt
+        body = md[st:en].strip().split('\n')
+        lines = [re.split(r'\s{2,}|\t', l.strip(), maxsplit=1) for l in body[1:] if l.strip()]
+        blocks.append(heads[k] + '|' + '|'.join(';'.join(x) for x in lines))
+    return md[:a] + '[[cols|' + '||'.join(blocks) + ']]\n\n' + md[nxt:].lstrip()
+F['algemeen'] = cols(F['algemeen'], ['Bestuur cricketseizoen 2026', 'Aanvoerders'])
+F['algemeen'] = cols(F['algemeen'], ['Hoofd Groundsman', 'Vrijwilligers', 'Shirtsponsor'])
+k = F['algemeen'].index('**Afbeeldingen**'); F['algemeen'] = cols(F['algemeen'] + '\n**END**', ['Afbeeldingen', 'Cover design', 'Reproductie']).replace('**END**', '').rstrip() + '\n'
 for k, v in F.items():
     open(os.path.join(D, k + '.md'), 'w', encoding='utf8', newline='\n').write(v)
     print(k, len(v.split()), 'words', len(re.findall(r'\[\[(?:img|tab|stats):', v)), 'photos', len(re.findall(r'^\|', v, re.M)), 'table rows', 'LEFTOVER' if re.search(r'\\|sharepoint|\*\*\*', v) else '')

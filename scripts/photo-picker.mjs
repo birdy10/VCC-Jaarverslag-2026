@@ -6,11 +6,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { cropPosition, floatCell } from './print-layout/photo-modules.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const YEAR = process.argv[2] || '2026', PORT = 5179;
 const DIR = path.join(ROOT, 'media', 'jaarverslag', `photos${YEAR}`), REPORT = path.join(ROOT, 'dist', `jaarverslag-${YEAR}-test`);
 const readJson = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw e; } };
-const SEL = path.join(DIR, 'selection.json');
+const SEL = path.join(DIR, 'selection.json'), CROPS = path.join(DIR, 'crops.json');
 const TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.html': 'text/html; charset=utf-8' };
 const publish = () => new Promise((ok, no) => execFile(process.execPath, [path.join(ROOT, 'scripts', 'jv-publish.mjs'), YEAR], { cwd: ROOT, timeout: 600000 }, (e, out, err) => e ? no(new Error(err || e.message)) : ok(out)));
 const build = () => new Promise((ok, no) => execFile(process.execPath, [path.join(ROOT, 'scripts', 'build-jaarverslag.mjs'), YEAR], { cwd: ROOT }, (e, out, err) => e ? no(new Error(err || e.message)) : ok(out)));
@@ -34,8 +35,9 @@ section{padding:14px 20px 4px}h2{font:700 16px Montserrat,Arial;color:#003366;ma
 nav{position:sticky;top:46px;z-index:2;background:#fff;border-bottom:1px solid #d5dce6;padding:8px 20px;display:grid;gap:6px}nav div{display:flex;flex-wrap:wrap;gap:5px}
 nav button{color:#003366;border-color:#b9c4d3;border-radius:14px;padding:3px 11px;font-size:13px}nav button[aria-pressed=true]{background:#003366;border-color:#003366;color:#fff}
 .doc{position:absolute;bottom:6px;left:6px;background:#0b766b;color:#fff;border-radius:9px;padding:0 7px;font-size:12px}
+#crop{background:#fff;border-radius:10px;padding:14px;color:#1b2430;max-width:none}#crop .fr{position:relative;overflow:hidden;background:#dde4ec;cursor:grab;touch-action:none;margin:8px 0}#crop .fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;max-height:none;pointer-events:none}#crop .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#crop button{color:#003366;border-color:#b9c4d3}#crop button.main{color:#fff}#crop .hint{font-size:12px;color:#566273}.crp{position:absolute;top:6px;right:6px;background:#a65300;color:#fff;border-radius:9px;padding:0 7px;font-size:12px}
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}dialog img{max-width:96vw;max-height:94vh;display:block}dialog::backdrop{background:#000c}[hidden]{display:none!important}
-</style></head><body><header><h1>Jaarverslag ${YEAR}: choose photos</h1><span id="cnt"></span><span class="sp"></span><span id="msg" role="status"></span><button id="build">Put in the report</button><a href="/report/index.html" target="_blank">Open report</a><button class="main" id="pub" title="Chosen photos + print proof on the public page (git push)">Publish on the page</button></header><nav id="chips"><div id="secs" role="group" aria-label="Section"></div><div id="shows" role="group" aria-label="Show"></div></nav><main></main><dialog><img alt=""></dialog>
+</style></head><body><header><h1>Jaarverslag ${YEAR}: choose photos</h1><span id="cnt"></span><span class="sp"></span><span id="msg" role="status"></span><button id="build">Put in the report</button><a href="/report/index.html" target="_blank">Open report</a><button class="main" id="pub" title="Chosen photos + print proof on the public page (git push)">Publish on the page</button></header><nav id="chips"><div id="secs" role="group" aria-label="Section"></div><div id="shows" role="group" aria-label="Show"></div></nav><main></main><dialog id="zoom"><img alt=""></dialog><dialog id="crop"><b id="ct"></b><div class="hint">Drag the photo to move it in its frame; zoom with the slider or the mouse wheel. The frame has the shape the photo gets in print.</div><div class="fr"><img alt=""></div><div class="row"><label>Zoom <input type="range" id="cz" min="1" max="3" step="0.01"></label><span id="cv"></span><span style="flex:1"></span><button id="cr">Automatic</button><button id="cc">Cancel</button><button class="main" id="cs">Save crop</button></div></dialog>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const $=s=>document.querySelector(s);
 let D,sel,SEC='all',SHOW='all';const msg=t=>$('#msg').textContent=t;
@@ -53,13 +55,22 @@ fetch('/data').then(r=>r.json()).then(d=>{D=d;sel=d.selection;const secs=[{id:'c
  $('#shows').innerHTML=[['all','All photos'],['on','Chosen'],['off','Not chosen']].map(([v,l])=>'<button type="button" data-v="'+v+'">'+l+'</button>').join('');
  $('main').innerHTML=secs.map(s=>{const ps=d.photos.filter(p=>p.sec===s.id),gs=[...new Set(ps.map(p=>p.group))];
   return '<section data-s="'+s.id+'"><h2>'+esc(s.name)+' <small></small></h2>'+gs.map(g=>'<h3>'+esc(g)+'</h3><div class="grid">'+ps.filter(p=>p.group===g).map(p=>{const cap=(mine(p.sec).find(x=>x.id===p.id)||{}).cap||'';const low=Math.max(p.w,p.h)<1200;
-   return '<div class="c" id="'+p.id+'"><button class="im" title="Choose / remove"><img loading="lazy" src="/img/thumb/'+p.id+'.jpg" alt="'+esc(p.name)+'"><b class="n"></b>'+((d.inDoc[p.sec]||[]).includes(p.id)?'<b class="doc">In the document</b>':'')+'</button><div class="m"><span title="'+esc(p.name)+'">'+esc(p.name)+'</span><i class="'+(low?'low':'')+'" title="'+(low?'Small: print no wider than about '+Math.round(p.w/300*2.54)+' cm':'')+'">'+p.w+'x'+p.h+'</i><button data-z>Zoom</button></div><input placeholder="Caption" aria-label="Caption" value="'+esc(cap)+'"></div>'}).join('')+'</div>').join('')+'</section>'}).join('');const h=decodeURIComponent(location.hash.slice(1));if(secs.some(s=>s.id===h))SEC=h;paint()}).catch(e=>msg(e.message));
+   return '<div class="c" id="'+p.id+'"><button class="im" title="Choose / remove"><img loading="lazy" src="/img/thumb/'+p.id+'.jpg" alt="'+esc(p.name)+'"><b class="n"></b>'+((d.inDoc[p.sec]||[]).includes(p.id)?'<b class="doc">In the document</b>':'')+(d.crops[p.id]?'<b class="crp">Cropped</b>':'')+'</button><div class="m"><span title="'+esc(p.name)+'">'+esc(p.name)+'</span><i class="'+(low?'low':'')+'" title="'+(low?'Small: print no wider than about '+Math.round(p.w/300*2.54)+' cm':'')+'">'+p.w+'x'+p.h+'</i><button data-z>Zoom</button><button data-c>Crop</button></div><input placeholder="Caption" aria-label="Caption" value="'+esc(cap)+'"></div>'}).join('')+'</div>').join('')+'</section>'}).join('');const h=decodeURIComponent(location.hash.slice(1));if(secs.some(s=>s.id===h))SEC=h;paint()}).catch(e=>msg(e.message));
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(document.querySelector('#secs [data-v="'+CSS.escape(h)+'"]')){SEC=h;paint()}});
 $('#chips').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;if(b.parentNode.id==='secs'){SEC=b.dataset.v;history.replaceState(null,'',SEC==='all'?'#':'#'+SEC)}else SHOW=b.dataset.v;paint();scrollTo(0,0)};
-$('main').onclick=e=>{const c=e.target.closest('.c');if(!c)return;if(e.target.closest('[data-z]')){$('dialog img').src='/img/web/'+c.id+'.jpg';return $('dialog').showModal()}
+$('main').onclick=e=>{const c=e.target.closest('.c');if(!c)return;if(e.target.closest('[data-z]')){$('#zoom img').src='/img/web/'+c.id+'.jpg';return $('#zoom').showModal()}if(e.target.closest('[data-c]'))return openCrop(c.id);
  if(!e.target.closest('.im'))return;const l=mine(c.closest('section').dataset.s),i=l.findIndex(x=>x.id===c.id);if(i>=0)l.splice(i,1);else l.push({id:c.id,cap:c.querySelector('input').value});paint();save()};
 $('main').oninput=e=>{const c=e.target.closest('.c');if(!c)return;const x=mine(c.closest('section').dataset.s).find(x=>x.id===c.id);if(x){x.cap=e.target.value;save()}};
-$('dialog').onclick=()=>$('dialog').close();
+$('#zoom').onclick=()=>$('#zoom').close();
+let CR=null;const fr=$('#crop .fr'),fi=$('#crop .fr img');
+function showCrop(){fi.style.objectPosition=CR.x+'% '+CR.y+'%';fi.style.transform='scale('+CR.z+')';fi.style.transformOrigin=CR.x+'% '+CR.y+'%';$('#cz').value=CR.z;$('#cv').textContent='x '+Math.round(CR.x)+'% \u00b7 y '+Math.round(CR.y)+'% \u00b7 zoom '+(+CR.z).toFixed(2)}
+function openCrop(id){const p=D.photos.find(q=>q.id===id),a=D.auto[id]||{x:50,y:50,ratio:1.5},c=D.crops[id];CR={id,x:c?c.x:a.x,y:c?c.y:a.y,z:c?c.z:1,auto:a};const W=Math.min(innerWidth*.8,720,innerHeight*.68*a.ratio);fr.style.width=W+'px';fr.style.height=(W/a.ratio)+'px';fi.src='/img/web/'+id+'.jpg';$('#ct').textContent=p.name+(c?' (cropped by hand)':' (automatic crop)');showCrop();$('#crop').showModal()}
+let drag=null;fr.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,cx:CR.x,cy:CR.y};fr.setPointerCapture(e.pointerId)};
+fr.onpointermove=e=>{if(!drag)return;const k=100/CR.z;CR.x=Math.min(100,Math.max(0,drag.cx-(e.clientX-drag.x)/fr.clientWidth*k*1.5));CR.y=Math.min(100,Math.max(0,drag.cy-(e.clientY-drag.y)/fr.clientHeight*k*1.5));showCrop()};
+fr.onpointerup=()=>drag=null;fr.onwheel=e=>{e.preventDefault();CR.z=Math.min(3,Math.max(1,CR.z-e.deltaY*.001));showCrop()};
+$('#cz').oninput=e=>{CR.z=+e.target.value;showCrop()};$('#cc').onclick=()=>$('#crop').close();
+$('#cr').onclick=()=>{CR.x=CR.auto.x;CR.y=CR.auto.y;CR.z=1;CR.reset=true;showCrop()};
+$('#cs').onclick=async()=>{const body=CR.reset&&CR.z===1&&CR.x===CR.auto.x&&CR.y===CR.auto.y?{id:CR.id,clear:true}:{id:CR.id,x:Math.round(CR.x*10)/10,y:Math.round(CR.y*10)/10,z:Math.round(CR.z*100)/100};const r=await fetch('/crop',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)return msg('Crop NOT saved: '+await r.text());if(body.clear)delete D.crops[CR.id];else D.crops[CR.id]=body;msg('Crop saved: press Put in the report');$('#crop').close();const c=document.getElementById(CR.id),b=c.querySelector('.crp');if(body.clear){if(b)b.remove()}else if(!b)c.querySelector('.im').insertAdjacentHTML('beforeend','<b class="crp">Cropped</b>')};
 $('#pub').onclick=async e=>{const b=e.target;if(!confirm('Publish the chosen photos and the print proof on the public page? (git push)'))return;b.disabled=true;try{await flush();msg('Publishing (about a minute)...');const r=await fetch('/publish',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const t=await r.text();msg(r.ok?'Published: live in about two minutes':'Publish failed: '+t.slice(0,300))}catch(x){}b.disabled=false};
 $('#build').onclick=async e=>{const b=e.target;b.disabled=true;try{await flush();msg('Building the report...');const r=await fetch('/build',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});msg(r.ok?'Report is ready':'Build failed: '+await r.text())}catch(x){}b.disabled=false};
 </script></body></html>`;
@@ -82,6 +93,15 @@ http.createServer(async (req, res) => {
         await fs.writeFile(SEL + '.tmp', JSON.stringify(out, null, 1)); await fs.rename(SEL + '.tmp', SEL);
         return res.end('ok');
       }
+      if (p === '/crop') { // hand-set crop of one photo: { id, x, y, z } or { id, clear: true }
+        const c = JSON.parse(body), ids = new Set((await readJson(path.join(DIR, 'manifest.json'), [])).map(x => x.id));
+        if (!ids.has(c.id)) { res.writeHead(400); return res.end('unknown photo'); }
+        const all = await readJson(CROPS, {});
+        if (c.clear) delete all[c.id];
+        else all[c.id] = { x: Math.min(100, Math.max(0, +c.x || 0)), y: Math.min(100, Math.max(0, +c.y || 0)), z: Math.min(3, Math.max(1, +c.z || 1)) };
+        await fs.writeFile(CROPS + '.tmp', JSON.stringify(all, null, 1)); await fs.rename(CROPS + '.tmp', CROPS);
+        return res.end('ok');
+      }
       if (p === '/build') return res.end(await build());
       if (p === '/publish') return res.end(await publish());
     }
@@ -91,7 +111,10 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' });
       const inDoc = {}, CD = path.join(ROOT, 'media', 'jaarverslag', `copy${YEAR}`); // photos the documents place themselves (they stay, whatever is chosen here)
       for (const f of (await fs.readdir(CD)).filter(f => f.endsWith('.md'))) for (const m of (await fs.readFile(path.join(CD, f), 'utf8')).matchAll(/\[\[(?:img|tab):([0-9a-f]{12})/g)) (inDoc[f.replace(/\.md$/, '').replace(/^u13\.\d$/, 'u13')] ||= []).push(m[1]);
-      return res.end(JSON.stringify({ photos: await readJson(path.join(DIR, 'manifest.json'), []), selection: await readJson(SEL, {}), sections: st.sections.map(s => ({ id: s.id, name: s.name })), inDoc }));
+      // the automatic crop (same rule as the report: the frame the photo gets in the text, focal point at a third from the top)
+      const photos = await readJson(path.join(DIR, 'manifest.json'), []), prep = await readJson(path.join(DIR, 'prep.json'), {}), auto = {};
+      for (const m of photos) { const q = prep[m.id] || {}, ph = { w: q.w || m.w, h: q.h || m.h, fx: q.fx, fy: q.fy, box: q.faces ? q.box : null }, ratio = floatCell(ph)[1], [x, y] = cropPosition(ph, ratio); auto[m.id] = { x, y, ratio }; }
+      return res.end(JSON.stringify({ photos, selection: await readJson(SEL, {}), sections: st.sections.map(s => ({ id: s.id, name: s.name })), inDoc, crops: await readJson(CROPS, {}), auto }));
     }
     if (p.startsWith('/img/')) return serveFile(res, DIR, p.slice(5));
     if (p.startsWith('/report/')) return serveFile(res, REPORT, p.slice(8));

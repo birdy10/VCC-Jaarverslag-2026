@@ -32,13 +32,16 @@ log(`${ids.length} photos for the public page`);
 // proof PDF
 let chrome = null;
 for (const c of CHROME) { try { await fs.access(c); chrome = c; break; } catch {} }
-const pdf = path.join(OUT, 'drukproef', `jaarverslag-${YEAR}-drukproef.pdf`);
 if (!chrome) throw new Error('Chrome/Edge not found: no PDF');
-const url = 'file:///' + path.join(OUT, 'drukproef', 'index.html').replace(/\\/g, '/');
-run(chrome, ['--headless', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=20000', `--print-to-pdf=${pdf}`, url], { timeout: 180000 });
-const st = await fs.stat(pdf);
-if (st.size < 100000) throw new Error('PDF looks empty: ' + st.size + ' bytes');
-log(`PDF ${(st.size / 1048576).toFixed(1)} MB`);
+// three PDFs: A4 to read, with 3 mm bleed for the printer, and with bleed + crop marks (see VARIANTS in build-jaarverslag.mjs)
+for (const [html, name] of [['index.html', 'drukproef'], ['druk-afloop.html', 'drukproef-afloop'], ['druk-snijtekens.html', 'drukproef-snijtekens']]) {
+  const pdf = path.join(OUT, 'drukproef', `jaarverslag-${YEAR}-${name}.pdf`);
+  const url = 'file:///' + path.join(OUT, 'drukproef', html).replace(/\\/g, '/');
+  run(chrome, ['--headless', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=20000', `--print-to-pdf=${pdf}`, url], { timeout: 180000 });
+  const st = await fs.stat(pdf);
+  if (st.size < 100000) throw new Error('PDF looks empty: ' + st.size + ' bytes');
+  log(`${path.basename(pdf)} ${(st.size / 1048576).toFixed(1)} MB`);
+}
 
 if (!PUSH) { log('Not pushed (--no-push). Proof:', path.join(OUT, 'drukproef', 'index.html')); process.exit(0); }
 
