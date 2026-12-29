@@ -214,7 +214,7 @@
       ],
       "check": [
         {
-          "t": "Tekst noemt Pragnay bij de bowlers met een gemiddelde onder 25; volgens de scorekaarten is het precies 25,00.",
+          "t": "Tekst noemt Pragnay bij de U17-bowlers met een gemiddelde onder 25; in de U17 is het precies 25,00 (1 wicket, 25 runs). Over al zijn teams is het 22,13. De andere genoemde bowlers en de broers Abi en Rushi kloppen.",
           "src": "claude",
           "links": [
             [
@@ -271,7 +271,7 @@
       "photos": 55,
       "check": [
         {
-          "t": "Tekst geeft Aarav Singh 306 runs; de scorekaarten geven 215 (past ook bij het gemiddelde van 43,0).",
+          "t": "Tabel in het document geeft Aarav Singh 306 runs; de scorekaarten geven 215. Het gemiddelde (43,0) en de strike rate (133,54) in diezelfde tabel passen precies bij 215 runs (215/5 en 215 uit 161 ballen), dus 306 is een tikfout. Ook niet verklaard door andere teams: U17 = 5 runs.",
           "src": "claude",
           "links": [
             [
@@ -361,6 +361,16 @@
             [
               "Origineel document",
               "https://docs.google.com/document/d/1Z0iAf_BdvnbIYR3nAxrPehILS-QjhTgn05aT7m-pBeg/edit"
+            ]
+          ]
+        },
+        {
+          "t": "Shaurya Apsingekar: 8 van zijn 21 wedstrijden zijn eigenlijk van Arya Apsingekar (U11-2), zie U11-2. Zijn U13-1-cijfers (9 wedstrijden, 222 runs) kloppen wel; zijn totaal over alle teams is te hoog.",
+          "src": "claude",
+          "links": [
+            [
+              "Shaurya Apsingekar (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/11866028/21"
             ]
           ]
         }
@@ -455,6 +465,16 @@
             [
               "Rishaan Agarwala (Matchcentre)",
               "https://matchcentre.kncb.nl/player/11862159/21"
+            ]
+          ]
+        },
+        {
+          "t": "Arya Apsingekar (U11-2) staat in 8 wedstrijden in de Matchcentre als ‘Shaurya Apsingekar’ (U13-1); 6 daarvan op dezelfde dag als een U13-1-wedstrijd van Shaurya. Zijn runs en wickets tellen daardoor bij Shaurya (31 runs) in plaats van bij Arya; in de documenttabel staat Arya met 38 runs. In ResultsVault Arya als speler aanmaken en die 8 scorekaarten omzetten; tot dan kloppen de U11-2-tabellen en Shaurya’s totalen (alle teams, Top 100) niet.",
+          "src": "claude",
+          "links": [
+            [
+              "Shaurya Apsingekar (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/11866028/21"
             ]
           ]
         }
@@ -689,7 +709,7 @@
       ],
       "check": [
         {
-          "t": "Pragnay Gupta: tekst zegt twee centuries en een fifty; de scorekaarten geven 280 runs met een century en twee fifties.",
+          "t": "Pragnay Gupta: tekst zegt voor VCC 4 ‘bijna 300 runs, twee centuries en een fifty’. Per team nagerekend (29 dec): VCC 4 = 280 runs in 4 innings (35, 106, 88, 51*): één century en twee fifties. U15-1 = 436 runs met 5 fifties (zoals in Harolds overzicht), VCC 3 = 26, U17 = 0; samen 742 runs, één century. Een tweede century staat in geen enkele VCC-scorekaart; misschien telt de schrijver een wedstrijd van Netherlands U15 mee (niet in onze data). Navragen bij de schrijver.",
           "src": "claude",
           "links": [
             [
@@ -699,7 +719,7 @@
           ]
         },
         {
-          "t": "Srivatsan 'highest run-scorer': hij heeft 242 runs, Pragnay Gupta 280.",
+          "t": "Srivatsan ‘highest run-scorer’: in VCC 4 heeft hij 242 runs, Pragnay 280 (in maar 4 wedstrijden). Bedoeld is waarschijnlijk ‘topscorer van de vaste spelers’; voorstel: zo opschrijven. Over alle teams: Srivatsan 266, Pragnay 742.",
           "src": "claude",
           "links": [
             [
