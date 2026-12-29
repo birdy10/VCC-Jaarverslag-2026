@@ -1,6 +1,6 @@
 {
   "_comment": "Maintained by hand (ask Claude to update it). Seeded from 'Schema input 2025.xlsx' (sheet Inhoud Jaarverslag). The dashboard tab 'Jaarverslag' adds everything it can compute from the Matchcentre data (table rows, open issues, fixes). copy: open | asked | received | final | na. tables: auto (from Matchcentre) | build (needs a new table) | cumulative (needs the history xlsx) | manual (comes from someone, no data) | na. teams = 2026 team ids from data/jaarverslag-2026.json; group = standings of Senior/Junior teams.",
-  "updated": "2026-12-16",
+  "updated": "2026-12-29",
   "stages": [
     {
       "id": "data",
@@ -57,7 +57,8 @@
       "check": [
         "Kop zegt 'Bestuur cricketseizoen 2025': moet 2026 zijn?",
         "Co-auteurs: Floris de Lange (VCC 2) en Sunny Adarsh Desai (U13-2) schreven een verslag maar staan er niet bij; Neill Lawrence en Carlijn van Koolwijk staan er wel bij, maar hun stukjes zijn er nog niet."
-      ]
+      ],
+      "copyBy25": "Josje"
     },
     {
       "id": "stand-sen",
@@ -69,7 +70,8 @@
       "tables": "auto",
       "group": "Senior",
       "standings": true,
-      "note": "Play-off note and champion/relegation line still to write by hand."
+      "note": "Play-off note and champion/relegation line still to write by hand.",
+      "copyBy25": "Harold"
     },
     {
       "id": "stand-jun",
@@ -81,7 +83,8 @@
       "tables": "auto",
       "group": "Junior",
       "standings": true,
-      "note": "Final line (xxx wins with y wickets) still by hand."
+      "note": "Final line (xxx wins with y wickets) still by hand.",
+      "copyBy25": "Harold"
     },
     {
       "id": "memoriam",
@@ -90,7 +93,8 @@
       "page25": 13,
       "copyBy": "Richard",
       "copy": "open",
-      "tables": "na"
+      "tables": "na",
+      "copyBy25": "Richard"
     },
     {
       "id": "voorwoord",
@@ -105,46 +109,47 @@
         {
           "file": "voorwoord"
         }
-      ]
+      ],
+      "copyBy25": "Richard"
     },
     {
       "id": "mijl-bat",
       "part": "Mijlpalen senioren",
       "name": "Mijlpalen senioren - Batten",
       "page25": 17,
-      "copyBy": "Dinesh",
       "copy": "open",
       "tables": "build",
-      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open."
+      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "mijl-bowl",
       "part": "Mijlpalen senioren",
       "name": "Mijlpalen senioren - Bowlen",
       "page25": 17,
-      "copyBy": "Dinesh",
       "copy": "open",
       "tables": "build",
-      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open."
+      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "mijl-field",
       "part": "Mijlpalen senioren",
       "name": "Mijlpalen senioren - Fielden",
       "page25": 17,
-      "copyBy": "Dinesh",
       "copy": "open",
       "tables": "build",
-      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open."
+      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "jeugd-intro",
       "part": "Het seizoen van de jeugd",
       "name": "Het seizoen van de jeugd - inleiding",
       "page25": 18,
-      "copyBy": "Eventueel inleidende tekst",
       "copy": "open",
-      "tables": "na"
+      "tables": "na",
+      "note": "Eventueel een inleidende tekst; nog niemand gevraagd."
     },
     {
       "id": "u17a",
@@ -152,13 +157,24 @@
       "name": "U17",
       "page25": 18,
       "tablesBy": "Harold",
-      "copy": "asked",
+      "copy": "received",
       "tables": "auto",
       "teams": [
         "75943-1"
       ],
-      "note": "3 herinneringen gehad; komt er niets, dan alleen de statistieken. 2026: one U17 team.",
-      "copyBy": "Neill Lawrence"
+      "note": "2026: one U17 team. Tekst ontvangen 17 dec (via Josje). Geen foto’s.",
+      "copyBy": "Neill Lawrence",
+      "copyBy25": "Harold (template Tonnie)",
+      "texts": [
+        {
+          "file": "u17a"
+        }
+      ],
+      "check": [
+        "Tekst noemt Pragnay bij de bowlers met een gemiddelde onder 25; volgens de scorekaarten is het precies 25,00.",
+        "Tekst is Engels maar gebruikt twee keer ‘en’ (‘Ruchir en Rosalie’, ‘Pranav en Pragnay’).",
+        "Auteur niet vermeld in de tekst (gevraagd aan Neill Lawrence)."
+      ]
     },
     {
       "id": "u17b",
@@ -326,9 +342,9 @@
       "part": "Het seizoen van de senioren",
       "name": "Het seizoen van de senioren - inleiding",
       "page25": 44,
-      "copyBy": "Eventueel inleidende tekst",
       "copy": "open",
-      "tables": "na"
+      "tables": "na",
+      "note": "Eventueel een inleidende tekst; nog niemand gevraagd."
     },
     {
       "id": "vrouwen",
@@ -336,14 +352,25 @@
       "name": "VCC Vrouwen",
       "page25": 44,
       "tablesBy": "Harold",
-      "copy": "asked",
+      "copy": "received",
       "tables": "auto",
       "teams": [
         "75993-1",
         "82349-c1"
       ],
-      "note": "Meerdere keren gevraagd (ook via Rosalie). Josje heeft veel foto's. Includes HCC-VCC Combinatie (women's Topklasse).",
-      "copyBy": "Carlijn van Koolwijk"
+      "note": "Tekst ontvangen 29 dec (docx in de Drive). Includes HCC-VCC Combinatie (women’s Topklasse).",
+      "copyBy": "Carlijn van Koolwijk & Georgia Atkinson",
+      "copyBy25": "Harold (template Tonnie)",
+      "texts": [
+        {
+          "file": "vrouwen"
+        }
+      ],
+      "photos": 9,
+      "check": [
+        "Typfout in de tekst: ‘The Hague All Start’ (moet All Stars zijn).",
+        "‘Parisa en Willemijn debuteerde’: moet ‘debuteerden’ zijn."
+      ]
     },
     {
       "id": "vcc1",
@@ -497,7 +524,8 @@
       "tablesBy": "Dinesh",
       "copy": "na",
       "tables": "auto",
-      "special": "special-50"
+      "special": "special-50",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "bijz-bowl",
@@ -507,7 +535,8 @@
       "tablesBy": "Dinesh",
       "copy": "na",
       "tables": "auto",
-      "special": "special-5w"
+      "special": "special-5w",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "bijz-field",
@@ -517,7 +546,8 @@
       "tablesBy": "Dinesh",
       "copy": "na",
       "tables": "auto",
-      "special": "special-3d"
+      "special": "special-3d",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "p75",
@@ -528,7 +558,8 @@
       "copy": "na",
       "tables": "auto",
       "special": "special-p75",
-      "note": "Floris checks. Stands with a retired batter are marked approximate."
+      "note": "Floris checks. Stands with a retired batter are marked approximate.",
+      "copyBy25": "Patrick, nu Floris"
     },
     {
       "id": "p-record",
@@ -538,7 +569,8 @@
       "tablesBy": "Floris (was Patrick)",
       "copy": "na",
       "tables": "build",
-      "note": "All-time list incl. the two new 2026 records (Zami 2nd and 7th wicket)."
+      "note": "All-time list incl. the two new 2026 records (Zami 2nd and 7th wicket).",
+      "copyBy25": "Patrick, nu Floris"
     },
     {
       "id": "bekers",
@@ -549,17 +581,19 @@
       "tablesBy": "Richard",
       "copy": "open",
       "tables": "build",
-      "note": "Rankings are calculated; Richard confirms the winners and writes the text."
+      "note": "Rankings are calculated; Richard confirms the winners and writes the text.",
+      "copyBy25": "Richard"
     },
     {
       "id": "jeugdbekers",
       "part": "Bekers",
       "name": "De jeugdbekers",
       "page25": 91,
-      "copyBy": "Bespreken in bestuur",
+      "copyBy": "Bestuur",
       "copy": "open",
       "tables": "manual",
-      "decide": "Board decides: rename cups? all still needed?"
+      "decide": "Board decides: rename cups? all still needed?",
+      "copyBy25": "Bestuur"
     },
     {
       "id": "all-bat",
@@ -569,7 +603,8 @@
       "tablesBy": "Dinesh",
       "copy": "na",
       "tables": "build",
-      "note": "Season totals over all teams. Computable from the Matchcentre, table not built yet."
+      "note": "Season totals over all teams. Computable from the Matchcentre, table not built yet.",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "atg-bat",
@@ -587,7 +622,8 @@
       "page25": 96,
       "tablesBy": "Dinesh",
       "copy": "na",
-      "tables": "cumulative"
+      "tables": "cumulative",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "all-bowl",
@@ -596,7 +632,8 @@
       "page25": 98,
       "tablesBy": "Dinesh",
       "copy": "na",
-      "tables": "build"
+      "tables": "build",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "atg-bowl",
@@ -614,7 +651,8 @@
       "page25": 101,
       "tablesBy": "Dinesh",
       "copy": "na",
-      "tables": "cumulative"
+      "tables": "cumulative",
+      "copyBy25": "Dinesh"
     },
     {
       "id": "int1",
@@ -633,7 +671,8 @@
       "photos": 2,
       "check": [
         "Spelling 'Joop van Thuijl' of 'Van Tuijl' (zoals de beker)?"
-      ]
+      ],
+      "copyBy25": "Karel"
     },
     {
       "id": "int2",
@@ -652,18 +691,19 @@
       "photos": 16,
       "check": [
         "Josje krijgt nog foto's van Mark Steffelaar, en mogelijk een actiefoto van Noah."
-      ]
+      ],
+      "copyBy25": "Karel"
     },
     {
       "id": "int3",
       "part": "In gesprek met (oud) spelers",
       "name": "Interview 3",
       "page25": 112,
-      "copyBy": "Karel",
       "copy": "open",
       "tables": "na",
       "note": "2025: Waseem Mohsen.",
-      "decide": "Er zijn dit jaar twee interviews: dit onderdeel laten vervallen?"
+      "decide": "Er zijn dit jaar twee interviews: dit onderdeel laten vervallen?",
+      "copyBy25": "Karel"
     }
   ],
   "todos": [
@@ -671,7 +711,7 @@
       "id": "t-photos26",
       "prio": "high",
       "area": "Kopij",
-      "text": "Choose the 2026 photos: node scripts/photo-picker.mjs (132 imported; run python scripts/jaarverslag-photos.py again when new ones arrive).",
+      "text": "Choose the 2026 photos: node scripts/photo-picker.mjs (142 imported incl. the cover and 9 Dames photos; run python scripts/jaarverslag-photos.py again when new ones arrive).",
       "status": "doing",
       "owner": "Harold"
     },

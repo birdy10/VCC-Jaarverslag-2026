@@ -92,6 +92,11 @@ jobs:
           # Captains' fixes are committed to data/ by the refresh service while a run may be busy: catch up first.
           git diff --cached --quiet || { git commit -m "Data refresh $(date -u +%Y-%m-%d)" && git pull --rebase origin main && git push; }
 
+      # Jaarverslag: the chosen photos and the print proof live on branch jv-media (scripts/jv-publish.mjs), never on main
+      - name: Jaarverslag photos and print proof
+        continue-on-error: true
+        run: git fetch --depth 1 origin jv-media && git archive FETCH_HEAD | tar -x -C dist/site
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

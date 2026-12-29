@@ -14,7 +14,7 @@ def clean(t, tables=False):
     out = []
     for l in t.split('\n'):
         if l.lstrip().startswith('|') and not tables: continue
-        l = re.sub(r'\\([\\\[\]!#*~|+\-.=])', r'\1', l.replace('\\\\', '\\'))
+        l = re.sub(r'\\([\\\[\]!#*~|+\-.=&])', r'\1', l.replace('\\\\', '\\'))
         l = l.replace('****', '').replace('***', '**').strip()
         l = re.sub(r'^- \*\*?(.*?)\*?\*$', r'- *\1*', l)
         if re.fullmatch(r'[=*\s]*', l): l = ''
@@ -64,6 +64,8 @@ F = {
   'vcc3': re.sub(r'Captai\s*$', 'Captain\n', clean(raw('VCC_3'))),
   'vcc4': vcc4(),
   'zami': clean(raw('VCC_Jaarverslag_Zami')),
+  'vrouwen': re.sub(r'^(.*?) \((Jaarverslag VCC vrouwenteam Seizoen 2026)\)\n', r'**\1**\n\n*\2*\n', clean(raw('VCC_Dames_2026'))) + '\nCarlijn van Koolwijk & Georgia Atkinson\n',
+  'u17a': clean(raw('VCC_U17_2026')),
   'int1': clean(raw('20261120_Yearbook_Mark_v1')),
   'int2': re.sub(r'\*\*(But what was it like[^*]*)\*\*?', r'\1', clean(raw('20261214_ETPL_final')).replace('*Countless', 'Countless').replace('\u2026**', '\u2026')),
 }

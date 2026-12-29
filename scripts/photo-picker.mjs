@@ -12,6 +12,7 @@ const DIR = path.join(ROOT, 'media', 'jaarverslag', `photos${YEAR}`), REPORT = p
 const readJson = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw e; } };
 const SEL = path.join(DIR, 'selection.json');
 const TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.html': 'text/html; charset=utf-8' };
+const publish = () => new Promise((ok, no) => execFile(process.execPath, [path.join(ROOT, 'scripts', 'jv-publish.mjs'), YEAR], { cwd: ROOT, timeout: 600000 }, (e, out, err) => e ? no(new Error(err || e.message)) : ok(out)));
 const build = () => new Promise((ok, no) => execFile(process.execPath, [path.join(ROOT, 'scripts', 'build-jaarverslag.mjs'), YEAR], { cwd: ROOT }, (e, out, err) => e ? no(new Error(err || e.message)) : ok(out)));
 
 const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR}: choose photos</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
@@ -32,7 +33,7 @@ section{padding:14px 20px 4px}h2{font:700 16px Montserrat,Arial;color:#003366;ma
 .c input{margin:0 8px 8px;padding:5px 7px;border:1px solid #b9c4d3;border-radius:5px;font:inherit;font-size:13px}
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}dialog img{max-width:96vw;max-height:94vh;display:block}dialog::backdrop{background:#000c}[hidden]{display:none!important}
 </style></head><body><header><h1>Jaarverslag ${YEAR}: choose photos</h1><select id="sec" aria-label="Section"></select><select id="show" aria-label="Show"><option value="all">All photos</option><option value="on">Chosen</option><option value="off">Not chosen</option></select>
-<span id="cnt"></span><span class="sp"></span><span id="msg" role="status"></span><button class="main" id="build">Put in the report</button><a href="/report/index.html" target="_blank">Open report</a></header><main></main><dialog><img alt=""></dialog>
+<span id="cnt"></span><span class="sp"></span><span id="msg" role="status"></span><button id="build">Put in the report</button><a href="/report/index.html" target="_blank">Open report</a><button class="main" id="pub" title="Chosen photos + print proof on the public page (git push)">Publish on the page</button></header><main></main><dialog><img alt=""></dialog>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const $=s=>document.querySelector(s);
 let D,sel;const msg=t=>$('#msg').textContent=t;
@@ -48,11 +49,13 @@ fetch('/data').then(r=>r.json()).then(d=>{D=d;sel=d.selection;const secs=d.secti
  $('#sec').innerHTML='<option value="all">All sections</option>'+secs.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
  $('main').innerHTML=secs.map(s=>{const ps=d.photos.filter(p=>p.sec===s.id),gs=[...new Set(ps.map(p=>p.group))];
   return '<section data-s="'+s.id+'"><h2>'+esc(s.name)+' <small></small></h2>'+gs.map(g=>'<h3>'+esc(g)+'</h3><div class="grid">'+ps.filter(p=>p.group===g).map(p=>{const cap=(mine(p.sec).find(x=>x.id===p.id)||{}).cap||'';const low=Math.max(p.w,p.h)<1200;
-   return '<div class="c" id="'+p.id+'"><button class="im" title="Choose / remove"><img loading="lazy" src="/img/thumb/'+p.id+'.jpg" alt="'+esc(p.name)+'"><b class="n"></b></button><div class="m"><span title="'+esc(p.name)+'">'+esc(p.name)+'</span><i class="'+(low?'low':'')+'" title="'+(low?'Small: print no wider than about '+Math.round(p.w/300*2.54)+' cm':'')+'">'+p.w+'x'+p.h+'</i><button data-z>Zoom</button></div><input placeholder="Caption" aria-label="Caption" value="'+esc(cap)+'"></div>'}).join('')+'</div>').join('')+'</section>'}).join('');paint()}).catch(e=>msg(e.message));
+   return '<div class="c" id="'+p.id+'"><button class="im" title="Choose / remove"><img loading="lazy" src="/img/thumb/'+p.id+'.jpg" alt="'+esc(p.name)+'"><b class="n"></b></button><div class="m"><span title="'+esc(p.name)+'">'+esc(p.name)+'</span><i class="'+(low?'low':'')+'" title="'+(low?'Small: print no wider than about '+Math.round(p.w/300*2.54)+' cm':'')+'">'+p.w+'x'+p.h+'</i><button data-z>Zoom</button></div><input placeholder="Caption" aria-label="Caption" value="'+esc(cap)+'"></div>'}).join('')+'</div>').join('')+'</section>'}).join('');const h=decodeURIComponent(location.hash.slice(1));if(secs.some(s=>s.id===h))$('#sec').value=h;paint()}).catch(e=>msg(e.message));
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if([...$('#sec').options].some(o=>o.value===h)){$('#sec').value=h;paint()}});
 $('main').onclick=e=>{const c=e.target.closest('.c');if(!c)return;if(e.target.closest('[data-z]')){$('dialog img').src='/img/web/'+c.id+'.jpg';return $('dialog').showModal()}
  if(!e.target.closest('.im'))return;const l=mine(c.closest('section').dataset.s),i=l.findIndex(x=>x.id===c.id);if(i>=0)l.splice(i,1);else l.push({id:c.id,cap:c.querySelector('input').value});paint();save()};
 $('main').oninput=e=>{const c=e.target.closest('.c');if(!c)return;const x=mine(c.closest('section').dataset.s).find(x=>x.id===c.id);if(x){x.cap=e.target.value;save()}};
 $('dialog').onclick=()=>$('dialog').close();$('#sec').onchange=$('#show').onchange=paint;
+$('#pub').onclick=async e=>{const b=e.target;if(!confirm('Publish the chosen photos and the print proof on the public page? (git push)'))return;b.disabled=true;try{await flush();msg('Publishing (about a minute)...');const r=await fetch('/publish',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const t=await r.text();msg(r.ok?'Published: live in about two minutes':'Publish failed: '+t.slice(0,300))}catch(x){}b.disabled=false};
 $('#build').onclick=async e=>{const b=e.target;b.disabled=true;try{await flush();msg('Building the report...');const r=await fetch('/build',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});msg(r.ok?'Report is ready':'Build failed: '+await r.text())}catch(x){}b.disabled=false};
 </script></body></html>`;
 
@@ -75,6 +78,7 @@ http.createServer(async (req, res) => {
         return res.end('ok');
       }
       if (p === '/build') return res.end(await build());
+      if (p === '/publish') return res.end(await publish());
     }
     if (p === '/') { res.writeHead(200, { 'content-type': TYPES['.html'] }); return res.end(PAGE); }
     if (p === '/data') {

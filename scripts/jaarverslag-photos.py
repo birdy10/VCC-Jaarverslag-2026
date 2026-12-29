@@ -39,7 +39,9 @@ def add(sec, group, name, data, doc):
 unknown = []
 for folder in sorted(os.listdir(SRC)):
     base = os.path.join(SRC, folder)
-    if not os.path.isdir(base): continue
+    if not os.path.isdir(base):
+        if folder.lower().endswith(EXT) and folder.lower().startswith('cover'): add('cover', 'Omslag', folder, open(base, 'rb').read(), False)
+        continue
     if folder not in SEC: unknown.append(folder); continue
     for dp, _, fs in os.walk(base):
         for f in sorted(fs):
@@ -51,7 +53,7 @@ for f in sorted(os.listdir(docs)):
     if f.endswith('.docx'):
         z = zipfile.ZipFile(os.path.join(docs, f))
         for n in sorted(x for x in z.namelist() if x.startswith('word/media/') and x.lower().endswith(EXT)):
-            add(f[:-5], 'Uit het document', os.path.basename(n), z.read(n), True)
+            add({'dames': 'vrouwen'}.get(f[:-5], f[:-5]), 'Uit het document', os.path.basename(n), z.read(n), True)
 json.dump(rows, open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 cnt = {}
 for r in rows: cnt[r['sec'], r['doc']] = cnt.get((r['sec'], r['doc']), 0) + 1
