@@ -20,6 +20,7 @@ figure.pm figcaption b { font-style: normal; font-weight: 600; }
 
 /* 1 landscape/square: full text width, 3:2 */
 .pm-one .pm-g { aspect-ratio: 3 / 2; max-height: var(--pm-h-max); }
+.pm.full img { width: 100%; height: auto; display: block; }   /* table/chart images: whole, never cropped */
 /* 1 portrait: 4:5 beside the text (floats right, text wraps) */
 figure.pm-side { float: right; width: calc((var(--col) - var(--gut)) * .45); margin: 0 0 var(--base) 5mm; }
 .pm-side .pm-g { aspect-ratio: 4 / 5; }

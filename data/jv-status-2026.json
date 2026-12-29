@@ -1,5 +1,5 @@
 {
-  "_comment": "Maintained by hand (ask Claude to update it). Seeded from 'Schema input 2025.xlsx' (sheet Inhoud Jaarverslag). The dashboard tab 'Jaarverslag' adds everything it can compute from the Matchcentre data (table rows, open issues, fixes). copy: open | asked | received | final | na. tables: auto (from Matchcentre) | build (needs a new table) | cumulative (needs the history xlsx) | manual (comes from someone, no data) | na. teams = 2026 team ids from data/jaarverslag-2026.json; group = standings of Senior/Junior teams.",
+  "_comment": "Maintained by hand (ask Claude to update it). Seeded from 'Schema input 2025.xlsx' (sheet Inhoud Jaarverslag). The dashboard tab 'Jaarverslag' adds everything it can compute from the Matchcentre data (table rows, open issues, fixes). copy: open | asked | received | final | na. tables: auto (from Matchcentre) | build (needs a new table) | cumulative (needs the history xlsx) | manual (comes from someone, no data) | na. teams = 2026 team ids from data/jaarverslag-2026.json; group = standings of Senior/Junior teams. check/note/decide items: {t, src: mail|doc|schema|claude, links:[[label,url]]}; docs = links to the original documents. defaults = preset marks ({match, st, except}).",
   "updated": "2026-12-29",
   "stages": [
     {
@@ -48,17 +48,32 @@
       "tablesBy": "Floris",
       "copy": "received",
       "tables": "manual",
-      "note": "Colophon, board, contact details. Table by Floris.",
+      "note": {
+        "t": "Colophon, board, contact details. Table by Floris.",
+        "src": "schema"
+      },
       "texts": [
         {
           "file": "algemeen"
         }
       ],
       "check": [
-        "Kop zegt 'Bestuur cricketseizoen 2025': moet 2026 zijn?",
-        "Co-auteurs: Floris de Lange (VCC 2) en Sunny Adarsh Desai (U13-2) schreven een verslag maar staan er niet bij; Neill Lawrence en Carlijn van Koolwijk staan er wel bij, maar hun stukjes zijn er nog niet."
+        {
+          "t": "Kop zegt 'Bestuur cricketseizoen 2025': moet 2026 zijn?",
+          "src": "claude"
+        },
+        {
+          "t": "Co-auteurs: Floris de Lange (VCC 2) en Sunny Adarsh Desai (U13-2) schreven een verslag maar staan er niet bij; Neill Lawrence en Carlijn van Koolwijk staan er wel bij, maar hun stukjes zijn er nog niet.",
+          "src": "claude"
+        }
       ],
-      "copyBy25": "Josje"
+      "copyBy25": "Josje",
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1_DmgjDzy-qs62pssROnaESvfUQcV6SNe2LI7lA_stEE/edit"
+        ]
+      ]
     },
     {
       "id": "stand-sen",
@@ -70,7 +85,10 @@
       "tables": "auto",
       "group": "Senior",
       "standings": true,
-      "note": "Play-off note and champion/relegation line still to write by hand.",
+      "note": {
+        "t": "Play-off note and champion/relegation line still to write by hand.",
+        "src": "schema"
+      },
       "copyBy25": "Harold"
     },
     {
@@ -83,7 +101,10 @@
       "tables": "auto",
       "group": "Junior",
       "standings": true,
-      "note": "Final line (xxx wins with y wickets) still by hand.",
+      "note": {
+        "t": "Final line (xxx wins with y wickets) still by hand.",
+        "src": "schema"
+      },
       "copyBy25": "Harold"
     },
     {
@@ -110,7 +131,13 @@
           "file": "voorwoord"
         }
       ],
-      "copyBy25": "Richard"
+      "copyBy25": "Richard",
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1L2zep2900XAoLvd59OKHBYp8X4RDJqqXVOvdWKvkvBs/edit"
+        ]
+      ]
     },
     {
       "id": "mijl-bat",
@@ -119,7 +146,10 @@
       "page25": 17,
       "copy": "open",
       "tables": "build",
-      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+      "note": {
+        "t": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+        "src": "claude"
+      },
       "copyBy25": "Dinesh"
     },
     {
@@ -129,7 +159,10 @@
       "page25": 17,
       "copy": "open",
       "tables": "build",
-      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+      "note": {
+        "t": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+        "src": "claude"
+      },
       "copyBy25": "Dinesh"
     },
     {
@@ -139,7 +172,10 @@
       "page25": 17,
       "copy": "open",
       "tables": "build",
-      "note": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+      "note": {
+        "t": "Table is calculated (milestones-2026.json). Only an optional intro text is open.",
+        "src": "claude"
+      },
       "copyBy25": "Dinesh"
     },
     {
@@ -149,7 +185,10 @@
       "page25": 18,
       "copy": "open",
       "tables": "na",
-      "note": "Eventueel een inleidende tekst; nog niemand gevraagd."
+      "note": {
+        "t": "Eventueel een inleidende tekst; nog niemand gevraagd.",
+        "src": "claude"
+      }
     },
     {
       "id": "u17a",
@@ -162,7 +201,10 @@
       "teams": [
         "75943-1"
       ],
-      "note": "2026: one U17 team. Tekst ontvangen 17 dec (via Josje). Geen foto’s.",
+      "note": {
+        "t": "2026: one U17 team. Tekst ontvangen 17 dec (via Josje). Geen foto’s.",
+        "src": "mail"
+      },
       "copyBy": "Neill Lawrence",
       "copyBy25": "Harold (template Tonnie)",
       "texts": [
@@ -171,9 +213,30 @@
         }
       ],
       "check": [
-        "Tekst noemt Pragnay bij de bowlers met een gemiddelde onder 25; volgens de scorekaarten is het precies 25,00.",
-        "Tekst is Engels maar gebruikt twee keer ‘en’ (‘Ruchir en Rosalie’, ‘Pranav en Pragnay’).",
-        "Auteur niet vermeld in de tekst (gevraagd aan Neill Lawrence)."
+        {
+          "t": "Tekst noemt Pragnay bij de bowlers met een gemiddelde onder 25; volgens de scorekaarten is het precies 25,00.",
+          "src": "claude",
+          "links": [
+            [
+              "Pragnay Gupta (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/11193384/21"
+            ]
+          ]
+        },
+        {
+          "t": "Tekst is Engels maar gebruikt twee keer ‘en’ (‘Ruchir en Rosalie’, ‘Pranav en Pragnay’).",
+          "src": "claude"
+        },
+        {
+          "t": "Auteur niet vermeld in de tekst (gevraagd aan Neill Lawrence).",
+          "src": "claude"
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1YrzIxLOSOFpelHChxbxk_2zJAOBl69Zr-_4RlNCTgH0/edit"
+        ]
       ]
     },
     {
@@ -183,7 +246,10 @@
       "page25": 22,
       "copy": "open",
       "tables": "na",
-      "decide": "No separate U17B in 2026 Matchcentre (one U17 team). Drop section or merge?"
+      "decide": {
+        "t": "No separate U17B in 2026 Matchcentre (one U17 team). Drop section or merge?",
+        "src": "claude"
+      }
     },
     {
       "id": "u15a",
@@ -204,7 +270,28 @@
       ],
       "photos": 55,
       "check": [
-        "Tekst geeft Aarav Singh 306 runs; de scorekaarten geven 215 (past ook bij het gemiddelde van 43,0)."
+        {
+          "t": "Tekst geeft Aarav Singh 306 runs; de scorekaarten geven 215 (past ook bij het gemiddelde van 43,0).",
+          "src": "claude",
+          "links": [
+            [
+              "Aarav M Singh (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/12109803/21"
+            ]
+          ]
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1a-4sT5DIJQsyzc6beUo68zB7g6MLnj6woJ06CKCohFw/edit"
+        ]
+      ],
+      "decide": [
+        {
+          "t": "Het verslag heeft eigen tabellen (stand, batting, bowling, fielding). Die staan nu in de tekst, en de Matchcentre-tabellen staan eronder. Beide houden, of één van de twee?",
+          "src": "claude"
+        }
       ]
     },
     {
@@ -225,7 +312,13 @@
           "file": "u15b"
         }
       ],
-      "photos": 6
+      "photos": 6,
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1C0ZDteVVBt4vO5Koyerq8kqioygBgT6cMCQPmiA0hgQ/edit"
+        ]
+      ]
     },
     {
       "id": "u13",
@@ -240,7 +333,10 @@
         "75914-2",
         "93575-1"
       ],
-      "note": "2026: U13-1, U13-2 + Dutch Lionesses friendlies.",
+      "note": {
+        "t": "2026: U13-1, U13-2 + Dutch Lionesses friendlies.",
+        "src": "claude"
+      },
       "copyBy": "Martin Oosterheert (Groen, te bevestigen) / Sunny Adarsh Desai (Oranje)",
       "texts": [
         {
@@ -254,7 +350,36 @@
       ],
       "photos": 18,
       "check": [
-        "Titel U13 Groen zegt 'Seizoen 2025': moet 2026 zijn."
+        {
+          "t": "Titel U13 Groen zegt 'Seizoen 2025': moet 2026 zijn.",
+          "src": "claude"
+        },
+        {
+          "t": "Het document verwijst zes keer naar ‘VCC U13 statistieken’ (een Word-bestand op SharePoint van Sander van Wissen). Dat bestand is niet bereikbaar; de link valt weg in de export. Hier staan de Matchcentre-tabellen van U13 Groen (U13-1). Vraag het bestand aan Sander als die eigen tabellen erin moeten.",
+          "src": "doc",
+          "links": [
+            [
+              "Origineel document",
+              "https://docs.google.com/document/d/1Z0iAf_BdvnbIYR3nAxrPehILS-QjhTgn05aT7m-pBeg/edit"
+            ]
+          ]
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1Z0iAf_BdvnbIYR3nAxrPehILS-QjhTgn05aT7m-pBeg/edit"
+        ],
+        [
+          "U13 Oranje (PDF)",
+          "https://drive.google.com/file/d/1xMZaf6TQwjANWikpAPPYj0OqYNk8vXaf/view"
+        ]
+      ],
+      "decide": [
+        {
+          "t": "U13 Oranje (PDF) heeft eigen statistieken als plaatjes (Batting, Bowling, Season Leaders, Best in a Match). Die staan nu in de tekst, en de Matchcentre-tabellen staan eronder. Beide houden, of één van de twee?",
+          "src": "claude"
+        }
       ]
     },
     {
@@ -276,7 +401,22 @@
       ],
       "photos": 3,
       "check": [
-        "7 zeges uit 11: op de ranglijst 8 zeges uit 10. De onderlinge wedstrijd U11-1 tegen U11-2 (17 mei, gewonnen door U11-1) staat in onze data als verlies van U11-1, met de spelers van U11-2 in de U11-1-tabellen. Eerst de data corrigeren, dan tekst en tabellen."
+        {
+          "t": "7 zeges uit 11: op de ranglijst 8 zeges uit 10. De onderlinge wedstrijd U11-1 tegen U11-2 (17 mei, gewonnen door U11-1) staat in onze data als verlies van U11-1, met de spelers van U11-2 in de U11-1-tabellen. Eerst de data corrigeren, dan tekst en tabellen.",
+          "src": "claude",
+          "links": [
+            [
+              "U11-1 v U11-2, 17 mei (Matchcentre)",
+              "https://matchcentre.kncb.nl/match/134453-7675245/scorecard/"
+            ]
+          ]
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/11Fvgs-mhYVbpHa6OrpsrIxGAp53hU_YZQ7vrONrGLNQ/edit"
+        ]
       ]
     },
     {
@@ -298,8 +438,38 @@
       ],
       "photos": 4,
       "check": [
-        "Tabellen hieronder missen de onderlinge wedstrijd van 17 mei (staat bij U11-1).",
-        "Naam: 'Rishaan Agarwal' en 'Agarwala' door elkaar."
+        {
+          "t": "Tabellen hieronder missen de onderlinge wedstrijd van 17 mei (staat bij U11-1).",
+          "src": "claude",
+          "links": [
+            [
+              "U11-1 v U11-2, 17 mei (Matchcentre)",
+              "https://matchcentre.kncb.nl/match/134453-7675245/scorecard/"
+            ]
+          ]
+        },
+        {
+          "t": "Naam: 'Rishaan Agarwal' en 'Agarwala' door elkaar.",
+          "src": "claude",
+          "links": [
+            [
+              "Rishaan Agarwala (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/11862159/21"
+            ]
+          ]
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/18Oedlu-BSAs3AjkPZuw9tq5V4UeKAs5taJ7wEqf_gKM/edit"
+        ]
+      ],
+      "decide": [
+        {
+          "t": "Het verslag heeft eigen tabellen (stand, batting, bowling). Die staan nu in de tekst, en de Matchcentre-tabellen staan eronder. Beide houden, of één van de twee?",
+          "src": "claude"
+        }
       ]
     },
     {
@@ -309,7 +479,10 @@
       "page25": 39,
       "copy": "open",
       "tables": "na",
-      "decide": "Only two U11 teams in the 2026 Matchcentre. Drop or keep without stats?"
+      "decide": {
+        "t": "Only two U11 teams in the 2026 Matchcentre. Drop or keep without stats?",
+        "src": "claude"
+      }
     },
     {
       "id": "u9",
@@ -318,7 +491,10 @@
       "page25": 42,
       "copy": "received",
       "tables": "manual",
-      "decide": "U9 staat niet in de Matchcentre: alleen tekst en foto's.",
+      "decide": {
+        "t": "U9 staat niet in de Matchcentre: alleen tekst en foto's.",
+        "src": "claude"
+      },
       "copyBy": "Auteur onbekend",
       "texts": [
         {
@@ -326,7 +502,13 @@
         }
       ],
       "check": [],
-      "photos": 2
+      "photos": 2,
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1p_9NSBHRs0TKmg3MwdGgJ_v3yk8nGpNCZ0Ot8_Jc7r4/edit"
+        ]
+      ]
     },
     {
       "id": "flamingo",
@@ -335,7 +517,10 @@
       "page25": 42,
       "copy": "open",
       "tables": "manual",
-      "decide": "Indoor competition is not in the Matchcentre."
+      "decide": {
+        "t": "Indoor competition is not in the Matchcentre.",
+        "src": "claude"
+      }
     },
     {
       "id": "sen-intro",
@@ -344,7 +529,10 @@
       "page25": 44,
       "copy": "open",
       "tables": "na",
-      "note": "Eventueel een inleidende tekst; nog niemand gevraagd."
+      "note": {
+        "t": "Eventueel een inleidende tekst; nog niemand gevraagd.",
+        "src": "claude"
+      }
     },
     {
       "id": "vrouwen",
@@ -358,7 +546,10 @@
         "75993-1",
         "82349-c1"
       ],
-      "note": "Tekst ontvangen 29 dec (docx in de Drive). Includes HCC-VCC Combinatie (women’s Topklasse).",
+      "note": {
+        "t": "Tekst ontvangen 29 dec (docx in de Drive). Includes HCC-VCC Combinatie (women’s Topklasse).",
+        "src": "claude"
+      },
       "copyBy": "Carlijn van Koolwijk & Georgia Atkinson",
       "copyBy25": "Harold (template Tonnie)",
       "texts": [
@@ -368,8 +559,20 @@
       ],
       "photos": 9,
       "check": [
-        "Typfout in de tekst: ‘The Hague All Start’ (moet All Stars zijn).",
-        "‘Parisa en Willemijn debuteerde’: moet ‘debuteerden’ zijn."
+        {
+          "t": "Typfout in de tekst: ‘The Hague All Start’ (moet All Stars zijn).",
+          "src": "claude"
+        },
+        {
+          "t": "‘Parisa en Willemijn debuteerde’: moet ‘debuteerden’ zijn.",
+          "src": "claude"
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://drive.google.com/file/d/1NKbhioi4WdvvjkBcrNsz5H7aRdPpDDHo/view"
+        ]
       ]
     },
     {
@@ -386,7 +589,10 @@
         "97709-1",
         "93531-2"
       ],
-      "note": "Topklasse + T20 + T20 Cup + friendlies.",
+      "note": {
+        "t": "Topklasse + T20 + T20 Cup + friendlies.",
+        "src": "claude"
+      },
       "copyBy": "Noah Croes",
       "texts": [
         {
@@ -394,7 +600,16 @@
         }
       ],
       "check": [
-        "Geen enkele foto van VCC 1 in de Drive-map; niet genoemd in de mail van Josje."
+        {
+          "t": "Geen enkele foto van VCC 1 in de Drive-map; niet genoemd in de mail van Josje.",
+          "src": "claude"
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1nTbRi3uTha4EJhSgLMIX3sgm0p329F4ZqiKrzooBWQc/edit"
+        ]
       ]
     },
     {
@@ -418,7 +633,16 @@
       ],
       "photos": 2,
       "check": [
-        "Josje krijgt nog extra foto's via Patrick."
+        {
+          "t": "Josje krijgt nog extra foto's via Patrick.",
+          "src": "mail"
+        }
+      ],
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1V_gtrVAUq_WK6yno8sLJzjHBKZgjhiNCt81fn4fWwNg/edit"
+        ]
       ]
     },
     {
@@ -438,7 +662,13 @@
           "file": "vcc3"
         }
       ],
-      "photos": 8
+      "photos": 8,
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1vhAvTaSgFUUaPWmKzI8OXsn3ElsdISzKjjkwUsCp6NI/edit"
+        ]
+      ]
     },
     {
       "id": "vcc4",
@@ -458,10 +688,56 @@
         }
       ],
       "check": [
-        "Pragnay Gupta: tekst zegt twee centuries en een fifty; de scorekaarten geven 280 runs met een century en twee fifties.",
-        "Srivatsan 'highest run-scorer': hij heeft 242 runs, Pragnay Gupta 280."
+        {
+          "t": "Pragnay Gupta: tekst zegt twee centuries en een fifty; de scorekaarten geven 280 runs met een century en twee fifties.",
+          "src": "claude",
+          "links": [
+            [
+              "Pragnay Gupta (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/11193384/21"
+            ]
+          ]
+        },
+        {
+          "t": "Srivatsan 'highest run-scorer': hij heeft 242 runs, Pragnay Gupta 280.",
+          "src": "claude",
+          "links": [
+            [
+              "Srivatsan Subbaraman (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/11193552/21"
+            ],
+            [
+              "Pragnay Gupta (Matchcentre)",
+              "https://matchcentre.kncb.nl/player/11193384/21"
+            ]
+          ]
+        },
+        {
+          "t": "Foto’s: de gecorrigeerde PDF is de tekst; de foto’s komen uit de Season Review (Google Doc), in betere resolutie en in de volgorde van de PDF. De twee bijna gelijke diner-selfies staan in het Google Doc allebei; hier staat er één (de andere staat in de fotokiezer). Wie op welke prijsfoto staat, heb ik afgeleid uit de volgorde van de bijschriften.",
+          "src": "claude",
+          "links": [
+            [
+              "Origineel document",
+              "https://drive.google.com/file/d/11ma7QlX7G44_ZlyIrri2o2niJGwHlEk9/view"
+            ],
+            [
+              "VCC4 Season Review (Google Doc)",
+              "https://docs.google.com/document/d/1G5ua5el_7TIFV3pzc34AbaffTSbSxWxgslp5hXg85GU/edit"
+            ]
+          ]
+        }
       ],
-      "photos": 9
+      "photos": 9,
+      "docs": [
+        [
+          "Origineel document",
+          "https://drive.google.com/file/d/11ma7QlX7G44_ZlyIrri2o2niJGwHlEk9/view"
+        ],
+        [
+          "VCC4 Season Review (Google Doc)",
+          "https://docs.google.com/document/d/1G5ua5el_7TIFV3pzc34AbaffTSbSxWxgslp5hXg85GU/edit"
+        ]
+      ]
     },
     {
       "id": "vcc5",
@@ -474,7 +750,10 @@
       "teams": [
         "93531-1"
       ],
-      "decide": "VCC 5 only played friendlies in 2026 - keep a section?"
+      "decide": {
+        "t": "VCC 5 only played friendlies in 2026 - keep a section?",
+        "src": "claude"
+      }
     },
     {
       "id": "zami",
@@ -493,7 +772,13 @@
           "file": "zami"
         }
       ],
-      "photos": 5
+      "photos": 5,
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1rNxcajkiX5Mvb3OiYwDmX0_BKjMuhCyDun9esn8dVwA/edit"
+        ]
+      ]
     },
     {
       "id": "lk1",
@@ -514,7 +799,10 @@
       "page25": 76,
       "copy": "open",
       "tables": "na",
-      "decide": "Only one Lagere Klassen T20 team in the 2026 Matchcentre."
+      "decide": {
+        "t": "Only one Lagere Klassen T20 team in the 2026 Matchcentre.",
+        "src": "claude"
+      }
     },
     {
       "id": "bijz-bat",
@@ -558,7 +846,10 @@
       "copy": "na",
       "tables": "auto",
       "special": "special-p75",
-      "note": "Floris checks. Stands with a retired batter are marked approximate.",
+      "note": {
+        "t": "Floris checks. Stands with a retired batter are marked approximate.",
+        "src": "schema"
+      },
       "copyBy25": "Patrick, nu Floris"
     },
     {
@@ -569,7 +860,10 @@
       "tablesBy": "Floris (was Patrick)",
       "copy": "na",
       "tables": "build",
-      "note": "All-time list incl. the two new 2026 records (Zami 2nd and 7th wicket).",
+      "note": {
+        "t": "All-time list incl. the two new 2026 records (Zami 2nd and 7th wicket).",
+        "src": "claude"
+      },
       "copyBy25": "Patrick, nu Floris"
     },
     {
@@ -581,7 +875,10 @@
       "tablesBy": "Richard",
       "copy": "open",
       "tables": "build",
-      "note": "Rankings are calculated; Richard confirms the winners and writes the text.",
+      "note": {
+        "t": "Rankings are calculated; Richard confirms the winners and writes the text.",
+        "src": "schema"
+      },
       "copyBy25": "Richard"
     },
     {
@@ -592,7 +889,10 @@
       "copyBy": "Bestuur",
       "copy": "open",
       "tables": "manual",
-      "decide": "Board decides: rename cups? all still needed?",
+      "decide": {
+        "t": "Board decides: rename cups? all still needed?",
+        "src": "schema"
+      },
       "copyBy25": "Bestuur"
     },
     {
@@ -603,7 +903,10 @@
       "tablesBy": "Dinesh",
       "copy": "na",
       "tables": "build",
-      "note": "Season totals over all teams. Computable from the Matchcentre, table not built yet.",
+      "note": {
+        "t": "Season totals over all teams. Computable from the Matchcentre, table not built yet.",
+        "src": "claude"
+      },
       "copyBy25": "Dinesh"
     },
     {
@@ -670,9 +973,18 @@
       ],
       "photos": 2,
       "check": [
-        "Spelling 'Joop van Thuijl' of 'Van Tuijl' (zoals de beker)?"
+        {
+          "t": "Spelling 'Joop van Thuijl' of 'Van Tuijl' (zoals de beker)?",
+          "src": "claude"
+        }
       ],
-      "copyBy25": "Karel"
+      "copyBy25": "Karel",
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1eWRMmy5y0-YWzOoJvZ6xANpR_2x73kl98mn-wGing7k/edit"
+        ]
+      ]
     },
     {
       "id": "int2",
@@ -690,9 +1002,18 @@
       ],
       "photos": 16,
       "check": [
-        "Josje krijgt nog foto's van Mark Steffelaar, en mogelijk een actiefoto van Noah."
+        {
+          "t": "Josje krijgt nog foto's van Mark Steffelaar, en mogelijk een actiefoto van Noah.",
+          "src": "mail"
+        }
       ],
-      "copyBy25": "Karel"
+      "copyBy25": "Karel",
+      "docs": [
+        [
+          "Origineel document",
+          "https://docs.google.com/document/d/1qkyLScRzVJYns5fLoKzsyGY0wBOWOB5z_0SIqd8Uz1o/edit"
+        ]
+      ]
     },
     {
       "id": "int3",
@@ -701,8 +1022,14 @@
       "page25": 112,
       "copy": "open",
       "tables": "na",
-      "note": "2025: Waseem Mohsen.",
-      "decide": "Er zijn dit jaar twee interviews: dit onderdeel laten vervallen?",
+      "note": {
+        "t": "2025: Waseem Mohsen.",
+        "src": "schema"
+      },
+      "decide": {
+        "t": "Er zijn dit jaar twee interviews: dit onderdeel laten vervallen?",
+        "src": "claude"
+      },
       "copyBy25": "Karel"
     }
   ],
@@ -864,6 +1191,16 @@
       "title": "Fonts and page set-up",
       "text": "2025 file: A4, margins 20.3 / 12.7 mm, fonts Helvetica Neue (body), Microsoft Sans Serif and Century Gothic (tables). Printer specs (bleed, PDF/X, CMYK) not known yet.",
       "level": "med"
+    }
+  ],
+  "defaults": [
+    {
+      "match": "Foto’s 2026: nog aanleveren",
+      "st": "done",
+      "except": [
+        "vcc1"
+      ],
+      "by": "Harold, 29 dec"
     }
   ]
 }

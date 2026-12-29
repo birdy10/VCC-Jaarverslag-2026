@@ -155,15 +155,35 @@ const gaps = [];           // {id, name, part, items:[...]}
 const used = new Set();
 const ALERTS = { kopij: 'Kopij', foto: 'Foto’s', tabel: 'Tabellen', controle: 'Controleren', besluit: 'Te beslissen', opmerking: 'Opmerking' };
 const hash = t => { let h = 5381; for (const c of t) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); }; // a changed text is a new issue
+// where a remark comes from (shown as a small label after it)
+const SRC = { mail: 'Mail Josje', doc: 'Document', schema: 'Opzet 2025', claude: 'Claude', auto: 'Automatisch' };
+const SRCT = {
+  mail: 'Uit de mail van Josje (Mail aan teams input / mail aan Harold)',
+  doc: 'Staat zo in het originele document',
+  schema: 'Uit de opzet van 2025 (Schema input 2025.xlsx)',
+  claude: 'Eigen lezing van Claude: tekst vergeleken met de scorekaarten, de Drive-map of de opzet; kan fout zijn',
+  auto: 'Automatisch door het bouwscript: wat nog ontbreekt in de Drive-map, de data of de fotokeuze',
+};
+const norm = i => (typeof i === 'string' ? { t: i, src: 'auto' } : i);
+const list1 = v => (v ? (Array.isArray(v) ? v : [v]) : []).map(norm);
+const tx = v => (v && typeof v === 'object' ? v.t : v);
+const ISSUES = []; // the same points as data (dist/jv-issues-<year>.json), for the review artifact
 function missingBox(sec, items) {
-  if (PROOF) return '';
   // one coloured box per kind; the Jaarverslag tab adds the filters and the done / later / ignore buttons (renderAlerts in src/index.html)
   const by = Object.fromEntries(Object.keys(ALERTS).map(k => [k, []]));
-  for (const i of items) by[/^Kopij/.test(i) ? 'kopij' : /^Foto/.test(i) ? 'foto' : 'tabel'].push(i);
-  for (const c of sec.check || []) by[/^(Foto|Geen enkele foto|Josje krijgt)/.test(c) ? 'foto' : 'controle'].push(c);
-  if (sec.decide) by.besluit.push(sec.decide);
-  if (sec.note) by.opmerking.push(sec.note);
-  return Object.entries(by).filter(([, l]) => l.length).map(([k, l]) => `<aside class="gap a-${k}" data-kind="${k}"><b>${ALERTS[k]}</b><ul>${l.map(t => `<li data-key="${sec.id}:${k}:${hash(t)}"><span>${esc(t)}</span></li>`).join('')}</ul></aside>`).join('');
+  for (const i of items.map(norm)) by[i.kind || (/^Kopij/.test(i.t) ? 'kopij' : /^Foto/.test(i.t) ? 'foto' : 'tabel')].push(i);
+  for (const c of list1(sec.check)) by[/^(Foto|Geen enkele foto|Josje krijgt)/.test(c.t) ? 'foto' : 'controle'].push(c);
+  by.besluit.push(...list1(sec.decide));
+  by.opmerking.push(...list1(sec.note));
+  const lis = Object.entries(by).filter(([, l]) => l.length).map(([k, l]) => [k, l.map(i => {
+    const key = `${sec.id}:${k}:${hash(i.t)}`;
+    const d = (STATUS.defaults || []).find(d => i.t.startsWith(d.match) && !(d.except || []).includes(sec.id));
+    ISSUES.push({ key, sec: sec.id, secName: sec.name, part: sec.part, kind: k, kindName: ALERTS[k], text: i.t, src: i.src, srcName: SRC[i.src], links: i.links || [], def: d ? d.st : null });
+    const links = (i.links || []).map(([l, u]) => `<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('');
+    return `<li data-key="${key}" data-src="${i.src}"${d ? ` data-def="${d.st}" data-defby="${esc(d.by || '')}"` : ''}><span>${esc(i.t)}</span> <small class="src s-${i.src}" title="${esc(SRCT[i.src])}">${SRC[i.src]}</small>${links}</li>`;
+  }).join('')]);
+  if (PROOF) return '';
+  return lis.map(([k, l]) => `<aside class="gap a-${k}" data-kind="${k}"><b>${ALERTS[k]}</b><ul>${l}</ul></aside>`).join('');
 }
 // 2026 photos: imported by jaarverslag-photos.py, chosen in photo-picker.mjs; private version only
 const P26 = path.join(ROOT, 'media', 'jaarverslag', `photos${YEAR}`);
@@ -171,21 +191,25 @@ const optJson = async f => { try { return JSON.parse(await fs.readFile(f, 'utf8'
 const PICKS = (await optJson(path.join(P26, 'selection.json'))) || {};
 const CANDS = {}, MAN = {}; // photos available per section (manifest of jaarverslag-photos.py)
 for (const p of (await optJson(path.join(P26, 'manifest.json'))) || []) { CANDS[p.sec] = (CANDS[p.sec] || 0) + 1; MAN[p.id] = p; }
-const PREP = (await optJson(path.join(P26, 'prep.json'))) || {}; // photo-prep: focal points, size of the web file, rotation check
+const PREP = (await optJson(path.join(P26, 'prep.json'))) || {};
+const ROTS = (await optJson(path.join(P26, 'rotations.json'))) || {}; // manual turns; 0 = checked by hand, upright (photo-prep's guess is wrong) // photo-prep: focal points, size of the web file, rotation check
 const GRID = await fs.readFile(path.join(ROOT, 'scripts', 'print-layout', 'print-grid.css'), 'utf8');
 const used26 = new Set();
 const PICKER = 'http://localhost:5179/'; // scripts/photo-picker.mjs, on Harold's computer
 const src26 = id => EMBED ? `media/jv${YEAR}/${id}.jpg` : `img/photos2026/${id}.jpg`;
-const photoList = id => (PICKS[id] || []).map(p => {
-  const m = MAN[p.id] || {}, q = PREP[p.id] || {};
-  return { id: p.id, name: m.name, src: src26(p.id), w: q.w || m.w, h: q.h || m.h, cap: p.cap, fx: q.fx, fy: q.fy, fxManual: p.fx, fyManual: p.fy, box: q.faces ? q.box : null, rotate: q.rotate,
+const photoObj = (id, cap, p = {}) => {
+  const m = MAN[id] || {}, q = PREP[id] || {};
+  return { id, name: m.name, src: src26(id), w: q.w || m.w, h: q.h || m.h, cap, fx: q.fx, fy: q.fy, fxManual: p.fx, fyManual: p.fy, box: q.faces ? q.box : null, rotate: id in ROTS ? 0 : q.rotate,
     ow: m.w, oh: m.h }; // original pixel size (manifest, after any manual turn)
-});
+};
+const DOCIDS = new Set(), DOCPH = {}; // photos the documents place themselves (filled while reading the texts)
+const extraPicks = id => (PICKS[id] || []).filter(p => !DOCIDS.has(p.id)); // picker photos that are not in the document already
+const photoList = id => extraPicks(id).map(p => photoObj(p.id, p.cap, p));
 const picks = id => {
-  const l = PICKS[id] || [];
+  const l = extraPicks(id);
   l.forEach(p => used26.add(p.id));
   const html = photoModules(photoList(id), { esc });
-  const more = EMBED && CANDS[id] ? `<p class="pick"><a href="${PICKER}#${id}" target="_blank" rel="noopener">Andere foto’s kiezen</a> <span>${l.length} van ${CANDS[id]} gekozen &middot; werkt alleen op de computer met de fotokiezer (node scripts/photo-picker.mjs)</span></p>` : '';
+  const more = EMBED && CANDS[id] ? `<p class="pick"><a href="${PICKER}#${id}" target="_blank" rel="noopener">Andere foto’s kiezen</a> <span>${(DOCPH[id] || []).length ? `${DOCPH[id].length} uit het document + ` : ''}${l.length} van ${CANDS[id]} extra gekozen &middot; werkt alleen op de computer met de fotokiezer (node scripts/photo-picker.mjs)</span></p>` : '';
   return { mods: html ? html.split(/(?=<figure class="pm )/) : [], more };
 };
 const figs = (id, extraNote = '') => PROOF ? '' : (PHOTOS[id] || []).map(n => {
@@ -204,22 +228,43 @@ const cartoon = id => {
 const COPY_DIR = path.join(ROOT, 'media', 'jaarverslag', `copy${YEAR}`);
 const HOLD = []; // personal details: paragraphs matching these patterns stay out of the public embed
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>');
-function mdHtml(md) {
-  return md.trim().split(/\n{2,}/).map(p => {
-    if (EMBED && HOLD.some(h => h.test(p))) return '<p class="held">[Alinea volgt: nog niet in deze openbare versie]</p>';
-    const pic = /^\[Picture \d+\]\s*(.*)$/s.exec(p);
-    if (pic) return ''; // the chosen photos with their captions stand above the text
+function docTable(lines) {
+  const rows = lines.map(l => l.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()));
+  const [h, ...b] = rows;
+  return `<div class="dtab"><table class="st doc${b.length ? '' : ' strip'}"><thead><tr>${h.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead>${b.length ? `<tbody>${b.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody>` : ''}</table></div>`;
+}
+// [[img:id]] / [[img:id|caption]] = photo at its place in the document; consecutive photos form one module; '[Picture N] caption' after it = its caption
+// [[tab:id|caption]] = image of a table from the document: full column width, never cropped
+function mdHtml(md, sid) {
+  const out = [];
+  let buf = [];
+  const flush = () => { if (buf.length) out.push(photoModules(buf, { esc })); buf = []; };
+  for (const p of md.trim().split(/\n{2,}/)) {
+    let m;
+    if ((m = /^\[\[(img|tab):([0-9a-f]{12})(?:\|(.*))?\]\]$/s.exec(p))) {
+      const o = photoObj(m[2], m[3] || '');
+      used26.add(m[2]); DOCIDS.add(m[2]); (DOCPH[sid] ||= []).push(o);
+      if (m[1] === 'tab') { flush(); out.push(`<figure class="pm full"><img src="${esc(o.src)}" alt="${esc(o.cap)}" data-ow="${o.ow || ''}" data-id="${o.id}"><figcaption>${esc(o.cap)}</figcaption></figure>`); }
+      else buf.push(o);
+      continue;
+    }
+    if ((m = /^\[Picture \d+\]\s*(.*)$/s.exec(p))) { if (buf.length) buf[buf.length - 1].cap = m[1].replace(/\*/g, ''); continue; }
+    flush();
+    if (EMBED && HOLD.some(h => h.test(p))) { out.push('<p class="held">[Alinea volgt: nog niet in deze openbare versie]</p>'); continue; }
     const lines = p.split('\n').filter(Boolean);
-    if (lines.every(l => /^- /.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
-    if (lines.length === 1 && /^(\*\*[^*]+\*\*\s*)+$/.test(p)) return `<h4 class="ch">${esc(p.replace(/\*\*/g, ''))}</h4>`;
-    return `<p>${lines.map(inline).join('<br>')}</p>`;
-  }).join('');
+    if (lines.every(l => l.startsWith('|'))) out.push(docTable(lines));
+    else if (lines.every(l => /^- /.test(l))) out.push(`<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`);
+    else if (lines.length === 1 && /^(\*\*[^*]+\*\*\s*)+$/.test(p)) out.push(`<h4 class="ch">${esc(p.replace(/\*\*/g, ''))}</h4>`);
+    else out.push(`<p>${lines.map(inline).join('<br>')}</p>`);
+  }
+  flush();
+  return out.join('');
 }
 async function readCopy(sec) {
   let html = '';
   for (const c of sec.texts || []) {
     const md = await fs.readFile(path.join(COPY_DIR, `${c.file}.md`), 'utf8'); // a listed text that is missing must stop the build
-    html += `${c.label ? `<h4 class="team">${esc(c.label)}</h4>` : ''}<div class="copy">${mdHtml(md)}</div>`;
+    html += `${c.label ? `<h4 class="team">${esc(c.label)}</h4>` : ''}<div class="copy">${mdHtml(md, sec.id)}</div>`;
   }
   return html;
 }
@@ -267,26 +312,28 @@ function renderSection(sec) {
   // copyBy = asked / author for 2026; copyBy25 = who delivered it for the 2025 report (schema)
   if (copyOpen) items.push(`Kopij 2026: nog niet ontvangen \u00b7 ${sec.copyBy ? `${sec.copy === 'asked' ? 'gevraagd aan' : 'bij'} ${sec.copyBy}` : 'nog niemand gevraagd'}${sec.copyBy25 ? ` (in 2025: ${sec.copyBy25})` : ''}`);
   const hasPhoto = (PHOTOS[sec.id] || []).length > 0;
-  if (sec.photos) items.push(`Foto’s 2026: ${sec.photos} ontvangen; definitieve keuze nog maken`);
+  if (sec.photos) items.push({ t: `Foto’s 2026: ${sec.photos} ontvangen; definitieve keuze nog maken`, src: 'auto', links: [['Fotokiezer', `${PICKER}#${sec.id}`]] });
   else if (sec.copy !== 'na' && sec.id !== 'memoriam') items.push(hasPhoto ? 'Foto’s 2026: nog aanleveren (hieronder staan 2025-foto’s als placeholder)' : 'Foto’s 2026: nog aanleveren');
   if (sec.id === 'memoriam') items.push('Foto’s: bewust geen placeholder (portretten uit 2025 horen hier niet)');
-  for (const x of printCheck(photoList(sec.id))) items.push(`Foto’s 2026: ‘${x.photo.name}’ is te klein voor druk (${x.ppi} ppi op ${x.wmm} mm breed; past tot ${x.maxMm} mm): vraag het origineel op of kies een andere`);
+  for (const x of printCheck([...(DOCPH[sec.id] || []), ...photoList(sec.id)])) items.push({ t: `Foto’s 2026: ‘${x.photo.name}’ is te klein voor druk (${x.ppi} ppi op ${x.wmm} mm breed; past tot ${x.maxMm} mm): vraag het origineel op${DOCIDS.has(x.photo.id) ? ' (de foto staat zo in het document)' : ' of kies een andere'}`, src: 'auto', links: [['Foto bekijken in de fotokiezer', `${PICKER}#${sec.id}`]] });
 
   // photo modules: the first above the text, the others spread evenly over the text, each after a paragraph
   const pk = picks(sec.id);
   let copy = COPYTXT[sec.id];
-  if (pk.mods.length > 1 && copy) {
-    const parts0 = copy.split(/(?<=<\/p>)/), rest = pk.mods.slice(1), np = parts0.length - 1;
+  // when the document places its own photos, its first photo opens the section and the extra picks are all spread over the text
+  const lead = (DOCPH[sec.id] || []).length ? 0 : 1;
+  if (pk.mods.length > lead && copy) {
+    const parts0 = copy.split(/(?<=<\/p>)/), rest = pk.mods.slice(lead), np = parts0.length - 1;
     const at = rest.map((_, k) => Math.max(1, Math.round((k + 1) * np / (rest.length + 1))));
     copy = parts0.map((x, i) => { let add = ''; at.forEach((a, k) => { if (a === i + 1) add += rest[k]; }); return x + add; }).join('');
-    pk.mods = pk.mods.slice(0, 1);
+    pk.mods = pk.mods.slice(0, lead);
   }
   body += copy;
   if (sec.standings) {
     const junior = sec.group === 'Junior';
     const list = finalStandings.filter(t => isJuniorTitle(t.title) === junior);
     body += list.map(standTable).join('');
-    items.push(junior ? 'Eindstand-regel (finale/play-off) nog met de hand toevoegen' : 'Play-off-opmerking, kampioen/degradant nog met de hand toevoegen; standen zijn de reguliere ronde (voor play-offs)');
+    items.push({ src: 'schema', t: junior ? 'Eindstand-regel (finale/play-off) nog met de hand toevoegen' : 'Play-off-opmerking, kampioen/degradant nog met de hand toevoegen; standen zijn de reguliere ronde (voor play-offs)' });
   } else if (sec.teams && sec.teams.length) {
     body += sec.teams.map(teamBlock).join('');
   } else if (sec.special) {
@@ -327,7 +374,7 @@ function renderSection(sec) {
   }
 
   gaps.push({ id: sec.id, name: sec.name, part: sec.part, copyBy: sec.copyBy, copyBy25: sec.copyBy25, items, note: sec.note, decide: sec.decide, copy: sec.copy, tables: sec.tables });
-  const h = `<h3 id="s-${sec.id}">${esc(sec.name)}</h3>` + (PROOF ? '' : `<p class="was">Pagina in ’25-verslag: ${sec.page25 ?? '–'} &middot; kopij 2026: ${esc(sec.copyBy || 'onbekend')}${sec.copyBy25 ? ` &middot; kopij 2025: ${esc(sec.copyBy25)}` : ''}${sec.tablesBy ? ` &middot; tabellen: ${esc(sec.tablesBy)}` : ''}</p>`);
+  const h = `<h3 id="s-${sec.id}">${esc(sec.name)}</h3>` + (PROOF ? '' : `<p class="was">Pagina in ’25-verslag: ${sec.page25 ?? '–'} &middot; kopij 2026: ${esc(sec.copyBy || 'onbekend')}${sec.copyBy25 ? ` &middot; kopij 2025: ${esc(sec.copyBy25)}` : ''}${sec.tablesBy ? ` &middot; tabellen: ${esc(sec.tablesBy)}` : ''}${(sec.docs || []).map(([l, u]) => ` &middot; <a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</p>`);
   return `<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${pk.mods.join('')}${pk.more}${body}</section>${cartoon(sec.id)}`;
 }
 
@@ -359,7 +406,7 @@ const gapRows = gaps.map(g => {
   const copy = g.copy === 'na' ? '&ndash;' : (g.copy === 'open' || g.copy === 'asked') ? `<b class="bad">${g.copy === 'asked' ? 'gevraagd' : 'open'}</b>${g.copyBy ? ` (${esc(g.copyBy)})` : ''}` : `${esc(g.copy)}${g.copyBy ? ` (${esc(g.copyBy)})` : ''}`;
   const tab = g.tables === 'na' ? '&ndash;' : g.tables === 'auto' ? 'uit Matchcentre' : g.tables === 'build' ? 'berekend (test)' : `<b class="bad">${esc(g.tables)}</b>`;
   const cumTab = ['tot-bat', 'tot-bowl'].includes(g.id) ? 'stand t/m 2025' : null;
-  return `<tr><td>${esc(g.part)}</td><td>${esc(g.name)}</td><td>${copy}</td><td>${g.copy === 'na' ? '&ndash;' : esc(g.copyBy25 || '')}</td><td>${cumTab ? `<b class="warn">${cumTab}</b>` : tab}</td><td>${g.decide ? esc(g.decide) : esc(g.note || '')}</td></tr>`;
+  return `<tr><td>${esc(g.part)}</td><td>${esc(g.name)}</td><td>${copy}</td><td>${g.copy === 'na' ? '&ndash;' : esc(g.copyBy25 || '')}</td><td>${cumTab ? `<b class="warn">${cumTab}</b>` : tab}</td><td>${list1(g.decide).length ? list1(g.decide).map(x => esc(x.t)).join('<br>') : list1(g.note).map(x => esc(x.t)).join('<br>')}</td></tr>`;
 }).join('');
 
 const css = (PROOF ? GRID : GRID.replace(/@page :first[^}]*}/, '')) + `
@@ -422,14 +469,20 @@ p.tot{margin:3mm 0 4mm;font:10pt 'Microsoft Sans Serif',Tahoma,Arial,sans-serif}
 .end{page-break-before:always}.end h2{font-size:20pt;border-bottom:3px solid #CC0000;margin-bottom:4mm}
 .end table{width:100%;border-collapse:collapse;font-size:8.5pt}.end th{background:#003366;color:#fff;text-align:left;padding:2px 5px}.end td{padding:2px 5px;border-bottom:.5px solid #dfe5ec;vertical-align:top}
 .bad{color:#CC0000}.warn{color:#b26a00}
-.method{font-size:9pt;margin:3mm 0 5mm}.method li{margin-bottom:1mm}
+.method{font-size:9pt;margin:3mm 0 5mm}
+.dtab{margin:2mm 0 4mm}table.st.doc td:first-child{font:inherit;text-align:left;width:auto;color:inherit}table.st.doc th{text-align:left}
+table.st.strip th{font:700 10pt Montserrat,Arial,sans-serif;color:#003366;border:0;border-top:2px solid #CC0000;padding:2mm 3mm;text-align:center}
+figure.pm.full img{width:100%;height:auto;display:block}
+small.src{font-size:7.5pt;border-radius:8px;padding:0 6px;background:#fff;border:1px solid #b9c4d3;color:#445063;white-space:nowrap}
+small.s-mail{border-color:#1763a6;color:#1763a6}small.s-doc{border-color:#0b766b;color:#0b766b}small.s-schema{border-color:#6b3fa0;color:#6b3fa0}small.s-claude{border-color:#a65300;color:#a65300}
+a.lk{font-size:8pt;margin-left:6px;color:#1763a6}.was a{color:#1763a6}.method li{margin-bottom:1mm}
 @media print{body{background:#fff}.page{max-width:none;padding:0}.cover,.part{margin:0 -15mm}}
 `;
 
 function endNotes() {
   return `<li><b>Bron 2026-cijfers:</b> KNCB Matchcentre, opgehaald ${genDate}${fixCount ? `; ${fixCount} correcties van aanvoerders zijn meegeteld (nog niet overal in ResultsVault aangepast)` : ''}. Open datakwesties staan op de Season Facts-pagina.</li>
 <li><b>Alle-tijden-lijsten:</b> mijlpalen en All Time Greats zijn inclusief 2026. Alleen de totaalstaten Top 100 zijn nog de stand t/m 2025.</li>
-<li><b>Teamverslagen:</b> letterlijk overgenomen uit de Drive-map (december 2026). Statistiektabellen in de verslagen zelf zijn weggelaten, omdat dezelfde tabellen uit de Matchcentre eronder staan.</li>
+<li><b>Teamverslagen:</b> letterlijk overgenomen uit de Drive-map (december 2026), met de foto’s en tabellen op de plek waar ze in het document staan (foto’s in de beste resolutie die in de Drive-map staat). De Matchcentre-tabellen staan daaronder.</li>
 <li><b>Foto’s:</b> de 2026-foto’s zijn ontvangen en staan (voor zover gekozen) alleen in de privé-versie. Getoonde foto’s komen uit het jaarverslag 2025. In memoriam-portretten zijn niet hergebruikt.</li>
 <li><b>Cartoons:</b> voorbeeldversies (laag-resolutie, met watermerk) van CartoonStock; voor publicatie is een licentie per cartoon nodig.</li>
 <li><b>Lay-out:</b> kolommen en opmaak volgen het schema (Format-tabbladen); lettertypen Century Gothic / Microsoft Sans Serif vallen terug op een ander lettertype als ze op het systeem ontbreken.</li>`;
@@ -459,6 +512,11 @@ if (EMBED) {
 .alist .lh{margin:0 0 6px;color:#566273}.alist table{width:100%;border-collapse:collapse}.alist th{position:sticky;top:-8px;background:#003366;color:#fff;text-align:left;padding:3px 6px;font-weight:600}
 .alist td{padding:3px 6px;border-bottom:1px solid #e3e8ef;vertical-align:top}.alist tr[data-st=done] td:nth-child(3){text-decoration:line-through;opacity:.65}
 .alist .go{font:inherit;cursor:pointer;border:0;background:none;color:#1763a6;text-decoration:underline;padding:0;text-align:left}
+.alist.end-list{max-height:none;margin:0 0 14px}.alist .st-b{margin:0;flex-wrap:wrap}.alist .nt:empty{display:none}.alist .nt{margin:0 0 3px;font-size:8.5pt}
+.alist .nt textarea{display:block;width:100%;min-width:180px;font:inherit;padding:3px 5px;border:1px solid #b9c4d3;border-radius:4px;margin-bottom:3px}
+.alist .nt button,.alist .nb{font:inherit;font-size:8pt;cursor:pointer;border:1px dashed #b9c4d3;background:#fff;color:#445063;border-radius:10px;padding:0 7px;margin-right:3px}.alist .nt button[data-nsave]{background:#003366;color:#fff;border:1px solid #003366}
+.alist tr[data-st=ignore] td,.alist tr[data-st=later] td{opacity:.75}.alist a.lk{white-space:nowrap}
+.jvdoc .banner .legend-src{font-size:8.5pt;margin:8px 0 0;opacity:1}.legend-src small{margin-right:4px}
 .alist .kd{display:inline-block;white-space:nowrap;border-radius:10px;padding:0 7px;color:#fff;background:var(--c)}
 .jvdoc .banner{background:#003366;color:#fff;margin:0 -22px;padding:20px 22px}
 .jvdoc .banner h1{color:#fff;font-size:26pt;margin:0}.jvdoc .banner h1 b{color:#CC0000;background:#fff;padding:0 6px}
@@ -478,11 +536,12 @@ table.st th,table.st td{white-space:nowrap}
 .jvdoc .scroll{overflow-x:auto}
 `;
   const holderFix = html0 => html0.replace(/<table /g, '<div class="scroll"><table ').replace(/<\/table>/g, '</table></div>');
-  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, de gekozen 2026-foto\u2019s, en wat nog ontbreekt (gekleurde kaders per soort en overzicht achterin). Cartoons en 2025-foto\u2019s staan alleen in de priv\u00e9-versie.</p><p class="proof"><a href="drukproef/" target="_blank" rel="noopener">Drukproef bekijken</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef.pdf" target="_blank" rel="noopener">Drukproef als PDF</a> <span>A4, zoals het naar de drukker gaat, zonder de kaders</span></p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij 2026</th><th>Kopij 2025</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
+  const frag = `<style>${css}${embedCss}</style><div class="jvdoc"><div class="banner"><h1>JAARVERSLAG <b>${YEAR}</b></h1><p>Testversie van ${genDate}: alle beschikbare 2026-cijfers, de ontvangen teamverslagen en interviews, de gekozen 2026-foto\u2019s, en wat nog ontbreekt (gekleurde kaders per soort en overzicht achterin). Cartoons en 2025-foto\u2019s staan alleen in de priv\u00e9-versie.</p><p class="proof"><a href="drukproef/" target="_blank" rel="noopener">Drukproef bekijken</a> <a href="drukproef/jaarverslag-${YEAR}-drukproef.pdf" target="_blank" rel="noopener">Drukproef als PDF</a> <span>A4, zoals het naar de drukker gaat, zonder de kaders</span></p><p class="legend-src">Bron van elk punt: ${Object.keys(SRC).map(k => `<small class="src s-${k}" title="${esc(SRCT[k])}">${SRC[k]}</small>${{ mail: 'mail van Josje', doc: 'staat in het document', schema: 'opzet 2025', claude: 'eigen lezing Claude (kan fout zijn)', auto: 'controle door het script' }[k]}`).join(' &middot; ')}</p></div>${holderFix(parts)}${holderFix(`<div class="end" id="e-end"><h2>Wat ontbreekt nog &ndash; overzicht</h2><ul class="method">${endNotes()}</ul><h3>Per onderdeel</h3><table><thead><tr><th>Deel</th><th>Onderdeel</th><th>Kopij 2026</th><th>Kopij 2025</th><th>Tabellen</th><th>Opmerking / te beslissen</th></tr></thead><tbody>${gapRows}</tbody></table></div>`)}</div>`;
   const file = path.join(ROOT, 'data', `jaarverslag-${YEAR}-doc.html`);
   await fs.writeFile(file, frag);
   await fs.mkdir(path.join(ROOT, 'dist'), { recursive: true });
   await fs.writeFile(path.join(ROOT, 'dist', `jv-embed-photos-${YEAR}.json`), JSON.stringify([...used26]));
+  await fs.writeFile(path.join(ROOT, 'dist', `jv-issues-${YEAR}.json`), JSON.stringify({ generated: genDate, src: SRC, srcTitle: SRCT, issues: ISSUES }, null, 1));
   console.log(`Wrote ${path.relative(ROOT, file)} (${(frag.length / 1024).toFixed(0)} KB), ${gaps.filter(g => g.items.length).length} sections with gaps`);
   process.exit(0);
 }

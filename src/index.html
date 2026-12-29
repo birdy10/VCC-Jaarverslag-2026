@@ -3077,7 +3077,8 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     });
     const need = rows.filter(r => r.s.copy !== 'na'), got = need.filter(r => r.s.copy === 'received' || r.s.copy === 'final');
     const tabRel = rows.filter(r => r.s.tables !== 'na'), tabDone = tabRel.filter(r => r.tab[1] === 'done');
-    const decide = rows.filter(r => r.s.decide);
+    const tx = v => (v && typeof v === 'object' ? v.t : v); // status items may be {t, src, links}
+    const decide = rows.filter(r => tx(r.s.decide));
     const all = teamIssues(D.teams.map(t => t.id));
     const fx = (FIXDATA.fixes || []).filter(f => f.status !== 'rejected');
     const fxSaved = fx.filter(f => f.status === 'saved').length, fxRv = fx.length - fxSaved;
@@ -3098,7 +3099,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const overall = pct(got.length + tabDone.length, need.length + tabRel.length);
     const parts = [...new Set(rows.map(r => r.s.part))];
     const body = parts.map(p => `<tr class="jv-part" id="jvp-${esc(p.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}" data-toc-sub="${esc(p)}"><th colspan="5">${esc(p)}</th></tr>` + rows.filter(r => r.s.part === p).map(r => `<tr>
-      <td><b${r.s.note || r.s.decide ? ` data-tip="${esc([r.s.note, r.s.decide && 'To decide: ' + r.s.decide].filter(Boolean).join('\n'))}"` : ''}>${esc(r.s.name)}</b>${r.s.page25 ? ` <span class="club">p.${r.s.page25} in '25</span>` : ''}${r.s.note ? `<div class="jv-note adv">${esc(r.s.note)}</div>` : ''}${r.s.decide ? `<div class="jv-decide adv">To decide: ${esc(r.s.decide)}</div>` : ''}</td>
+      <td><b${tx(r.s.note) || tx(r.s.decide) ? ` data-tip="${esc([tx(r.s.note), tx(r.s.decide) && 'To decide: ' + tx(r.s.decide)].filter(Boolean).join('\n'))}"` : ''}>${esc(r.s.name)}</b>${r.s.page25 ? ` <span class="club">p.${r.s.page25} in '25</span>` : ''}${tx(r.s.note) ? `<div class="jv-note adv">${esc(tx(r.s.note))}</div>` : ''}${tx(r.s.decide) ? `<div class="jv-decide adv">To decide: ${esc(tx(r.s.decide))}</div>` : ''}</td>
       <td>${chip(r.copy)}${r.s.copyBy ? `<div class="jv-note">${esc(r.s.copyBy)}</div>` : ''}</td>
       <td>${chip(r.tab)}${r.s.tablesBy ? `<div class="jv-note">${esc(r.s.tablesBy)}</div>` : ''}</td>
       <td class="jv-info">${r.info || ''}</td>
@@ -3122,7 +3123,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       </section>
       <section class="card adv"><div class="card-head"><h2>To decide</h2></div>
         <p class="sub">Sections of the 2025 report that have no (full) team in the 2026 Matchcentre.</p>
-        <ul class="jv-todo">${decide.map(r => `<li><b>${esc(r.s.name)}</b><div>${esc(r.s.decide)}</div></li>`).join('')}</ul>
+        <ul class="jv-todo">${decide.map(r => `<li><b>${esc(r.s.name)}</b><div>${esc(tx(r.s.decide))}</div></li>`).join('')}</ul>
       </section>
       <section class="card"><div class="card-head"><h2>Contents, section by section</h2></div>
         <p class="sub">Follows the schema of the 2025 report. "Open issues" counts VCC-side Matchcentre issues in the matches of that section that nobody has saved a fix for yet.</p>
@@ -4483,8 +4484,10 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     boxes.forEach(b => kinds.set(b.dataset.kind, b.querySelector('b').textContent));
     const order = ['kopij', 'foto', 'tabel', 'controle', 'besluit', 'opmerking'].filter(k => kinds.has(k));
     const lis = boxes.flatMap(b => [...b.querySelectorAll('li[data-key]')].map(li => ({ li, kind: b.dataset.kind, key: li.dataset.key, text: li.querySelector('span').textContent,
+      src: li.querySelector('small.src'), links: [...li.querySelectorAll('a.lk')], def: li.dataset.def,
       sec: (li.closest('section.sec')?.querySelector('h3') || {}).textContent || '' })));
-    lis.forEach(x => x.li.insertAdjacentHTML('beforeend', '<span class="st-b">' + ['done', 'later', 'ignore'].map(s => `<button type="button" data-set="${s}">${ST[s]}</button>`).join('')
+    const stBtns = () => ['done', 'later', 'ignore'].map(s => `<button type="button" data-set="${s}">${ST[s]}</button>`).join('');
+    lis.forEach(x => x.li.insertAdjacentHTML('beforeend', '<span class="st-b">' + stBtns()
       + '<button type="button" data-note title="Eigen notitie bij dit punt (alleen in deze browser)">Notitie</button></span><div class="nt"></div>'));
     const bar = document.createElement('div');
     bar.className = 'abar';
@@ -4497,12 +4500,30 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const list = document.createElement('div');
     list.className = 'alist'; list.id = 'alist';
     bar.after(list);
+    const end = root.querySelector('.end');
+    let list2 = null;
+    if (end) {
+      list2 = document.createElement('div');
+      list2.className = 'alist end-list';
+      end.querySelector('h2').after(list2);
+    }
     const noteHtml = x => notes[x.key] ? `<b>Notitie:</b> ${esc(notes[x.key])}` : '';
+    // the list of all points: status buttons, source, links and note editing work here too
+    const rowHtml = (x, of) => `<tr data-key="${esc(x.key)}" data-st="${of(x)}"><td><button type="button" class="go" data-go="${esc(x.key)}">${esc(x.sec)}</button></td><td><span class="kd a-${x.kind}">${esc(kinds.get(x.kind))}</span></td>`
+      + `<td>${esc(x.text)}${x.links.map(a => ` <a class="lk" href="${esc(a.href)}" target="_blank" rel="noopener">${esc(a.textContent)}</a>`).join('')}</td>`
+      + `<td>${x.src ? x.src.outerHTML : ''}</td><td><span class="st-b">${stBtns()}</span></td>`
+      + `<td><div class="nt">${noteHtml(x)}</div><button type="button" class="nb" data-note>${notes[x.key] ? 'Bewerken' : 'Notitie'}</button></td></tr>`;
+    const tableHtml = (vis, of, intro) => `<p class="lh"><b>${vis.length}</b> punten${intro}</p>`
+      + (vis.length ? `<table><thead><tr><th>Onderdeel</th><th>Soort</th><th>Punt</th><th>Bron</th><th>Status</th><th>Notitie</th></tr></thead><tbody>${vis.map(x => rowHtml(x, of)).join('')}</tbody></table>` : '<p>Geen punten met deze filters.</p>');
+    const fillList = (el, vis, of) => {
+      if (el.querySelector('textarea')) return; // don't wipe a note that is being typed
+      el.innerHTML = el === list2 ? tableHtml(vis, of, ', met de filters van de balk bovenaan (Soort en Status). Klik op een onderdeel om naar het punt in de tekst te gaan.') : tableHtml(vis, of, ', met dezelfde filters als hierboven. Klik op een onderdeel om ernaartoe te gaan.');
+      el.querySelectorAll('tr[data-key]').forEach(tr => tr.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === tr.dataset.st))));
+    };
     const drawList = (vis, of) => {
       list.hidden = !listOn;
-      if (!listOn) return;
-      list.innerHTML = `<p class="lh"><b>${vis.length}</b> punten, met dezelfde filters als hierboven. Klik op een onderdeel om ernaartoe te gaan.</p>`
-        + (vis.length ? `<table><thead><tr><th>Onderdeel</th><th>Soort</th><th>Punt</th><th>Status</th><th>Notitie</th></tr></thead><tbody>${vis.map(x => `<tr data-st="${of(x)}"><td><button type="button" class="go" data-go="${esc(x.key)}">${esc(x.sec)}</button></td><td><span class="kd a-${x.kind}">${esc(kinds.get(x.kind))}</span></td><td>${esc(x.text)}</td><td>${ST[of(x)]}</td><td>${esc(notes[x.key] || '')}</td></tr>`).join('')}</tbody></table>` : '<p>Geen punten met deze filters.</p>');
+      if (listOn) fillList(list, vis, of);
+      if (list2) fillList(list2, vis, of);
     };
     const place = () => {
       bar.style.top = document.querySelector('.tabbar').offsetHeight + 'px';
@@ -4510,7 +4531,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       root.querySelectorAll('.part, .sec h3, .end').forEach(el => { el.style.scrollMarginTop = m + 'px'; });
     };
     const draw = () => {
-      const of = x => st[x.key] || 'open';
+      const of = x => st[x.key] || x.def || 'open'; // data-def: a mark preset in jv-status (e.g. 'no photos needed')
       lis.forEach(x => {
         const s = of(x);
         if (s === 'open') delete x.li.dataset.st; else x.li.dataset.st = s;
@@ -4546,21 +4567,24 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
         return;
       }
       if (b.dataset.note !== undefined) {
-        const li = b.closest('li'), nt = li.querySelector('.nt'), k = li.dataset.key;
+        const li = b.closest('[data-key]'), nt = li.querySelector('.nt'), k = li.dataset.key;
         nt.hidden = false;
         nt.innerHTML = `<textarea rows="2" aria-label="Notitie">${esc(notes[k] || '')}</textarea><button type="button" data-nsave>Opslaan</button><button type="button" data-ncancel>Annuleren</button>`;
         nt.querySelector('textarea').focus();
         return;
       }
       if (b.dataset.nsave !== undefined) {
-        const li = b.closest('li'), v = li.querySelector('textarea').value.trim();
+        const li = b.closest('[data-key]'), v = li.querySelector('textarea').value.trim();
         if (v) notes[li.dataset.key] = v; else delete notes[li.dataset.key];
         li.querySelector('.nt').innerHTML = '';
-      } else if (b.dataset.ncancel !== undefined) b.closest('li').querySelector('.nt').innerHTML = '';
+      } else if (b.dataset.ncancel !== undefined) b.closest('[data-key]').querySelector('.nt').innerHTML = '';
       else if (b.dataset.list !== undefined) listOn = !listOn;
       else if (b.dataset.reset !== undefined) off.clear();
       else if (b.dataset.f) { if (!off.delete(b.dataset.f)) off.add(b.dataset.f); }
-      else { const k = b.closest('li').dataset.key; if (st[k] === b.dataset.set) delete st[k]; else st[k] = b.dataset.set; }
+      else {
+        const k = b.closest('[data-key]').dataset.key, x = lis.find(y => y.key === k), cur = st[k] || (x && x.def) || 'open';
+        if (cur === b.dataset.set) { if (x && x.def) st[k] = 'open'; else delete st[k]; } else st[k] = b.dataset.set;
+      }
       save();
       draw();
       if (b.dataset.list !== undefined && listOn) {

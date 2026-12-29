@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jaarverslag 2026 review</title>
+<meta name="claude:search" content="Review page for a club annual report (jaarverslag): the full draft document with every open point marked in coloured boxes, and under each point status buttons and a reply box. A photo chooser per section shows all received photos as thumbnails to pick from. A list view shows all points in one table with the same filters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#003366;--red:#CC0000;--ink:#1b2430;--mute:#566273;--line:#d5dce6;--bg:#e9edf2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Open Sans',Arial,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px 16px 14px}
+header .in,main,.bar .in{max-width:1000px;margin:0 auto}
+h1{font:800 clamp(26px,4vw,38px)/1.05 Montserrat,Arial,sans-serif;margin:0}
+h1 b{background:#fff;color:var(--red);padding:0 6px}
+header p{margin:8px 0 0;font-size:15px;opacity:.92;max-width:70ch}
+#conn{display:inline-block;margin-top:8px;font-size:13px;background:#fff;color:var(--navy);border-radius:12px;padding:2px 10px;font-weight:600}
+#conn.off{background:#ffd9d9;color:#8a0000}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px;font-size:13px}
+.bar .in{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.bar .g{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.bar .lb{color:var(--mute)}
+.chip{font:inherit;cursor:pointer;border-radius:14px;border:1px solid var(--c,var(--navy));background:#fff;color:var(--c,var(--navy));padding:3px 10px;min-height:30px}
+.chip[aria-pressed=true]{background:var(--c,var(--navy));color:#fff}
+.chip:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;min-height:30px}
+.view{margin-left:auto;display:flex;gap:4px}
+.a-kopij{--c:#CC0000}.a-foto{--c:#1763a6}.a-tabel{--c:#0b766b}.a-controle{--c:#a65300}.a-besluit{--c:#6b3fa0}.a-opmerking{--c:#566273}
+.s-mail{--c:#1763a6}.s-doc{--c:#0b766b}.s-schema{--c:#6b3fa0}.s-claude{--c:#a65300}.s-auto{--c:#445063}
+main{padding:14px 16px 60px}
+#msg{background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+#list{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+#list table{width:100%;border-collapse:collapse;font-size:13.5px}
+#list th{background:var(--navy);color:#fff;text-align:left;padding:5px 7px;position:sticky;top:0}
+#list td{border-bottom:1px solid #e3e8ef;padding:6px 7px;vertical-align:top}
+#list .go{font:inherit;cursor:pointer;border:0;background:none;color:#1763a6;text-decoration:underline;padding:0;text-align:left}
+.kd{display:inline-block;white-space:nowrap;border-radius:10px;padding:0 8px;color:#fff;background:var(--c);font-size:12px}
+.srcb{display:inline-block;white-space:nowrap;border:1px solid var(--c);color:var(--c);border-radius:10px;padding:0 7px;font-size:12px;background:#fff}
+.rv{margin:5px 0 8px;display:grid;gap:5px}
+.rv .sb{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.rv .sb button{font:inherit;font-size:13px;cursor:pointer;border-radius:12px;border:1px solid #b9c4d3;background:#fff;color:#445063;padding:2px 10px;min-height:28px}
+.rv .sb button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}
+.rv textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
+.rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}
+.rv .save{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:12px;padding:3px 12px;min-height:30px}
+.rv .ok{font-size:12px;color:var(--mute)}.rv .ok.dirty{color:#a65300}
+dialog{border:0;border-radius:12px;padding:0;width:min(960px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,20,40,.55)}
+.dh{position:sticky;top:0;background:var(--navy);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:2}
+.dh h2{font:700 18px Montserrat,Arial,sans-serif;margin:0;flex:1}
+.dh button{font:inherit;cursor:pointer;border-radius:14px;border:1px solid #fff;background:#fff;color:var(--navy);padding:4px 14px;min-height:34px;font-weight:600}
+.dh button.x{background:none;color:#fff}
+.dn{padding:10px 16px;font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:0 16px 16px}
+.ph{border:2px solid transparent;border-radius:8px;background:#f3f6fa;padding:4px;display:grid;gap:4px}
+.ph.on{border-color:#1763a6;background:#eaf3fc}.ph.locked{border-color:#0b766b;background:#edf8f6}
+.ph button.pic{border:0;padding:0;cursor:pointer;background:none;display:block;position:relative}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;display:block}
+.ph .tag{position:absolute;left:6px;top:6px;font-size:12px;border-radius:9px;padding:0 7px;background:#fff;color:var(--ink)}
+.ph.on .tag{background:#1763a6;color:#fff}.ph.locked .tag{background:#0b766b;color:#fff}
+.ph small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.ph input{font:inherit;font-size:14px;padding:4px 6px;border:1px solid #b9c4d3;border-radius:5px;width:100%}
+.pickbtn{font:600 13px 'Open Sans',Arial,sans-serif;cursor:pointer;border:1px solid #1763a6;color:#1763a6;background:#fff;border-radius:14px;padding:3px 12px;margin:4px 0 8px;min-height:30px}
+.pickbtn .st{color:#0b766b;font-weight:400;margin-left:6px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:600px){.view{margin-left:0}#list table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>JAARVERSLAG <b>2026</b> · review</h1>
+  <p>Het hele concept met alle open punten. Onder elk punt: Klaar / Later / Negeren en een reactie aan Claude. Per onderdeel kies je de foto’s. Claude leest alles hier terug en voert het door.</p>
+  <span id="conn">Verbinden met de opslag…</span>
+</div></header>
+<div class="bar"><div class="in">
+  <div class="g" id="fk"><span class="lb">Soort:</span></div>
+  <div class="g" id="fs"><span class="lb">Bron:</span></div>
+  <div class="g"><label class="lb" for="fst">Status:</label><select id="fst"><option value="">alle</option><option value="open">open</option><option value="done">klaar</option><option value="later">later</option><option value="ignore">negeren</option><option value="reply">met reactie</option></select>
+  <span class="lb" id="cnt"></span></div>
+  <div class="view"><button class="chip" id="vdoc" aria-pressed="true">Document</button><button class="chip" id="vlist" aria-pressed="false">Lijst van alle punten</button></div>
+</div></div>
+<main>
+  <p id="msg" hidden></p>
+  <div id="host">Document laden…</div>
+  <div id="list" hidden></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><h2 id="dt">Foto’s</h2><span id="dok" class="dn" style="color:#fff;padding:0"></span><button id="dsave">Opslaan</button><button class="x" id="dclose" aria-label="Sluiten">Sluiten</button></div>
+  <p class="dn">Groen = staat zo in het originele document (blijft staan). Klik een foto om hem extra te kiezen of weg te halen; schrijf eventueel een bijschrift. Na Opslaan zet Claude de keuze in het verslag.</p>
+  <div class="grid" id="dgrid"></div>
+</dialog>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ST = { done: 'Klaar', later: 'Later', ignore: 'Negeren' };
+const KIND = { kopij: 'Kopij', foto: 'Foto’s', tabel: 'Tabellen', controle: 'Controleren', besluit: 'Te beslissen', opmerking: 'Opmerking' };
+const safe = k => k.replace(/[^A-Za-z0-9_-]/g, '_');
+let D = null, db = null, root = null;
+const R = {};        // key -> saved reply doc {status, reply, at}
+const P = {};        // sec -> saved photo choice {ids, caps, at}
+const ctls = {};     // key -> [control elements]
+const off = new Set();
+const say = t => { $('msg').hidden = !t; $('msg').textContent = t || ''; };
+const issueOf = Object.create(null);
+const statusOf = k => (R[k] && R[k].status) || (issueOf[k] && issueOf[k].def) || 'open';
+
+function ctl(i) {
+  const el = document.createElement('div');
+  el.className = 'rv'; el.dataset.key = i.key;
+  el.innerHTML = `<div class="sb">${Object.entries(ST).map(([s, l]) => `<button type="button" data-s="${s}">${l}</button>`).join('')}<button type="button" class="rp">Reageren</button><span class="ok"></span></div>`
+    + `<textarea rows="1" aria-label="Reactie aan Claude op dit punt" placeholder="Reactie aan Claude (wat moet er gebeuren?)"></textarea>`
+    + `<div class="row"><button type="button" class="save">Reactie opslaan</button></div>`;
+  el.querySelector('.rp').addEventListener('click', () => { el.classList.add('open'); el.querySelector('textarea').focus(); });
+  const ta = el.querySelector('textarea');
+  ta.addEventListener('input', () => { const ok = el.querySelector('.ok'); ok.textContent = 'niet opgeslagen'; ok.classList.add('dirty'); });
+  el.querySelector('.save').addEventListener('click', () => save(i, { reply: ta.value.trim() }));
+  el.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+    const cur = statusOf(i.key), s = b.dataset.s;
+    save(i, { status: cur === s ? 'open' : s, reply: ta.value.trim() });
+  }));
+  (ctls[i.key] ||= []).push(el);
+  paint(i.key, el);
+  return el;
+}
+function paint(k, only) {
+  const r = R[k] || {}, s = statusOf(k);
+  for (const el of only ? [only] : ctls[k] || []) {
+    el.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+    const ta = el.querySelector('textarea'), ok = el.querySelector('.ok');
+    if (document.activeElement !== ta && !ok.classList.contains('dirty')) ta.value = r.reply || '';
+    if (r.reply) el.classList.add('open');
+    if (!ok.classList.contains('dirty')) ok.textContent = r.at ? `opgeslagen ${new Date(r.at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
+  }
+}
+async function save(i, patch) {
+  const prev = R[i.key] || {};
+  const next = { key: i.key, sec: i.sec, secName: i.secName, kind: i.kind, text: i.text, src: i.src, status: patch.status ?? prev.status ?? statusOf(i.key), reply: patch.reply ?? prev.reply ?? '', at: Date.now() };
+  if (!db) { say('Opslaan werkt niet: deze weergave heeft geen verbinding met de opslag. Open de pagina via claude.ai (ingelogd).'); return; }
+  try {
+    await db.doc('replies/' + safe(i.key)).set(next);
+    R[i.key] = next;
+    (ctls[i.key] || []).forEach(el => el.querySelector('.ok').classList.remove('dirty'));
+    paint(i.key); filter();
+  } catch (e) { say('Opslaan mislukt: ' + (e && e.message || e)); }
+}
+
+function filter() {
+  const fst = $('fst').value;
+  let n = 0;
+  const vis = i => {
+    const s = statusOf(i.key);
+    if (off.has('k:' + i.kind) || off.has('s:' + i.src)) return false;
+    if (fst === 'reply') return !!(R[i.key] && R[i.key].reply);
+    return !fst || s === fst;
+  };
+  if (root) {
+    root.querySelectorAll('li[data-key]').forEach(li => { const i = issueOf[li.dataset.key]; const v = !i || vis(i); li.hidden = !v; if (v) n++; li.style.opacity = statusOf(li.dataset.key) === 'open' ? '' : '.7'; });
+    root.querySelectorAll('aside.gap').forEach(a => { a.hidden = !a.querySelector('li[data-key]:not([hidden])'); });
+  }
+  document.querySelectorAll('#list tr[data-key]').forEach(tr => { tr.hidden = !vis(issueOf[tr.dataset.key]); });
+  const replied = D.issues.filter(i => R[i.key] && R[i.key].reply).length, open = D.issues.filter(i => statusOf(i.key) === 'open').length;
+  $('cnt').textContent = `${n} getoond · ${open} open · ${replied} met reactie`;
+}
+
+function chips() {
+  const k = [...new Set(D.issues.map(i => i.kind))], s = [...new Set(D.issues.map(i => i.src))];
+  const mk = (box, pre, vals, label, cls) => vals.forEach(v => {
+    const b = document.createElement('button');
+    b.className = `chip ${cls}${v}`; b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+    b.textContent = `${label(v)} ${D.issues.filter(i => (pre === 'k' ? i.kind : i.src) === v).length}`;
+    if (pre === 's') b.title = D.srcTitle[v] || '';
+    b.addEventListener('click', () => { const f = pre + ':' + v; if (!off.delete(f)) off.add(f); b.setAttribute('aria-pressed', String(!off.has(f))); filter(); });
+    $(box).append(b);
+  });
+  mk('fk', 'k', k, v => KIND[v] || v, 'a-');
+  mk('fs', 's', s, v => D.src[v] || v, 's-');
+  $('fst').addEventListener('change', filter);
+}
+
+function listView() {
+  const box = $('list');
+  box.innerHTML = `<table><thead><tr><th>Onderdeel</th><th>Soort</th><th>Punt</th><th>Bron</th><th style="min-width:240px">Status en reactie</th></tr></thead><tbody></tbody></table>`;
+  const tb = box.querySelector('tbody');
+  for (const i of D.issues) {
+    const tr = document.createElement('tr');
+    tr.dataset.key = i.key;
+    tr.innerHTML = `<td><button type="button" class="go">${esc(i.secName)}</button></td><td><span class="kd a-${esc(i.kind)}">${esc(i.kindName)}</span></td>`
+      + `<td>${esc(i.text)}${(i.links || []).filter(l => /^https:\/\//.test(l[1])).map(l => ` <a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</td>`
+      + `<td><span class="srcb s-${esc(i.src)}" title="${esc(D.srcTitle[i.src] || '')}">${esc(i.srcName)}</span></td><td></td>`;
+    tr.lastElementChild.append(ctl(i));
+    tr.querySelector('.go').addEventListener('click', () => { show('doc'); const li = root && root.querySelector(`li[data-key="${CSS.escape(i.key)}"]`); if (li) { li.hidden = false; li.closest('aside').hidden = false; li.scrollIntoView({ block: 'center' }); } });
+    tb.append(tr);
+  }
+}
+function show(v) {
+  $('host').hidden = v !== 'doc'; $('list').hidden = v !== 'list';
+  $('vdoc').setAttribute('aria-pressed', String(v === 'doc')); $('vlist').setAttribute('aria-pressed', String(v === 'list'));
+}
+
+// ------------------------------------------------ photo chooser
+let cur = null, draft = null;
+const chosen = sec => P[sec] ? P[sec] : { ids: (D.picks[sec] || []).map(p => p.id), caps: Object.fromEntries((D.picks[sec] || []).map(p => [p.id, p.cap])) };
+function openPicker(sec, name) {
+  cur = sec;
+  const c = chosen(sec), inDoc = new Set(D.inDoc[sec] || []);
+  draft = { ids: c.ids.filter(id => !inDoc.has(id)), caps: { ...c.caps } };
+  $('dt').textContent = `Foto’s: ${name}`; $('dok').textContent = '';
+  const list = (D.secs[sec] || []).slice().sort((a, b) => inDoc.has(b.id) - inDoc.has(a.id));
+  $('dgrid').innerHTML = list.map(p => `<div class="ph" data-id="${esc(p.id)}"><button type="button" class="pic" aria-pressed="false"><img src="t/${esc(p.id)}.jpg" alt="${esc(p.name)}" loading="lazy"><span class="tag"></span></button><small>${esc(p.name)} · ${p.w}×${p.h}</small><input type="text" aria-label="Bijschrift" placeholder="Bijschrift (optioneel)"></div>`).join('');
+  $('dgrid').querySelectorAll('.ph').forEach(el => {
+    const id = el.dataset.id, inp = el.querySelector('input'), locked = inDoc.has(id);
+    inp.value = draft.caps[id] || '';
+    inp.addEventListener('input', () => { draft.caps[id] = inp.value; });
+    const draw = () => {
+      const on = draft.ids.includes(id);
+      el.classList.toggle('locked', locked); el.classList.toggle('on', on && !locked);
+      el.querySelector('.tag').textContent = locked ? 'In document' : on ? `Gekozen ${draft.ids.indexOf(id) + 1}` : 'Niet gekozen';
+      el.querySelector('.pic').setAttribute('aria-pressed', String(on || locked));
+      inp.hidden = locked || !on;
+    };
+    el.querySelector('.pic').addEventListener('click', () => { if (locked) return; const k = draft.ids.indexOf(id); if (k < 0) draft.ids.push(id); else draft.ids.splice(k, 1); $('dgrid').querySelectorAll('.ph').forEach(x => x.dispatchEvent(new Event('redraw'))); });
+    el.addEventListener('redraw', draw);
+    draw();
+  });
+  $('dlg').showModal();
+}
+$('dclose').addEventListener('click', () => $('dlg').close());
+$('dsave').addEventListener('click', async () => {
+  if (!db) { $('dok').textContent = 'Geen verbinding met de opslag'; return; }
+  const inDoc = D.inDoc[cur] || [];
+  const doc = { sec: cur, ids: [...inDoc, ...draft.ids], extra: draft.ids, caps: Object.fromEntries(draft.ids.filter(id => draft.caps[id]).map(id => [id, draft.caps[id]])), at: Date.now() };
+  try { await db.doc('photos/' + safe(cur)).set(doc); P[cur] = doc; $('dok').textContent = 'Opgeslagen'; paintPick(cur); }
+  catch (e) { $('dok').textContent = 'Opslaan mislukt: ' + (e && e.message || e); }
+});
+function paintPick(sec) {
+  const b = root && root.querySelector(`.pickbtn[data-sec="${CSS.escape(sec)}"] .st`);
+  if (b) b.textContent = P[sec] ? `keuze opgeslagen ${new Date(P[sec].at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} (${P[sec].extra.length} extra)` : '';
+}
+
+// ------------------------------------------------ start
+async function start() {
+  try {
+    const [d, html] = await Promise.all([fetch('data.json').then(r => r.json()), fetch('doc.html').then(r => r.text())]);
+    D = d;
+  for (const i of D.issues) issueOf[i.key] = i;
+    const host = $('host'); host.textContent = '';
+    root = host.attachShadow({ mode: 'open' });
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html; // our own build output (scripts/build-jaarverslag.mjs), not data from viewers
+    root.append(tpl.content);
+    const st = document.createElement('style');
+    st.textContent = `.rv{margin:5px 0 8px;display:grid;gap:5px}.rv .sb{display:flex;flex-wrap:wrap;gap:4px}.rv .sb button{font:inherit;font-size:9pt;cursor:pointer;border-radius:12px;border:1px solid #b9c4d3;background:#fff;color:#445063;padding:1px 10px;min-height:26px}.rv .sb button[aria-pressed=true]{background:#003366;border-color:#003366;color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}.rv textarea{font:inherit;font-size:16px;width:100%;min-height:40px;padding:5px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff}.rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}.rv .save{font:inherit;font-size:9pt;cursor:pointer;border:1px solid #003366;background:#003366;color:#fff;border-radius:12px;padding:2px 12px;min-height:28px}.rv .ok{font-size:8.5pt;color:#566273}.rv .ok.dirty{color:#a65300}
+.pickbtn{font:600 9.5pt 'Open Sans',Arial,sans-serif;cursor:pointer;border:1px solid #1763a6;color:#1763a6;background:#fff;border-radius:14px;padding:3px 12px;margin:2px 0 8px;min-height:30px}.pickbtn .st{color:#0b766b;font-weight:400;margin-left:6px}.jvdoc{border-radius:0}`;
+    root.prepend(st);
+    root.querySelectorAll('li[data-key]').forEach(li => { const i = issueOf[li.dataset.key]; if (i) li.append(ctl(i)); });
+    root.querySelectorAll('section.sec').forEach(s => {
+      const sec = s.dataset.id, n = (D.secs[sec] || []).length;
+      if (!n) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pickbtn'; b.dataset.sec = sec;
+      b.innerHTML = `Foto’s kiezen (${n} ontvangen, ${(D.inDoc[sec] || []).length} in het document)<span class="st"></span>`;
+      b.addEventListener('click', () => openPicker(sec, s.querySelector('h3').textContent));
+      const was = s.querySelector('.was'); (was || s.querySelector('h3')).after(b);
+    });
+    chips(); listView(); filter();
+  } catch (e) { $('host').textContent = 'Laden mislukt: ' + (e && e.message || e); return; }
+  // storage: replies and photo choices (Claude reads them back)
+  const t = setTimeout(() => { $('conn').textContent = 'Opslag reageert niet: reacties worden niet bewaard'; $('conn').classList.add('off'); }, 10000);
+  for (let k = 0; k < 50 && !window.claude?.use; k++) await new Promise(r => setTimeout(r, 100));
+  db = window.claude?.use ? await window.claude.use('db') : null;
+  if (!db) { clearTimeout(t); $('conn').textContent = 'Geen opslag in deze weergave: reacties worden niet bewaard'; $('conn').classList.add('off'); return; }
+  db.collection('replies').onSnapshot(s => {
+    clearTimeout(t); $('conn').textContent = 'Verbonden: reacties worden bewaard'; $('conn').classList.remove('off');
+    for (const d of s.docs) { const v = d.data(); if (v && v.key) { R[v.key] = v; paint(v.key); } }
+    filter();
+  }, e => { clearTimeout(t); $('conn').textContent = 'Opslag fout: ' + (e && e.message || e); $('conn').classList.add('off'); });
+  db.collection('photos').onSnapshot(s => { for (const d of s.docs) { const v = d.data(); if (v && v.sec) { P[v.sec] = v; paintPick(v.sec); } } }, () => {});
+}
+$('vdoc').addEventListener('click', () => show('doc'));
+$('vlist').addEventListener('click', () => show('list'));
+start();
+}
+</script>
+</body>
+</html>

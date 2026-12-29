@@ -58,6 +58,10 @@ for f in sorted(os.listdir(docs)):
         z = zipfile.ZipFile(os.path.join(docs, f))
         for n in sorted(x for x in z.namelist() if x.startswith('word/media/') and x.lower().endswith(EXT)):
             add({'dames': 'vrouwen'}.get(f[:-5], f[:-5]), 'Uit het document', os.path.basename(n), z.read(n), True)
+# images taken out of the PDF reports (no PDF library here: extracted once by hand into docs2026/pdf/<section>/, in page order)
+for sec in sorted(os.listdir(os.path.join(docs, 'pdf'))) if os.path.isdir(os.path.join(docs, 'pdf')) else []:
+    for f in sorted(os.listdir(os.path.join(docs, 'pdf', sec))):
+        if f.lower().endswith(EXT): add(sec, 'Uit de PDF', f, open(os.path.join(docs, 'pdf', sec, f), 'rb').read(), True)
 json.dump(rows, open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 cnt = {}
 for r in rows: cnt[r['sec'], r['doc']] = cnt.get((r['sec'], r['doc']), 0) + 1
