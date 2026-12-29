@@ -63,7 +63,7 @@
           "src": "claude"
         },
         {
-          "t": "Co-auteurs: Floris de Lange (VCC 2) en Sunny Adarsh Desai (U13-2) schreven een verslag maar staan er niet bij; Neill Lawrence en Carlijn van Koolwijk staan er wel bij, maar hun stukjes zijn er nog niet.",
+          "t": "Co-auteurs onder ‘Redactie en samenstelling’ aangevuld met de bevestigde schrijvers die ontbraken: Floris de Lange (VCC 2), Georgia Atkinson (Vrouwen), Rogier Klimbie en Sander van Wissen (U13 Groen), Sunny Adarsh Desai (U13 Oranje), Aman Gupta (U9). Ricardo Goncalves staat erin maar heeft geen verslag in de Drive: klopt dat (bijv. een stukje dat nog komt)?",
           "src": "claude"
         }
       ],
@@ -226,10 +226,6 @@
         {
           "t": "Tekst is Engels maar gebruikt twee keer ‘en’ (‘Ruchir en Rosalie’, ‘Pranav en Pragnay’).",
           "src": "claude"
-        },
-        {
-          "t": "Auteur niet vermeld in de tekst (gevraagd aan Neill Lawrence).",
-          "src": "claude"
         }
       ],
       "docs": [
@@ -337,7 +333,7 @@
         "t": "2026: U13-1, U13-2 + Dutch Lionesses friendlies.",
         "src": "claude"
       },
-      "copyBy": "Martin Oosterheert (Groen, te bevestigen) / Sunny Adarsh Desai (Oranje)",
+      "copyBy": "Martin Oosterheert, Rogier Klimbie & Sander van Wissen (Groen) / Sunny Adarsh Desai (Oranje)",
       "texts": [
         {
           "file": "u13.1",
@@ -515,7 +511,7 @@
         "t": "U9 staat niet in de Matchcentre: alleen tekst en foto's.",
         "src": "claude"
       },
-      "copyBy": "Auteur onbekend",
+      "copyBy": "Aman Gupta",
       "texts": [
         {
           "file": "u9"
@@ -701,7 +697,7 @@
       "teams": [
         "73942-3"
       ],
-      "copyBy": "VCC 4 (auteur niet vermeld)",
+      "copyBy": "Saif Ullah",
       "texts": [
         {
           "file": "vcc4"

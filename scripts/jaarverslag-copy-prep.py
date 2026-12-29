@@ -75,27 +75,37 @@ algemeen = clean(raw('Algemene_informatie_2026'))
 # the Shirtsponsor sits in a two-column layout table in the document (29 Dec version): written out as heading + line
 assert 'Shirtsponsor' in raw('Algemene_informatie_2026')
 algemeen = algemeen.replace('**Redactie en samenstelling', '**Shirtsponsor**\n\nADEPTVIEW (www.adeptview.com)\n\n**Redactie en samenstelling')
+# co-authors: the list in the document misses some confirmed authors (Harold, 29 Dec); added in the order of the report
+CO = 'Noah Croes, Ricardo Goncalves, Shujat Ali (Jinko), Saif Ullah, Stefan de Graaff, Hamilcar Knops, Martin Oosterheert, Jaco Stemmet, Mirjam Jonker, Neill Lawrence, Carlijn van Koolwijk'
+assert CO in algemeen, 'co-author list changed in the document'
+algemeen = algemeen.replace(CO, 'Noah Croes, Floris de Lange, Ricardo Goncalves, Shujat Ali (Jinko), Saif Ullah, Stefan de Graaff, Carlijn van Koolwijk, Georgia Atkinson, Hamilcar Knops, Mirjam Jonker, Martin Oosterheert, Rogier Klimbie, Sander van Wissen, Sunny Adarsh Desai, Jaco Stemmet, Aman Gupta, Neill Lawrence')
 # 'Afbeeldingen / Cover design / Reproductie' is a three-column layout in the document: written out one under the other
 algemeen = algemeen[:algemeen.index('**Afbeeldingen**')] + '**Afbeeldingen**\n\nPatrick de Leede, Diverse VCC fotografen\n\n**Cover design**\n\nMark Steffelaar\n\n**Reproductie**\n\nMike Vroom, MultiMike\n'
+
+def sign(md, name):
+    """Author line at the end of the text, before the photos that close it (authors confirmed by Harold, 29 Dec)."""
+    m = re.search(r'(\n\n\[\[img:[^\n]*\]\])+\s*$', md)
+    i = m.start() if m else len(md.rstrip())
+    return md[:i].rstrip() + '\n\n' + name + '\n' + ('\n' + md[i:].strip() + '\n' if m else '')
 
 F = {
   'algemeen': algemeen,
   'voorwoord': clean(raw('docx-voorwoord')),
   'u15a': clean(raw('docx-u15a'), tables=True),
-  'u15b': clean(raw('Jaarverslag_2026_U15_2')),
-  'u13.1': clean(raw('docx-u13')),
+  'u15b': sign(clean(raw('Jaarverslag_2026_U15_2')), 'Mirjam Jonker'),
+  'u13.1': sign(clean(raw('docx-u13')), 'Martin Oosterheert, Rogier Klimbie & Sander van Wissen'),
   'u13.2': u13b(),
-  'u11-1': clean(raw('VCC_U11_1_Season_Report_2026_Jaco')),
+  'u11-1': sign(clean(raw('VCC_U11_1_Season_Report_2026_Jaco')), 'Jaco Stemmet'),
   'u11-2': clean(raw('docx-u11-2'), tables=True),
-  'u9': clean(raw('docx-u9')),
+  'u9': sign(clean(raw('docx-u9')), 'Aman Gupta'),
   'vcc1': clean(raw('VCC1_Noah')) + '\nNoah Croes\n',
   'vcc2': clean(raw('VCC2_verslag')),
   # the Drive connector cuts the last character of this file
   'vcc3': re.sub(r'Captai\s*$', 'Captain\n', clean(raw('VCC_3'))),
-  'vcc4': vcc4(),
+  'vcc4': sign(vcc4(), 'Saif Ullah'),
   'zami': clean(raw('VCC_Jaarverslag_Zami')),
   'vrouwen': re.sub(r'^(.*?) \((Jaarverslag VCC vrouwenteam Seizoen 2026)\)\n', r'**\1**\n\n*\2*\n', clean(raw('VCC_Dames_2026'))) + '\nCarlijn van Koolwijk & Georgia Atkinson\n',
-  'u17a': clean(raw('VCC_U17_2026')),
+  'u17a': sign(clean(raw('VCC_U17_2026')), 'Neill Lawrence'),
   'int1': clean(raw('20261120_Yearbook_Mark_v1')),
   'int2': re.sub(r'\*\*(But what was it like[^*]*)\*\*?', r'\1', clean(raw('20261214_ETPL_final')).replace('*Countless', 'Countless').replace('\u2026**', '\u2026')),
 }
