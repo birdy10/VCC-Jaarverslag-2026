@@ -55,6 +55,7 @@ main.wide{display:block;max-width:none}main.wide #toc{display:none}
 .rv textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
 .rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}
 .rv .save{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:12px;padding:3px 12px;min-height:30px}
+.rv .save.saved{background:#0b766b;border-color:#0b766b}
 .rv .ok{font-size:12px;color:var(--mute)}.rv .ok.dirty{color:#a65300}
 dialog{border:0;border-radius:12px;padding:0;width:min(960px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(0,20,40,.55)}
@@ -129,8 +130,15 @@ function ctl(i) {
   el.querySelector('.fx').addEventListener('click', () => save(i, { fix: !(R[i.key] && R[i.key].fix), reply: ta.value.trim() }));
   el.querySelector('.rp').addEventListener('click', () => { el.classList.add('open'); el.querySelector('textarea').focus(); });
   const ta = el.querySelector('textarea');
-  ta.addEventListener('input', () => { const ok = el.querySelector('.ok'); ok.textContent = 'niet opgeslagen'; ok.classList.add('dirty'); });
-  el.querySelector('.save').addEventListener('click', () => save(i, { reply: ta.value.trim() }));
+  ta.addEventListener('input', () => { const ok = el.querySelector('.ok'); ok.textContent = 'niet opgeslagen'; ok.classList.add('dirty'); const sv = el.querySelector('.save'); sv.textContent = 'Reactie opslaan'; sv.classList.remove('saved'); });
+  el.querySelector('.save').addEventListener('click', async e => {
+    const sv = e.currentTarget;
+    sv.disabled = true; sv.classList.remove('saved'); sv.textContent = 'Opslaan…';
+    const [good] = await Promise.all([save(i, { reply: ta.value.trim() }), new Promise(r => setTimeout(r, 400))]);
+    sv.disabled = false;
+    if (good) paint(i.key, el);
+    else { sv.textContent = 'Niet opgeslagen, probeer opnieuw'; const ok = el.querySelector('.ok'); ok.textContent = 'opslaan mislukt'; ok.classList.add('dirty'); }
+  });
   el.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
     const cur = statusOf(i.key), s = b.dataset.s;
     save(i, { status: cur === s ? 'open' : s, reply: ta.value.trim() });
@@ -147,19 +155,23 @@ function paint(k, only) {
     const ta = el.querySelector('textarea'), ok = el.querySelector('.ok');
     if (document.activeElement !== ta && !ok.classList.contains('dirty')) ta.value = r.reply || '';
     if (r.reply) el.classList.add('open');
+    const sv = el.querySelector('.save');
+    if (!sv.disabled) { const kept = !!r.reply && !ok.classList.contains('dirty'); sv.textContent = kept ? 'Opgeslagen ✓' : 'Reactie opslaan'; sv.classList.toggle('saved', kept); }
     if (!ok.classList.contains('dirty')) ok.textContent = r.at ? `opgeslagen ${new Date(r.at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
   }
 }
 async function save(i, patch) {
   const prev = R[i.key] || {};
   const next = { key: i.key, sec: i.sec, secName: i.secName, kind: i.kind, text: i.text, src: i.src, status: patch.status ?? prev.status ?? statusOf(i.key), reply: patch.reply ?? prev.reply ?? '', fix: patch.fix ?? prev.fix ?? false, at: Date.now() };
-  if (!db) { say('Opslaan werkt niet: deze weergave heeft geen verbinding met de opslag. Open de pagina via claude.ai (ingelogd).'); return; }
+  if (!db) { say('Opslaan werkt niet: deze weergave heeft geen verbinding met de opslag. Open de pagina via claude.ai (ingelogd).'); return false; }
   try {
     await db.doc('replies/' + safe(i.key)).set(next);
     R[i.key] = next;
-    (ctls[i.key] || []).forEach(el => el.querySelector('.ok').classList.remove('dirty'));
-    paint(i.key); filter();
-  } catch (e) { say('Opslaan mislukt: ' + (e && e.message || e)); }
+    // text typed while saving stays marked as not saved
+    (ctls[i.key] || []).forEach(el => { if (el.querySelector('textarea').value.trim() === next.reply) el.querySelector('.ok').classList.remove('dirty'); });
+    say(''); paint(i.key); filter();
+    return true;
+  } catch (e) { say('Opslaan mislukt: ' + (e && e.message || e)); return false; }
 }
 
 function filter() {
@@ -310,7 +322,7 @@ async function start() {
     tpl.innerHTML = html; // our own build output (scripts/build-jaarverslag.mjs), not data from viewers
     root.append(tpl.content);
     const st = document.createElement('style');
-    st.textContent = `.rv{margin:5px 0 8px;display:grid;gap:5px}.rv .sb{display:flex;flex-wrap:wrap;gap:4px}.rv .sb button{font:inherit;font-size:9pt;cursor:pointer;border-radius:12px;border:1px solid #b9c4d3;background:#fff;color:#445063;padding:1px 10px;min-height:26px}.rv .sb button[aria-pressed=true]{background:#003366;border-color:#003366;color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}.rv .sb .fx{border-color:#0b766b;color:#0b766b;font-weight:600}.rv .sb .fx[aria-pressed=true]{background:#0b766b;color:#fff}.rv textarea{font:inherit;font-size:16px;width:100%;min-height:40px;padding:5px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff}.rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}.rv .save{font:inherit;font-size:9pt;cursor:pointer;border:1px solid #003366;background:#003366;color:#fff;border-radius:12px;padding:2px 12px;min-height:28px}.rv .ok{font-size:8.5pt;color:#566273}.rv .ok.dirty{color:#a65300}
+    st.textContent = `.rv{margin:5px 0 8px;display:grid;gap:5px}.rv .sb{display:flex;flex-wrap:wrap;gap:4px}.rv .sb button{font:inherit;font-size:9pt;cursor:pointer;border-radius:12px;border:1px solid #b9c4d3;background:#fff;color:#445063;padding:1px 10px;min-height:26px}.rv .sb button[aria-pressed=true]{background:#003366;border-color:#003366;color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}.rv .sb .fx{border-color:#0b766b;color:#0b766b;font-weight:600}.rv .sb .fx[aria-pressed=true]{background:#0b766b;color:#fff}.rv textarea{font:inherit;font-size:16px;width:100%;min-height:40px;padding:5px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff}.rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}.rv .save{font:inherit;font-size:9pt;cursor:pointer;border:1px solid #003366;background:#003366;color:#fff;border-radius:12px;padding:2px 12px;min-height:28px}.rv .save.saved{background:#0b766b;border-color:#0b766b}.rv .ok{font-size:8.5pt;color:#566273}.rv .ok.dirty{color:#a65300}
 .pickbtn{font:600 9.5pt 'Open Sans',Arial,sans-serif;cursor:pointer;border:1px solid #1763a6;color:#1763a6;background:#fff;border-radius:14px;padding:3px 12px;margin:2px 0 8px;min-height:30px}.pickbtn .st{color:#0b766b;font-weight:400;margin-left:6px}.jvdoc{border-radius:0}`;
     root.prepend(st);
     root.querySelectorAll('li[data-key]').forEach(li => { const i = issueOf[li.dataset.key]; if (i) li.append(ctl(i)); });
