@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Open Sans',Arial,sans-serif;overflow-x:clip}
 header{background:var(--navy);color:#fff;padding:18px 16px 14px}
-header .in,main,.bar .in{max-width:1000px;margin:0 auto}
+header .in,.bar .in{max-width:1240px;margin:0 auto}
 h1{font:800 clamp(26px,4vw,38px)/1.05 Montserrat,Arial,sans-serif;margin:0}
 h1 b{background:#fff;color:var(--red);padding:0 6px}
 header p{margin:8px 0 0;font-size:15px;opacity:.92;max-width:70ch}
@@ -28,7 +28,18 @@ select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--line);
 .view{margin-left:auto;display:flex;gap:4px}
 .a-kopij{--c:#CC0000}.a-foto{--c:#1763a6}.a-tabel{--c:#0b766b}.a-controle{--c:#a65300}.a-besluit{--c:#6b3fa0}.a-opmerking{--c:#566273}
 .s-mail{--c:#1763a6}.s-doc{--c:#0b766b}.s-schema{--c:#6b3fa0}.s-claude{--c:#a65300}.s-auto{--c:#445063}
-main{padding:14px 16px 60px}
+main{padding:14px 16px 60px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;max-width:1240px;margin:0 auto}
+main.wide{display:block;max-width:none}main.wide #toc{display:none}
+#toc{position:sticky;top:var(--bh,110px);align-self:start;max-height:calc(100vh - var(--bh,110px) - 10px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 6px;font-size:13.5px}
+#toc h2{font:700 14px Montserrat,Arial,sans-serif;color:var(--navy);margin:2px 8px 6px}
+#toc .tp{font-weight:700;color:var(--navy);margin:8px 8px 2px;font-size:12.5px}
+#toc button{display:flex;gap:6px;width:100%;text-align:left;font:inherit;border:0;background:none;color:var(--ink);padding:4px 8px;border-radius:6px;cursor:pointer;min-height:30px;align-items:center}
+#toc button:hover,#toc button.cur{background:#eef3f9}#toc button span{flex:1}
+#toc i{font-style:normal;font-size:11.5px;border-radius:9px;padding:0 6px;background:#CC0000;color:#fff}#toc i.z{background:#0b766b}
+#list{width:80%;margin:0 auto}
+#imp{margin-top:10px;font-size:14px}#imp summary{cursor:pointer}#imp textarea{width:100%;min-height:70px;font:13px monospace;margin:6px 0;border-radius:6px;border:0;padding:6px}
+#imp button{font:inherit;cursor:pointer;border-radius:14px;border:1px solid #fff;background:#fff;color:var(--navy);padding:3px 12px;font-weight:600}
+@media(max-width:900px){main{display:block}#toc{display:none}#list{width:100%}}
 #msg{background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:14px}
 #list{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
 #list table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -40,7 +51,7 @@ main{padding:14px 16px 60px}
 .rv{margin:5px 0 8px;display:grid;gap:5px}
 .rv .sb{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .rv .sb button{font:inherit;font-size:13px;cursor:pointer;border-radius:12px;border:1px solid #b9c4d3;background:#fff;color:#445063;padding:2px 10px;min-height:28px}
-.rv .sb button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}
+.rv .sb button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}.rv .sb .fx{border-color:#0b766b;color:#0b766b;font-weight:600}.rv .sb .fx[aria-pressed=true]{background:#0b766b;color:#fff}
 .rv textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff;color:var(--ink)}
 .rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}
 .rv .save{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:12px;padding:3px 12px;min-height:30px}
@@ -73,18 +84,20 @@ dialog::backdrop{background:rgba(0,20,40,.55)}
   <h1>JAARVERSLAG <b>2026</b> · review</h1>
   <p>Het hele concept met alle open punten. Onder elk punt: Klaar / Later / Negeren en een reactie aan Claude. Per onderdeel kies je de foto’s. Claude leest alles hier terug en voert het door.</p>
   <span id="conn">Verbinden met de opslag…</span>
+  <details id="imp"><summary>Markeringen en notities van de website overnemen</summary>
+    <p>Klik op de website (Jaarverslag-tab) op <b>Kopieer markeringen</b>, plak het hier en klik Overnemen. Statussen en notities komen dan hierheen; een notitie wordt een reactie aan Claude.</p>
+    <textarea id="impt" aria-label="Geplakte markeringen"></textarea><button type="button" id="impb">Overnemen</button> <span id="impm"></span></details>
 </div></header>
 <div class="bar"><div class="in">
   <div class="g" id="fk"><span class="lb">Soort:</span></div>
   <div class="g" id="fs"><span class="lb">Bron:</span></div>
-  <div class="g"><label class="lb" for="fst">Status:</label><select id="fst"><option value="">alle</option><option value="open">open</option><option value="done">klaar</option><option value="later">later</option><option value="ignore">negeren</option><option value="reply">met reactie</option></select>
-  <span class="lb" id="cnt"></span></div>
+  <div class="g" id="fst"><span class="lb">Status:</span></div>
+  <span class="lb" id="cnt"></span>
   <div class="view"><button class="chip" id="vdoc" aria-pressed="true">Document</button><button class="chip" id="vlist" aria-pressed="false">Lijst van alle punten</button></div>
 </div></div>
-<main>
-  <p id="msg" hidden></p>
-  <div id="host">Document laden…</div>
-  <div id="list" hidden></div>
+<main id="main">
+  <nav id="toc" aria-label="Inhoud"><h2>Inhoud</h2><div id="tocl"></div></nav>
+  <div><p id="msg" hidden></p><div id="host">Document laden…</div><div id="list" hidden></div></div>
 </main>
 <dialog id="dlg" aria-labelledby="dt">
   <div class="dh"><h2 id="dt">Foto’s</h2><span id="dok" class="dn" style="color:#fff;padding:0"></span><button id="dsave">Opslaan</button><button class="x" id="dclose" aria-label="Sluiten">Sluiten</button></div>
@@ -98,7 +111,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ST = { done: 'Klaar', later: 'Later', ignore: 'Negeren' };
 const KIND = { kopij: 'Kopij', foto: 'Foto’s', tabel: 'Tabellen', controle: 'Controleren', besluit: 'Te beslissen', opmerking: 'Opmerking' };
 const safe = k => k.replace(/[^A-Za-z0-9_-]/g, '_');
-let D = null, db = null, root = null;
+let D = null, db = null, root = null, FST = '';
 const R = {};        // key -> saved reply doc {status, reply, at}
 const P = {};        // sec -> saved photo choice {ids, caps, at}
 const ctls = {};     // key -> [control elements]
@@ -110,9 +123,10 @@ const statusOf = k => (R[k] && R[k].status) || (issueOf[k] && issueOf[k].def) ||
 function ctl(i) {
   const el = document.createElement('div');
   el.className = 'rv'; el.dataset.key = i.key;
-  el.innerHTML = `<div class="sb">${Object.entries(ST).map(([s, l]) => `<button type="button" data-s="${s}">${l}</button>`).join('')}<button type="button" class="rp">Reageren</button><span class="ok"></span></div>`
+  el.innerHTML = `<div class="sb">${Object.entries(ST).map(([s, l]) => `<button type="button" data-s="${s}">${l}</button>`).join('')}<button type="button" class="fx" title="Claude voert dit punt uit zoals hij het voorstelt">Ja, Claude: los dit op</button><button type="button" class="rp">Reageren</button><span class="ok"></span></div>`
     + `<textarea rows="1" aria-label="Reactie aan Claude op dit punt" placeholder="Reactie aan Claude (wat moet er gebeuren?)"></textarea>`
     + `<div class="row"><button type="button" class="save">Reactie opslaan</button></div>`;
+  el.querySelector('.fx').addEventListener('click', () => save(i, { fix: !(R[i.key] && R[i.key].fix), reply: ta.value.trim() }));
   el.querySelector('.rp').addEventListener('click', () => { el.classList.add('open'); el.querySelector('textarea').focus(); });
   const ta = el.querySelector('textarea');
   ta.addEventListener('input', () => { const ok = el.querySelector('.ok'); ok.textContent = 'niet opgeslagen'; ok.classList.add('dirty'); });
@@ -129,6 +143,7 @@ function paint(k, only) {
   const r = R[k] || {}, s = statusOf(k);
   for (const el of only ? [only] : ctls[k] || []) {
     el.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+    const fx = el.querySelector('.fx'); fx.setAttribute('aria-pressed', String(!!r.fix)); fx.textContent = r.fix ? 'Claude lost dit op ✓' : 'Ja, Claude: los dit op';
     const ta = el.querySelector('textarea'), ok = el.querySelector('.ok');
     if (document.activeElement !== ta && !ok.classList.contains('dirty')) ta.value = r.reply || '';
     if (r.reply) el.classList.add('open');
@@ -137,7 +152,7 @@ function paint(k, only) {
 }
 async function save(i, patch) {
   const prev = R[i.key] || {};
-  const next = { key: i.key, sec: i.sec, secName: i.secName, kind: i.kind, text: i.text, src: i.src, status: patch.status ?? prev.status ?? statusOf(i.key), reply: patch.reply ?? prev.reply ?? '', at: Date.now() };
+  const next = { key: i.key, sec: i.sec, secName: i.secName, kind: i.kind, text: i.text, src: i.src, status: patch.status ?? prev.status ?? statusOf(i.key), reply: patch.reply ?? prev.reply ?? '', fix: patch.fix ?? prev.fix ?? false, at: Date.now() };
   if (!db) { say('Opslaan werkt niet: deze weergave heeft geen verbinding met de opslag. Open de pagina via claude.ai (ingelogd).'); return; }
   try {
     await db.doc('replies/' + safe(i.key)).set(next);
@@ -148,12 +163,13 @@ async function save(i, patch) {
 }
 
 function filter() {
-  const fst = $('fst').value;
+  const fst = FST;
   let n = 0;
   const vis = i => {
     const s = statusOf(i.key);
     if (off.has('k:' + i.kind) || off.has('s:' + i.src)) return false;
     if (fst === 'reply') return !!(R[i.key] && R[i.key].reply);
+    if (fst === 'fix') return !!(R[i.key] && R[i.key].fix);
     return !fst || s === fst;
   };
   if (root) {
@@ -161,8 +177,9 @@ function filter() {
     root.querySelectorAll('aside.gap').forEach(a => { a.hidden = !a.querySelector('li[data-key]:not([hidden])'); });
   }
   document.querySelectorAll('#list tr[data-key]').forEach(tr => { tr.hidden = !vis(issueOf[tr.dataset.key]); });
-  const replied = D.issues.filter(i => R[i.key] && R[i.key].reply).length, open = D.issues.filter(i => statusOf(i.key) === 'open').length;
-  $('cnt').textContent = `${n} getoond · ${open} open · ${replied} met reactie`;
+  const replied = D.issues.filter(i => R[i.key] && R[i.key].reply).length, open = D.issues.filter(i => statusOf(i.key) === 'open').length, fx = D.issues.filter(i => R[i.key] && R[i.key].fix).length;
+  $('cnt').textContent = `${n} getoond · ${open} open · ${replied} met reactie · ${fx} voor Claude`;
+  toc();
 }
 
 function chips() {
@@ -177,12 +194,17 @@ function chips() {
   });
   mk('fk', 'k', k, v => KIND[v] || v, 'a-');
   mk('fs', 's', s, v => D.src[v] || v, 's-');
-  $('fst').addEventListener('change', filter);
+  for (const [v, l] of [['', 'alle'], ['open', 'open'], ['done', 'klaar'], ['later', 'later'], ['ignore', 'negeren'], ['reply', 'met reactie'], ['fix', 'voor Claude']]) {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.dataset.v = v; b.textContent = l; b.setAttribute('aria-pressed', String(v === FST));
+    b.addEventListener('click', () => { FST = v; $('fst').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === FST))); filter(); });
+    $('fst').append(b);
+  }
 }
 
 function listView() {
   const box = $('list');
-  box.innerHTML = `<table><thead><tr><th>Onderdeel</th><th>Soort</th><th>Punt</th><th>Bron</th><th style="min-width:240px">Status en reactie</th></tr></thead><tbody></tbody></table>`;
+  box.innerHTML = `<table><thead><tr><th>Onderdeel</th><th>Soort</th><th>Punt</th><th>Bron</th><th style="min-width:380px">Status en reactie</th></tr></thead><tbody></tbody></table>`;
   const tb = box.querySelector('tbody');
   for (const i of D.issues) {
     const tr = document.createElement('tr');
@@ -196,7 +218,7 @@ function listView() {
   }
 }
 function show(v) {
-  $('host').hidden = v !== 'doc'; $('list').hidden = v !== 'list';
+  $('host').hidden = v !== 'doc'; $('list').hidden = v !== 'list'; $('main').classList.toggle('wide', v === 'list');
   $('vdoc').setAttribute('aria-pressed', String(v === 'doc')); $('vlist').setAttribute('aria-pressed', String(v === 'list'));
 }
 
@@ -240,6 +262,42 @@ function paintPick(sec) {
   if (b) b.textContent = P[sec] ? `keuze opgeslagen ${new Date(P[sec].at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} (${P[sec].extra.length} extra)` : '';
 }
 
+// ------------------------------------------------ index at the side: parts and sections, with the open points per section
+function toc() {
+  if (!root) return;
+  const l = $('tocl');
+  if (!l.dataset.built) {
+    l.dataset.built = '1';
+    let h = '';
+    root.querySelectorAll('.part, section.sec, .end').forEach(el => {
+      if (el.classList.contains('part')) h += `<p class="tp">${esc(el.querySelector('h2').textContent)}</p>`;
+      else if (el.classList.contains('end')) h += `<button type="button" data-go="e-end"><span>Wat ontbreekt nog</span></button>`;
+      else h += `<button type="button" data-go="${esc(el.querySelector('h3').id)}" data-sec="${esc(el.dataset.id)}"><span>${esc(el.querySelector('h3').textContent)}</span><i></i></button>`;
+    });
+    l.innerHTML = h;
+    l.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; show('doc'); const t = root.getElementById(b.dataset.go); if (t) t.scrollIntoView({ block: 'start' }); });
+  }
+  l.querySelectorAll('[data-sec]').forEach(b => {
+    const n = D.issues.filter(i => i.sec === b.dataset.sec && statusOf(i.key) === 'open').length, i = b.querySelector('i');
+    i.textContent = n || '✓'; i.className = n ? '' : 'z'; i.title = n ? `${n} open` : 'niets open';
+  });
+}
+// ------------------------------------------------ marks and notes copied from the website (localStorage there)
+$('impb').addEventListener('click', async () => {
+  let j;
+  try { j = JSON.parse($('impt').value); } catch { $('impm').textContent = 'Dat is geen geldige kopie.'; return; }
+  if (!db) { $('impm').textContent = 'Geen verbinding met de opslag.'; return; }
+  const keys = new Set([...Object.keys(j.st || {}), ...Object.keys(j.notes || {})]);
+  let n = 0, miss = 0;
+  for (const k of keys) {
+    const i = issueOf[k];
+    if (!i) { miss++; continue; }
+    const prev = R[k] || {}, note = (j.notes || {})[k];
+    await save(i, { status: (j.st || {})[k] || prev.status || statusOf(k), reply: note ? (prev.reply && !prev.reply.includes(note) ? prev.reply + '\n' + note : note) : (prev.reply || '') });
+    n++;
+  }
+  $('impm').textContent = `${n} punten overgenomen${miss ? `; ${miss} horen bij een oudere versie van een punt (tekst gewijzigd) en zijn overgeslagen` : ''}.`;
+});
 // ------------------------------------------------ start
 async function start() {
   try {
@@ -252,7 +310,7 @@ async function start() {
     tpl.innerHTML = html; // our own build output (scripts/build-jaarverslag.mjs), not data from viewers
     root.append(tpl.content);
     const st = document.createElement('style');
-    st.textContent = `.rv{margin:5px 0 8px;display:grid;gap:5px}.rv .sb{display:flex;flex-wrap:wrap;gap:4px}.rv .sb button{font:inherit;font-size:9pt;cursor:pointer;border-radius:12px;border:1px solid #b9c4d3;background:#fff;color:#445063;padding:1px 10px;min-height:26px}.rv .sb button[aria-pressed=true]{background:#003366;border-color:#003366;color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}.rv textarea{font:inherit;font-size:16px;width:100%;min-height:40px;padding:5px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff}.rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}.rv .save{font:inherit;font-size:9pt;cursor:pointer;border:1px solid #003366;background:#003366;color:#fff;border-radius:12px;padding:2px 12px;min-height:28px}.rv .ok{font-size:8.5pt;color:#566273}.rv .ok.dirty{color:#a65300}
+    st.textContent = `.rv{margin:5px 0 8px;display:grid;gap:5px}.rv .sb{display:flex;flex-wrap:wrap;gap:4px}.rv .sb button{font:inherit;font-size:9pt;cursor:pointer;border-radius:12px;border:1px solid #b9c4d3;background:#fff;color:#445063;padding:1px 10px;min-height:26px}.rv .sb button[aria-pressed=true]{background:#003366;border-color:#003366;color:#fff}.rv .sb .rp{border-style:dashed;color:#1763a6;border-color:#1763a6}.rv .sb .fx{border-color:#0b766b;color:#0b766b;font-weight:600}.rv .sb .fx[aria-pressed=true]{background:#0b766b;color:#fff}.rv textarea{font:inherit;font-size:16px;width:100%;min-height:40px;padding:5px 8px;border:1px solid #b9c4d3;border-radius:6px;resize:vertical;background:#fff}.rv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rv:not(.open) textarea,.rv:not(.open) .row{display:none}.rv.open .rp{display:none}.rv .save{font:inherit;font-size:9pt;cursor:pointer;border:1px solid #003366;background:#003366;color:#fff;border-radius:12px;padding:2px 12px;min-height:28px}.rv .ok{font-size:8.5pt;color:#566273}.rv .ok.dirty{color:#a65300}
 .pickbtn{font:600 9.5pt 'Open Sans',Arial,sans-serif;cursor:pointer;border:1px solid #1763a6;color:#1763a6;background:#fff;border-radius:14px;padding:3px 12px;margin:2px 0 8px;min-height:30px}.pickbtn .st{color:#0b766b;font-weight:400;margin-left:6px}.jvdoc{border-radius:0}`;
     root.prepend(st);
     root.querySelectorAll('li[data-key]').forEach(li => { const i = issueOf[li.dataset.key]; if (i) li.append(ctl(i)); });
@@ -266,6 +324,8 @@ async function start() {
       const was = s.querySelector('.was'); (was || s.querySelector('h3')).after(b);
     });
     chips(); listView(); filter();
+    const setBh = () => document.documentElement.style.setProperty('--bh', (document.querySelector('.bar').offsetHeight + 12) + 'px');
+    setBh(); addEventListener('resize', setBh);
   } catch (e) { $('host').textContent = 'Laden mislukt: ' + (e && e.message || e); return; }
   // storage: replies and photo choices (Claude reads them back)
   const t = setTimeout(() => { $('conn').textContent = 'Opslag reageert niet: reacties worden niet bewaard'; $('conn').classList.add('off'); }, 10000);

@@ -4494,7 +4494,7 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
     const chip = (f, label, cls) => `<button type="button" class="${cls || ''}" data-f="${f}">${esc(label)} <span></span></button>`;
     bar.innerHTML = `<div role="group" aria-label="Soort"><span class="lb">Toon:</span>${order.map(k => chip('k:' + k, kinds.get(k), 'a-' + k)).join('')}</div>`
       + `<div role="group" aria-label="Status"><span class="lb">Status:</span>${Object.keys(ST).map(s => chip('s:' + s, ST[s])).join('')}</div>`
-      + `<div><button type="button" class="lv" data-list aria-controls="alist">Lijst van alle punten</button><button type="button" class="lv" data-reset>Alles tonen</button></div>`
+      + `<div><button type="button" class="lv" data-list aria-controls="alist">Lijst van alle punten</button><button type="button" class="lv" data-reset>Alles tonen</button><button type="button" class="lv" data-export title="Kopieert je statussen en notities, om te plakken in de reviewpagina van Claude">Kopieer markeringen</button></div>`
       + `<p class="anone" role="status" hidden>Er is niets zichtbaar: alle soorten of alle statussen staan uit. Klik op een knop om die weer aan te zetten, of op Alles tonen.</p>`;
     root.querySelector('.banner').after(bar);
     const list = document.createElement('div');
@@ -4559,8 +4559,14 @@ table.sortable th.desc::after { content: ' \25BC'; font-size: 9px; }
       place();
     };
     root.addEventListener('click', e => {
-      const b = e.target.closest('[data-f], [data-set], [data-note], [data-list], [data-reset], [data-go], [data-nsave], [data-ncancel]');
+      const b = e.target.closest('[data-f], [data-set], [data-note], [data-list], [data-reset], [data-go], [data-nsave], [data-ncancel], [data-export]');
       if (!b) return;
+      if (b.dataset.export !== undefined) {
+        const txt = JSON.stringify({ season: D.season, st, notes });
+        const done = ok => { b.textContent = ok ? 'Gekopieerd: plak het in de reviewpagina' : 'Kopiëren lukte niet: selecteer de tekst hieronder'; if (!ok) { const t = document.createElement('textarea'); t.value = txt; t.rows = 3; t.style.width = '100%'; bar.append(t); t.select(); } };
+        (navigator.clipboard ? navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)) : done(false));
+        return;
+      }
       if (b.dataset.go !== undefined) {
         const x = lis.find(y => y.key === b.dataset.go);
         if (x) { x.li.scrollIntoView({ behavior: 'smooth', block: 'center' }); x.li.classList.add('flash'); setTimeout(() => x.li.classList.remove('flash'), 1600); }

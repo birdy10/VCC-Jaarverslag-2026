@@ -31,30 +31,35 @@ section{padding:14px 20px 4px}h2{font:700 16px Montserrat,Arial;color:#003366;ma
 .m{padding:6px 8px;font-size:12px;color:#566273;display:flex;gap:6px;align-items:center}.m span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m button{color:#003366;border-color:#b9c4d3;padding:1px 7px}.low{color:#a65300;font-weight:600}
 .c input{margin:0 8px 8px;padding:5px 7px;border:1px solid #b9c4d3;border-radius:5px;font:inherit;font-size:13px}
+nav{position:sticky;top:46px;z-index:2;background:#fff;border-bottom:1px solid #d5dce6;padding:8px 20px;display:grid;gap:6px}nav div{display:flex;flex-wrap:wrap;gap:5px}
+nav button{color:#003366;border-color:#b9c4d3;border-radius:14px;padding:3px 11px;font-size:13px}nav button[aria-pressed=true]{background:#003366;border-color:#003366;color:#fff}
+.doc{position:absolute;bottom:6px;left:6px;background:#0b766b;color:#fff;border-radius:9px;padding:0 7px;font-size:12px}
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}dialog img{max-width:96vw;max-height:94vh;display:block}dialog::backdrop{background:#000c}[hidden]{display:none!important}
-</style></head><body><header><h1>Jaarverslag ${YEAR}: choose photos</h1><select id="sec" aria-label="Section"></select><select id="show" aria-label="Show"><option value="all">All photos</option><option value="on">Chosen</option><option value="off">Not chosen</option></select>
-<span id="cnt"></span><span class="sp"></span><span id="msg" role="status"></span><button id="build">Put in the report</button><a href="/report/index.html" target="_blank">Open report</a><button class="main" id="pub" title="Chosen photos + print proof on the public page (git push)">Publish on the page</button></header><main></main><dialog><img alt=""></dialog>
+</style></head><body><header><h1>Jaarverslag ${YEAR}: choose photos</h1><span id="cnt"></span><span class="sp"></span><span id="msg" role="status"></span><button id="build">Put in the report</button><a href="/report/index.html" target="_blank">Open report</a><button class="main" id="pub" title="Chosen photos + print proof on the public page (git push)">Publish on the page</button></header><nav id="chips"><div id="secs" role="group" aria-label="Section"></div><div id="shows" role="group" aria-label="Show"></div></nav><main></main><dialog><img alt=""></dialog>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const $=s=>document.querySelector(s);
-let D,sel;const msg=t=>$('#msg').textContent=t;
+let D,sel,SEC='all',SHOW='all';const msg=t=>$('#msg').textContent=t;
 let timer,saving=Promise.resolve();
 function save(){msg('Saving...');clearTimeout(timer);timer=setTimeout(flush,300)}
 function flush(){clearTimeout(timer);const body=JSON.stringify(sel);return saving=saving.catch(()=>{}).then(async()=>{const r=await fetch('/save',{method:'POST',headers:{'content-type':'application/json'},body});if(!r.ok){msg('NOT saved: '+await r.text());throw new Error('save')}msg('Saved')})}
 const mine=s=>sel[s]||(sel[s]=[]);
-function paint(){let tot=0;D.photos.forEach(p=>{const l=mine(p.sec),i=l.findIndex(x=>x.id===p.id),c=document.getElementById(p.id),on=i>=0;tot+=on;c.classList.toggle('on',on);c.querySelector('.im').setAttribute('aria-pressed',on);c.querySelector('.n').hidden=!on;c.querySelector('.n').textContent=i+1;c.querySelector('input').hidden=!on;
- const v=$('#show').value;c.hidden=(v==='on'&&!on)||(v==='off'&&on)});
- document.querySelectorAll('section').forEach(s=>{s.hidden=$('#sec').value!=='all'&&$('#sec').value!==s.dataset.s;s.querySelector('h2 small').textContent=mine(s.dataset.s).length+' of '+s.querySelectorAll('.c').length+' chosen'});
- $('#cnt').textContent=tot+' of '+D.photos.length+' chosen'}
-fetch('/data').then(r=>r.json()).then(d=>{D=d;sel=d.selection;const secs=d.sections.filter(s=>d.photos.some(p=>p.sec===s.id));
- $('#sec').innerHTML='<option value="all">All sections</option>'+secs.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
+function paint(){let tot=0;D.photos.forEach(p=>{const l=mine(p.sec),i=l.findIndex(x=>x.id===p.id),c=document.getElementById(p.id),on=i>=0;if(!c)return;tot+=on;c.classList.toggle('on',on);c.querySelector('.im').setAttribute('aria-pressed',on);c.querySelector('.n').hidden=!on;c.querySelector('.n').textContent=i+1;c.querySelector('input').hidden=!on;
+ const v=SHOW;c.hidden=(v==='on'&&!on)||(v==='off'&&on)});
+ document.querySelectorAll('section').forEach(s=>{s.hidden=SEC!=='all'&&SEC!==s.dataset.s;s.querySelector('h2 small').textContent=mine(s.dataset.s).length+' of '+s.querySelectorAll('.c').length+' chosen'});
+ $('#cnt').textContent=tot+' of '+D.photos.length+' chosen';
+ document.querySelectorAll('#secs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SEC)));document.querySelectorAll('#shows button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SHOW)))}
+fetch('/data').then(r=>r.json()).then(d=>{D=d;sel=d.selection;const secs=[{id:'cover',name:'Omslag'},...d.sections].filter(s=>d.photos.some(p=>p.sec===s.id));
+ $('#secs').innerHTML='<button type="button" data-v="all">All sections</button>'+secs.map(s=>'<button type="button" data-v="'+s.id+'">'+esc(s.name)+' <small>'+d.photos.filter(p=>p.sec===s.id).length+'</small></button>').join('');
+ $('#shows').innerHTML=[['all','All photos'],['on','Chosen'],['off','Not chosen']].map(([v,l])=>'<button type="button" data-v="'+v+'">'+l+'</button>').join('');
  $('main').innerHTML=secs.map(s=>{const ps=d.photos.filter(p=>p.sec===s.id),gs=[...new Set(ps.map(p=>p.group))];
   return '<section data-s="'+s.id+'"><h2>'+esc(s.name)+' <small></small></h2>'+gs.map(g=>'<h3>'+esc(g)+'</h3><div class="grid">'+ps.filter(p=>p.group===g).map(p=>{const cap=(mine(p.sec).find(x=>x.id===p.id)||{}).cap||'';const low=Math.max(p.w,p.h)<1200;
-   return '<div class="c" id="'+p.id+'"><button class="im" title="Choose / remove"><img loading="lazy" src="/img/thumb/'+p.id+'.jpg" alt="'+esc(p.name)+'"><b class="n"></b></button><div class="m"><span title="'+esc(p.name)+'">'+esc(p.name)+'</span><i class="'+(low?'low':'')+'" title="'+(low?'Small: print no wider than about '+Math.round(p.w/300*2.54)+' cm':'')+'">'+p.w+'x'+p.h+'</i><button data-z>Zoom</button></div><input placeholder="Caption" aria-label="Caption" value="'+esc(cap)+'"></div>'}).join('')+'</div>').join('')+'</section>'}).join('');const h=decodeURIComponent(location.hash.slice(1));if(secs.some(s=>s.id===h))$('#sec').value=h;paint()}).catch(e=>msg(e.message));
-addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if([...$('#sec').options].some(o=>o.value===h)){$('#sec').value=h;paint()}});
+   return '<div class="c" id="'+p.id+'"><button class="im" title="Choose / remove"><img loading="lazy" src="/img/thumb/'+p.id+'.jpg" alt="'+esc(p.name)+'"><b class="n"></b>'+((d.inDoc[p.sec]||[]).includes(p.id)?'<b class="doc">In the document</b>':'')+'</button><div class="m"><span title="'+esc(p.name)+'">'+esc(p.name)+'</span><i class="'+(low?'low':'')+'" title="'+(low?'Small: print no wider than about '+Math.round(p.w/300*2.54)+' cm':'')+'">'+p.w+'x'+p.h+'</i><button data-z>Zoom</button></div><input placeholder="Caption" aria-label="Caption" value="'+esc(cap)+'"></div>'}).join('')+'</div>').join('')+'</section>'}).join('');const h=decodeURIComponent(location.hash.slice(1));if(secs.some(s=>s.id===h))SEC=h;paint()}).catch(e=>msg(e.message));
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(document.querySelector('#secs [data-v="'+CSS.escape(h)+'"]')){SEC=h;paint()}});
+$('#chips').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;if(b.parentNode.id==='secs'){SEC=b.dataset.v;history.replaceState(null,'',SEC==='all'?'#':'#'+SEC)}else SHOW=b.dataset.v;paint();scrollTo(0,0)};
 $('main').onclick=e=>{const c=e.target.closest('.c');if(!c)return;if(e.target.closest('[data-z]')){$('dialog img').src='/img/web/'+c.id+'.jpg';return $('dialog').showModal()}
  if(!e.target.closest('.im'))return;const l=mine(c.closest('section').dataset.s),i=l.findIndex(x=>x.id===c.id);if(i>=0)l.splice(i,1);else l.push({id:c.id,cap:c.querySelector('input').value});paint();save()};
 $('main').oninput=e=>{const c=e.target.closest('.c');if(!c)return;const x=mine(c.closest('section').dataset.s).find(x=>x.id===c.id);if(x){x.cap=e.target.value;save()}};
-$('dialog').onclick=()=>$('dialog').close();$('#sec').onchange=$('#show').onchange=paint;
+$('dialog').onclick=()=>$('dialog').close();
 $('#pub').onclick=async e=>{const b=e.target;if(!confirm('Publish the chosen photos and the print proof on the public page? (git push)'))return;b.disabled=true;try{await flush();msg('Publishing (about a minute)...');const r=await fetch('/publish',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const t=await r.text();msg(r.ok?'Published: live in about two minutes':'Publish failed: '+t.slice(0,300))}catch(x){}b.disabled=false};
 $('#build').onclick=async e=>{const b=e.target;b.disabled=true;try{await flush();msg('Building the report...');const r=await fetch('/build',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});msg(r.ok?'Report is ready':'Build failed: '+await r.text())}catch(x){}b.disabled=false};
 </script></body></html>`;
@@ -84,7 +89,9 @@ http.createServer(async (req, res) => {
     if (p === '/data') {
       const st = await readJson(path.join(ROOT, 'data', `jv-status-${YEAR}.json`));
       res.writeHead(200, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ photos: await readJson(path.join(DIR, 'manifest.json'), []), selection: await readJson(SEL, {}), sections: st.sections.map(s => ({ id: s.id, name: s.name })) }));
+      const inDoc = {}, CD = path.join(ROOT, 'media', 'jaarverslag', `copy${YEAR}`); // photos the documents place themselves (they stay, whatever is chosen here)
+      for (const f of (await fs.readdir(CD)).filter(f => f.endsWith('.md'))) for (const m of (await fs.readFile(path.join(CD, f), 'utf8')).matchAll(/\[\[(?:img|tab):([0-9a-f]{12})/g)) (inDoc[f.replace(/\.md$/, '').replace(/^u13\.\d$/, 'u13')] ||= []).push(m[1]);
+      return res.end(JSON.stringify({ photos: await readJson(path.join(DIR, 'manifest.json'), []), selection: await readJson(SEL, {}), sections: st.sections.map(s => ({ id: s.id, name: s.name })), inDoc }));
     }
     if (p.startsWith('/img/')) return serveFile(res, DIR, p.slice(5));
     if (p.startsWith('/report/')) return serveFile(res, REPORT, p.slice(8));
