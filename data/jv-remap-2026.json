@@ -1,0 +1,11 @@
+{
+  "note": "Jaarverslag only (not the website): players booked under the wrong name in ResultsVault. Applied by export-tables.mjs and build-jaarverslag.mjs.",
+  "remap": [
+    {
+      "from": 11866028,
+      "to": -324803608,
+      "teams": ["75916-1", "75916-2"],
+      "why": "Arya Apsingekar (U11-2) has no RV profile; his U11 matches were booked on his brother Shaurya (U13-1). Harold, 29 Dec 2026."
+    }
+  ]
+}

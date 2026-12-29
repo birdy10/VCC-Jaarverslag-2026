@@ -16,6 +16,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { loadRemap, applyRemap } from './jv-remap.mjs';
 import { photoModules, printCheck } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,9 +33,25 @@ const data = await rd(`data/season-${YEAR}.json`);
 const MILES = await rd(`data/milestones-${YEAR}.json`);
 const BEKER = await rd(`data/beker-${YEAR}.json`);
 const REC = await rd(`data/records-${YEAR}.json`);
+// the same jaarverslag-only corrections in the records file (built for the website): rows of the remapped teams get the right name
+{
+  const label = Object.fromEntries(data.teams.map(t => [t.id, t.label])), REMAP0 = loadRemap(ROOT, YEAR);
+  const walk = (o, team) => {
+    if (Array.isArray(o)) { o.forEach(x => walk(x, team)); return; }
+    if (!o || typeof o !== 'object') return;
+    const tm = o.team ?? team;
+    for (const [k, v] of Object.entries(o)) {
+      if (typeof v !== 'string') { walk(v, tm); continue; }
+      for (const r of REMAP0) if (r.teams.some(t => label[t] === tm)) o[k] = o[k].split(data.players[r.from][1]).join(data.players[r.to][1]);
+    }
+  };
+  walk(REC);
+}
 let fixes = [];
 try { fixes = (await rd(`data/fixes-${YEAR}.json`)).fixes || []; } catch {}
 const fixCount = V.applyFixes(data, fixes);
+const REMAP = loadRemap(ROOT, YEAR);
+console.log(`Jaarverslag player corrections (jv-remap): ${applyRemap(data, REMAP)} changes`);
 const S = V.prepare(data);
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

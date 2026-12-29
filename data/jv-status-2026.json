@@ -361,8 +361,8 @@
           ]
         },
         {
-          "t": "Shaurya Apsingekar: 8 van zijn 21 wedstrijden zijn eigenlijk van Arya Apsingekar (U11-2), zie U11-2. Zijn U13-1-cijfers (9 wedstrijden, 222 runs) kloppen wel; zijn totaal over alle teams is te hoog.",
-          "src": "claude",
+          "t": "Shaurya Apsingekar: zijn 9 U11-wedstrijden (eigenlijk Arya, U11-2) zijn in het jaarverslag van hem afgehaald; zijn U13-1- en U15-2-cijfers blijven. Op de website en in de Matchcentre staan ze nog bij Shaurya.",
+          "src": "auto",
           "links": [
             [
               "Shaurya Apsingekar (Matchcentre)",
@@ -465,8 +465,8 @@
           ]
         },
         {
-          "t": "Arya Apsingekar (U11-2) staat in 8 wedstrijden in de Matchcentre als ‘Shaurya Apsingekar’ (U13-1); 6 daarvan op dezelfde dag als een U13-1-wedstrijd van Shaurya. Zijn runs en wickets tellen daardoor bij Shaurya (31 runs) in plaats van bij Arya; in de documenttabel staat Arya met 38 runs. In ResultsVault Arya als speler aanmaken en die 8 scorekaarten omzetten; tot dan kloppen de U11-2-tabellen en Shaurya’s totalen (alle teams, Top 100) niet.",
-          "src": "claude",
+          "t": "Arya Apsingekar (U11-2) heeft geen profiel in ResultsVault; 9 wedstrijden staan op naam van Shaurya Apsingekar (U13-1). Alleen in het jaarverslag omgezet naar Arya (data/jv-remap-2026.json, besluit Harold 29 dec): U11-2-tabellen, partnerships en totalen tellen hem nu als Arya (9 wedstrijden, 34 runs, 1 wicket). De website en de Matchcentre houden Shaurya.",
+          "src": "auto",
           "links": [
             [
               "Shaurya Apsingekar (Matchcentre)",
