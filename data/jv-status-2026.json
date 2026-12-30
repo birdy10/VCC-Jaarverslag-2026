@@ -99,16 +99,6 @@
       "copyBy25": "Harold"
     },
     {
-      "id": "memoriam",
-      "part": "Voorwerk",
-      "name": "In memoriam",
-      "page25": 13,
-      "copyBy": "Richard",
-      "copy": "open",
-      "tables": "na",
-      "copyBy25": "Richard"
-    },
-    {
       "id": "voorwoord",
       "part": "Voorwerk",
       "name": "Voorwoord Voorzitter",
@@ -419,18 +409,6 @@
           "src": "claude"
         }
       ]
-    },
-    {
-      "id": "u11-3",
-      "part": "Het seizoen van de jeugd",
-      "name": "U11 - 3 (Purple) / U11 - 4",
-      "page25": 39,
-      "copy": "open",
-      "tables": "na",
-      "decide": {
-        "t": "Only two U11 teams in the 2026 Matchcentre. Drop or keep without stats?",
-        "src": "claude"
-      }
     },
     {
       "id": "u9",
