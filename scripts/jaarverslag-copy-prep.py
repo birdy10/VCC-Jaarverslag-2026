@@ -127,6 +127,11 @@ ED = {
            ("finishing as the team’s highest run-scorer", "finishing as the team’s second-highest run-scorer with 242 runs, behind Pragnay’s 280 in just four games")],
   'vrouwen': [('Parisa en Willemijn debuteerde ', 'Parisa en Willemijn debuteerden '), ('All Start', 'All Stars')],
   'zami': [('Joop van Tuijl', 'Joop van Thuijl')],
+  # Harold, 30 Dec: names capitalised, 'tv programma', and the U11-1 wins as in the data (8 of 11)
+  'u15b': [('Manager: mirjam jonker', 'Manager: Mirjam Jonker')],
+  'int1': [('tvprogramma', 'tv programma')],
+  'u11-1': [('7 wins from 11', '8 wins from 11'), ('11 matches · 7 wins', '11 matches · 8 wins'),
+            ('we won 80% of our matches. When we lost it, that dropped to 50%', 'we won 83% of our matches. When we lost it, that dropped to 60%'), ('four wins from seven at home', 'five wins from seven at home')],
 }
 for k, eds in ED.items():
     for old, new in eds:

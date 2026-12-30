@@ -89,10 +89,10 @@ for (const t of data.teams) {
     totals: { name: 'TOTAL', overs: V.toOvers(bowl.reduce((s, b) => s + b.balls, 0)), balls: bowl.reduce((s, b) => s + b.balls, 0), runs: bowl.reduce((s, b) => s + b.runs, 0), wkts: bowl.reduce((s, b) => s + b.wkts, 0) },
   });
   const fRows = fld.filter(f => f.tot > 0).sort((a, b) => b.tot - a.tot || b.ct - a.ct)
-    .map((f, i) => ({ rank: i + 1, name: listName(f.pid), m: M(f.pid), ct: f.ct, ctwk: Math.min(f.ct, ctwk.get(f.pid) || 0), st: f.st, ro: f.ro, tot: f.tot }));
+    .map((f, i) => ({ rank: i + 1, name: listName(f.pid), m: M(f.pid), ct: f.ct - Math.min(f.ct, ctwk.get(f.pid) || 0), ctwk: Math.min(f.ct, ctwk.get(f.pid) || 0), st: f.st, ro: f.ro, tot: f.tot })); // Ct = catches as a fielder: Ct + Ct-wk + St + Ro = Tot (2025 report)
   tables.push({
     key: `${t.id}-field`, team: t.id, kind: 'fielding', title: `${teamTitle(t)} · Fielding`, rows: fRows,
-    totals: { name: 'Totals', ct: fRows.reduce((s, f) => s + f.ct, 0), st: fRows.reduce((s, f) => s + f.st, 0), ro: fRows.reduce((s, f) => s + f.ro, 0), tot: fRows.reduce((s, f) => s + f.tot, 0) },
+    totals: { name: 'Totals', ct: fRows.reduce((s, f) => s + f.ct, 0), ctwk: fRows.reduce((s, f) => s + f.ctwk, 0), st: fRows.reduce((s, f) => s + f.st, 0), ro: fRows.reduce((s, f) => s + f.ro, 0), tot: fRows.reduce((s, f) => s + f.tot, 0) },
   });
 }
 

@@ -112,7 +112,7 @@ const M = pid => (apps.get(pid) || new Set()).size;
 const ALL = {
   bat: { rows: aBat.map((b, i) => ({ rank: i + 1, name: listName(b.pid), matches: M(b.pid), inn: b.inns, no: b.no, runs: b.runs, hs: `${b.hs}${b.hsNo ? '*' : ''}`, avg: f2(b.avg), sr: f2(b.sr) })), totals: { runs: aBat.reduce((s, b) => s + b.runs, 0) } },
   bowl: { rows: aBowl.map((b, i) => ({ rank: i + 1, name: listName(b.pid), oversWhole: Math.floor(b.balls / 6), b: b.balls % 6 || '', balls: b.balls, runs: b.runs, wkts: b.wkts, avg: f2(b.avg), econ: f2(b.econ) })), totals: null },
-  fld: { rows: aFld.filter(f => f.tot > 0).sort((a, b) => b.tot - a.tot || b.ct - a.ct).map((f, i) => ({ rank: i + 1, name: listName(f.pid), m: M(f.pid), ct: f.ct, ctwk: Math.min(f.ct, ctwk.get(f.pid) || 0), st: f.st, ro: f.ro, tot: f.tot })) },
+  fld: { rows: aFld.filter(f => f.tot > 0).sort((a, b) => b.tot - a.tot || b.ct - a.ct).map((f, i) => ({ rank: i + 1, name: listName(f.pid), m: M(f.pid), ct: f.ct - Math.min(f.ct, ctwk.get(f.pid) || 0), ctwk: Math.min(f.ct, ctwk.get(f.pid) || 0), st: f.st, ro: f.ro, tot: f.tot })) }, // Ct = catches as a fielder, so Ct + Ct-wk + St + Ro = Tot, as in the 2025 report (Harold, 30 Dec)
 };
 ALL.bowl.totals = { balls: aBowl.reduce((s, b) => s + b.balls, 0), runs: aBowl.reduce((s, b) => s + b.runs, 0), wkts: aBowl.reduce((s, b) => s + b.wkts, 0) };
 ALL.fld.totals = ['ct', 'ctwk', 'st', 'ro', 'tot'].reduce((o, k) => (o[k] = ALL.fld.rows.reduce((s, r) => s + r[k], 0), o), {});
@@ -267,6 +267,8 @@ function docStats(tid, kind, cap) {
   const R = V.apply(S, { teams: new Set([tid]), result: 'all', venue: 'all', toss: 'all', side: 'v' });
   if (!R.matches.length) throw new Error(`[[stats:${tid}]]: no played matches`);
   const nm = pid => esc(listName(pid));
+  // partnerships: surname and first given name only, so both batters fit on one line (Harold, 30 Dec): 'Iqbal, Arham Muzamal' -> 'Iqbal, Arham'
+  const snm = pid => { const n = listName(pid); return esc(n.includes(',') ? n.replace(/,\s*(\S+).*$/, ', $1') : n); };
   const vs = m => `<small class="vs">v ${esc(m.opp)}, round ${esc(m.round)}</small>`;
   const top = (arr, n = 5) => arr.slice(0, n);
   const bat = V.batting(R.bat, R.apps).sort((a, b) => b.runs - a.runs || (b.avg ?? -1) - (a.avg ?? -1));
@@ -299,7 +301,7 @@ function docStats(tid, kind, cap) {
     html = `<div class="dgrid">`
       + h('Highest scores', tabH('', ['', 'Name', 'R', 'B', '6s', 'SR'], hi.map((b, i) => [i + 1, nm(b.pid) + vs(b.m), `${b.runs}${b.out ? '' : '*'}`, b.balls ?? '', b.sixes, f1(b.sr)])))
       + h('Best bowling', tabH('', ['', 'Name', 'O', 'M', 'Fig', 'Econ'], bb.map((b, i) => [i + 1, nm(b.pid) + vs(b.m), b.overs, b.maidens, `${b.wkts}-${b.runs}`, b.econ == null ? '' : b.econ.toFixed(2)])))
-      + h('Biggest partnerships', tabH('', ['', 'Batters', 'Wkt', 'R'], top(ps.sort((a, b) => b.runs - a.runs)).map((p, i) => [i + 1, `${nm(p.a)} &amp; ${nm(p.b)}${vs(p.m)}`, ord(p.wkt), `${p.approx ? '~' : ''}${p.runs}${p.unbroken || p.retired ? '*' : ''}`])))
+      + h('Biggest partnerships', tabH('', ['', 'Batters', 'Wkt', 'R'], top(ps.sort((a, b) => b.runs - a.runs)).map((p, i) => [i + 1, `${snm(p.a)} &amp; ${snm(p.b)}${vs(p.m)}`, ord(p.wkt), `${p.approx ? '~' : ''}${p.runs}${p.unbroken || p.retired ? '*' : ''}`])))
       + h('Most dismissals in a match', tabH('', ['', 'Name', 'Ct', 'St', 'RO', 'Tot'], fm.map((f, i) => [i + 1, nm(f.pid) + vs(f.m), f.ct, f.st, f.ro, f.tot])))
       + `</div>` + (ps.some(p => p.approx) ? '<p class="dnote">~ Een batter ging retired tijdens de stand; de scorekaart zegt niet bij welke score. * Niet gebroken (geen wicket).</p>' : '<p class="dnote">* Niet gebroken (geen wicket).</p>');
   } else throw new Error(`[[stats:${tid}:${kind}]]: unknown kind`);
@@ -350,7 +352,10 @@ function groupShort(out) {
   for (let i = out.length - 2; i >= 0; i--) {
     const a = out[i], b = out[i + 1];
     if (!isP(a) || !isP(b)) continue;
-    const ta = txt(a), tb = txt(b);
+    const ta = txt(a), tb = txt(b.split('<br>')[0]);
+    // short 'Label: value' lines (Manager:, Coach:, Teamcaptain:) and the short title line above them stay together (Harold, 30 Dec)
+    const lab = t => t.length < 70 && /^[\p{L} ()/-]{2,24}:\s*\S/u.test(t);
+    if (lab(tb) && (lab(ta) || ta.length < 40 && !/[.!?]$/.test(ta))) { out.splice(i, 2, a.replace(/<\/p>$/, '') + '<br>' + b.replace(/^<p>/, '')); continue; }
     if (ta.length < 60 && tb.length < 60 && (/\?$/.test(ta) || tb.trim().split(/\s+/).length <= 2 && !/^[A-Z][a-z]+ [A-Z]/.test(tb))) out.splice(i, 2, a.replace(/<\/p>$/, '') + '<br>' + b.replace(/^<p>/, ''));
   }
   return out.map(x => isP(x) && !/<i>/.test(x) && /[a-z]/.test(txt(x)) && /^[A-Z][\p{L}’'-]+( (de|van|der|den|ten|te|[A-Z][\p{L}’'-]+)){1,3}$/u.test(txt(x)) ? x.replace(/^<p>/, '<p class="by">') : x);
@@ -371,7 +376,7 @@ function milesTable(cat) {
   const rows = MILES.rows.filter(r => r.cat === cat);
   return rows.length ? table('miles', ['', 'Name', 'Mijlpaal', 'Totaal t/m 2026'], rows.map((r, i) => tr([i + 1, noInit(r.name) + (r.sec === 'dames' ? ' (Dames)' : ''), dots(r.milestone), dots(r.after)])).join('')) : '<p class="none">Geen mijlpalen in 2026.</p>';
 }
-const atgBat = rows => table('bat atg', ['', 'Name', 'runs', 'hs', 'inn', 'no', 'avg', 'ct', 'st', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), dots(r.runs), r.hs ?? '', r.inn, r.no, f2(r.avg), r.ct, r.st, r.lastPlayed ?? ''])).join(''));
+const atgBat = rows => table('bat atg', ['', 'Name', 'runs', 'hs', '', 'inn', 'no', 'avg', 'ct', 'st', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), dots(r.runs), ...star(r.hs ?? ''), r.inn, r.no, f2(r.avg), r.ct, r.st, r.lastPlayed ?? ''])).join(''));
 const atgBowl = rows => table('bowl atg', ['', 'Name', 'overs', 'runs', 'wkts', 'avg', 'econ', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), r.overs, dots(r.runsB), r.wkts, f2(r.bavg), f2(r.econ), r.lastPlayed ?? ''])).join(''));
 // dates as 18-7-2026 everywhere (the record file has 16.05.93); two-digit years after 26 are 19xx (the club started in 1932)
 const dmy = d => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(String(d ?? '')); if (!m) return d ?? ''; const y = m[3].length === 4 ? m[3] : (+m[3] > 26 ? '19' : '20') + m[3]; return `${+m[1]}-${+m[2]}-${y}`; };
@@ -643,8 +648,8 @@ table.st td:nth-child(2){text-align:left}
 table.st th:nth-child(2){text-align:left}
 table.st.sp td:nth-child(3),table.st.sp td:nth-child(6){text-align:left}
 table.st.sp td:first-child{font:inherit;text-align:left;width:auto;color:inherit}
-table.st.bat:not(.cum) td:nth-child(8),table.st.bat.cum td:nth-child(5){text-align:left;padding-left:0}
-table.st.bat:not(.cum) td:nth-child(7),table.st.bat.cum td:nth-child(4){text-align:right;padding-right:0}
+table.st.bat:not(.cum):not(.atg) td:nth-child(8),table.st.bat:is(.cum,.atg) td:nth-child(5){text-align:left;padding-left:0}
+table.st.bat:not(.cum):not(.atg) td:nth-child(7),table.st.bat:is(.cum,.atg) td:nth-child(4){text-align:right;padding-right:0}
 table.st.stand tr.vcc td{font-weight:700;background:#eef3f9}
 table.st.stand tr.vcc td:first-child{font-style:italic}
 tr{page-break-inside:avoid}
@@ -657,7 +662,7 @@ p.tot{margin:3mm 0 4mm;font:10pt 'Microsoft Sans Serif',Tahoma,Arial,sans-serif}
 table.st.strip th{font:700 10pt Montserrat,Arial,sans-serif;color:#003366;border:0;border-top:2px solid #CC0000;padding:2mm 3mm;text-align:center}
 figure.pm.full img{width:100%;height:auto;display:block}
 .dstats{margin:3mm 0 4mm;clear:both}.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm}.dgrid>div{break-inside:avoid}.dgrid>div.w{grid-column:1/-1}h6.ds{font:700 8.5pt Montserrat,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#CC0000;margin:2mm 0 1mm}
-table.st.ds{font-size:9pt}table.st.ds th,table.st.ds td{padding:1px 3px}table.st.dbat,table.st.dbowl{font-size:8.5pt}table.st.dbat th,table.st.dbowl th{font-size:8pt}table.st.ds small.vs{display:block;font-size:7.5pt;color:#777;white-space:nowrap}.dgrid table.st.ds td:nth-child(2){white-space:normal}.dnote{font-size:8pt;color:#666;margin:1mm 0 0}
+table.st.ds{font-size:9pt}table.st.ds th,table.st.ds td{padding:1.1mm 4px;line-height:1.25}table.st.ds small.vs{line-height:1.2}table.st.dbat,table.st.dbowl{font-size:8.5pt}table.st.dbat th,table.st.dbowl th{font-size:8pt}table.st.ds small.vs{display:block;font-size:7.5pt;color:#777;white-space:nowrap}.dgrid table.st.ds td:nth-child(2){white-space:normal}.dnote{font-size:8pt;color:#666;margin:1mm 0 0}
 small.src{font-size:7.5pt;border-radius:8px;padding:0 6px;background:#fff;border:1px solid #b9c4d3;color:#445063;white-space:nowrap}
 small.s-mail{border-color:#1763a6;color:#1763a6}small.s-doc{border-color:#0b766b;color:#0b766b}small.s-schema{border-color:#6b3fa0;color:#6b3fa0}small.s-claude{border-color:#a65300;color:#a65300}
 a.lk{font-size:8pt;margin-left:6px;color:#1763a6}.was a{color:#1763a6}.method li{margin-bottom:1mm}
@@ -680,7 +685,7 @@ table.st:not(.ds):not(.doc):not(.sp) th:first-child{width:8mm}
 table.st:not(.ds):not(.doc):not(.sp) th:nth-child(2){width:60mm}
 table.st td{white-space:nowrap}
 table.st.stand th:nth-child(3){width:24mm}
-table.st.bat:not(.atg) th:nth-child(7),table.st.bat.cum th:nth-child(4){width:10mm}table.st.bat:not(.cum):not(.atg) th:nth-child(8),table.st.bat.cum th:nth-child(5){width:5mm}
+table.st.bat:not(.atg):not(.cum) th:nth-child(7),table.st.bat:is(.cum,.atg) th:nth-child(4){width:10mm}table.st.bat:not(.cum):not(.atg) th:nth-child(8),table.st.bat:is(.cum,.atg) th:nth-child(5){width:5mm}
 table.st.beker th:nth-child(n+3){width:22mm;white-space:nowrap}table.st.miles th:nth-child(n+3){width:30mm}table.st.atg th:last-child{width:22mm}
 table.st.sp:not(.rec):not(.p75) th:nth-child(1){width:24mm}table.st.sp:not(.rec):not(.p75) th:nth-child(2){width:40mm}table.st.sp:not(.rec):not(.p75) th:nth-child(3){width:60mm}table.st.sp:not(.rec):not(.p75) th:nth-child(4){width:20mm}
 table.st.sp:not(.rec):not(.p75) td:nth-child(-n+3),table.st.sp:not(.rec):not(.p75) th:nth-child(-n+3){text-align:left}
@@ -694,8 +699,13 @@ table.st tfoot td{font-weight:700;border-bottom:0;border-top:0;padding-top:1.5mm
 /* Harold, 30 Dec: no lines under section headings or in tables; team tables (batting, bowling, fielding) as wide as the text so their
    right sides line up with each other and with the document's own tables; all standings tables equally wide */
 .sec h3{border-bottom:0;padding-bottom:0}
-table.st.bat:not(.atg):not(.cum),table.st.bowl:not(.atg),table.st.fld{width:100%}
-table.st.bat:not(.atg):not(.cum) th:nth-child(2),table.st.bowl:not(.atg) th:nth-child(2),table.st.fld th:nth-child(2){width:auto}
+/* Harold, 30 Dec: tables above each other line up: every batting, bowling and fielding table (team, all teams, All Time Greats,
+   Totaalstaat) is as wide as the text with the same rank and name columns, so the first number column and the last column line up */
+table.st:is(.bat,.bowl,.fld):not(.ds):not(.doc){width:100%;table-layout:fixed}
+table.st:where(.bat,.bowl,.fld):not(.ds):not(.doc) th{width:auto}
+table.st:is(.bat,.bowl,.fld):not(.ds):not(.doc) th:nth-child(1){width:8mm}
+table.st:is(.bat,.bowl,.fld):not(.ds):not(.doc) th:nth-child(2){width:62mm}
+table.st.atg:not(.ds):not(.doc) th:last-child{width:22mm;white-space:nowrap}
 table.st.stand{width:135mm}table.st.stand th:nth-child(2){width:auto}
 .stgrp{break-inside:avoid}
 /* no widows or orphans; every text section starts on a new page (not right after a part banner) */
@@ -711,7 +721,7 @@ const TBCSS = scope('tb-c', TBC + `table.st td:first-child{color:#CC0000;font-st
   + scope('tb-c3', TBC.replace('background:#003366;color:#fff', 'background:#e3e9f1;color:#003366') + `table.st td:first-child{color:#003366;font-style:normal}table.st.stand tr.vcc td{background:none;font-weight:700;box-shadow:none}table.st.stand tr.vcc td:first-child{box-shadow:inset 3px 0 0 #003366}`)
   + `#tbsw{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid #b9c4d3;border-radius:8px;padding:6px 8px;font:12px Arial;box-shadow:0 2px 6px #0003;z-index:9}#tbsw button{font:inherit;margin-left:4px;border:1px solid #003366;background:#fff;color:#003366;border-radius:10px;padding:1px 9px;cursor:pointer}#tbsw button[aria-pressed=true]{background:#003366;color:#fff}
 @media print{#tbsw{display:none}}`;
-const TBDEF = 'c1'; // the design the PDFs use until Harold picks one
+const TBDEF = 'c2'; // the design the PDFs use until Harold picks one
 // no widow lines under a float (Harold, 30 Dec): when only one or two lines of the text run on below a floated photo, the photo's
 // frame is made that much taller (at most 25%), so those lines sit beside it. Runs in the browser after the fonts are in, before printing.
 const FLOATFIX = `<script>document.fonts.ready.then(()=>{for(const f of document.querySelectorAll('figure.pf')){const g=f.querySelector('.pm-g');if(!g)continue;

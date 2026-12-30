@@ -1,6 +1,6 @@
 {
   "_comment": "Maintained by hand (ask Claude to update it). Seeded from 'Schema input 2025.xlsx' (sheet Inhoud Jaarverslag). The dashboard tab 'Jaarverslag' adds everything it can compute from the Matchcentre data (table rows, open issues, fixes). copy: open | asked | received | final | na. tables: auto (from Matchcentre) | build (needs a new table) | cumulative (needs the history xlsx) | manual (comes from someone, no data) | na. teams = 2026 team ids from data/jaarverslag-2026.json; group = standings of Senior/Junior teams. check/note/decide items: {t, src: mail|doc|schema|claude, links:[[label,url]]}; docs = links to the original documents. defaults = preset marks ({match, st, except}).",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "stages": [
     {
       "id": "data",
@@ -57,7 +57,12 @@
           "file": "algemeen"
         }
       ],
-      "check": [],
+      "check": [
+        {
+          "t": "Foto’s 2026: nog toe te voegen: Bristol (Orange March) en WorldCup 2026 (Tonnie & Branko) (Harold, 30 dec).",
+          "src": "claude"
+        }
+      ],
       "copyBy25": "Josje",
       "docs": [
         [
@@ -327,6 +332,10 @@
         {
           "t": "De vier statistiek-plaatjes van U13 Oranje (PDF) zijn vervangen door echte tabellen uit de seizoensdata, met dezelfde kolommen (Harold, 29 dec). Daardoor staan Batting en Bowling van U13-2 twee keer: in de tekst en in de vaste Matchcentre-tabellen eronder. Allebei houden, of de vaste tabellen van U13-2 weglaten?",
           "src": "claude"
+        },
+        {
+          "t": "U13-1 v Rood en Wit U13 1 (5 juni): één speler staat in de scorekaart als Tom de Grooth (de vader, VCC 2 in 2024), naast zijn zoon Victor. Wie heeft er echt gespeeld (batting no. 10)? Navragen bij de U13-manager. Andere vader-zoonverwisselingen zijn niet gevonden.",
+          "src": "claude"
         }
       ]
     },
@@ -490,6 +499,12 @@
           "Origineel document",
           "https://drive.google.com/file/d/1NKbhioi4WdvvjkBcrNsz5H7aRdPpDDHo/view"
         ]
+      ],
+      "decide": [
+        {
+          "t": "Navragen bij het team: waar komt Dames: voor VCC 1, na VCC 1 of na Zami? In 2024 en 2025 stond VCC Vrouwen als eerste team bij de senioren, voor VCC 1. Zo staat het nu ook.",
+          "src": "claude"
+        }
       ]
     },
     {
@@ -796,7 +811,13 @@
         "t": "Season totals over all teams. Computable from the Matchcentre, table not built yet.",
         "src": "claude"
       },
-      "copyBy25": "Dinesh"
+      "copyBy25": "Dinesh",
+      "decide": [
+        {
+          "t": "Navragen bij het team: horen de jeugdcijfers in ‘Batten & fielden alle teams’, of apart? Nu staan alle competitieteams erin, jeugd inbegrepen (212 batters, 141 fielders; bowlen 192). In 2025 stonden er alleen senioren in (111 batters); jeugdspelers stonden er alleen in met wat ze bij de senioren deden.",
+          "src": "claude"
+        }
+      ]
     },
     {
       "id": "atg-bat",
@@ -805,7 +826,19 @@
       "page25": 95,
       "tablesBy": "Update nodig: moves anyone from top 100 to inactive/top 25?",
       "copy": "na",
-      "tables": "build"
+      "tables": "build",
+      "decide": [
+        {
+          "t": "Navragen bij het team: All Time Greats batten bevat spelende leden (Abbass Zaidi, Guus Beekhof jr.). De regel nu: geen competitiewedstrijd in 2026. In 2025 stonden in de All Time Greats alleen spelers die vertrokken, gestopt of overleden zijn; Abbass Zaidi, Guus Beekhof jr., Tim de Leede en Marc Nota stonden toen in de Totaalstaat (actieve spelers).",
+          "src": "claude"
+        }
+      ],
+      "note": [
+        {
+          "t": "All Time batten Dames bevat vooral de laatste seizoenen omdat de bron (Dames Batting & Fielding Cum) pas in 2021 begint; 2024 en 2025 hadden nog geen aparte Dames-lijst. Oudere damescijfers staan niet in de bestanden.",
+          "src": "claude"
+        }
+      ]
     },
     {
       "id": "tot-bat",
@@ -815,7 +848,13 @@
       "tablesBy": "Dinesh",
       "copy": "na",
       "tables": "cumulative",
-      "copyBy25": "Dinesh"
+      "copyBy25": "Dinesh",
+      "decide": [
+        {
+          "t": "Navragen bij het team: moeten batten en fielden in één Totaalstaat-tabel? In 2024 en 2025 was het één tabel (runs, hs, inn, no, avg, ct, st). Zo staat het nu ook.",
+          "src": "claude"
+        }
+      ]
     },
     {
       "id": "all-bowl",

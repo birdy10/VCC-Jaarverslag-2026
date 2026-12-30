@@ -30,6 +30,10 @@
     const unknownExit = b => RETIRED.has(b.did) && b.fow == null;
     const wickets = order.filter(b => !NOT_OUT.has(b.did) && b.did !== 13 && b.fow != null)
       .sort((a, b) => a.fow - b.fow || (a.fowOrder || 0) - (b.fowOrder || 0));
+    // Scorecards without fall-of-wicket scores can't give stands: the whole innings would become one 'unbroken' stand
+    // (e.g. 216 for the openers, match 6110319). One missing score is usually the last wicket at the innings total.
+    const lost = order.filter(b => !NOT_OUT.has(b.did) && b.did !== 13 && b.fow == null).length;
+    if (lost > 1) return [];
     const crease = [order[0], order[1]];
     const queue = order.slice(2);
     const out = [];
@@ -62,7 +66,7 @@
           if (stayer) { bringIn(c, stayer); approx = true; }
         }
       }
-      out.push({ wkt: wkt + 1, runs: inn.runs - prev, a: crease[0].pid, b: crease[1].pid, approx, unbroken: true });
+      out.push({ wkt: wkt + 1, runs: inn.runs - prev, a: crease[0].pid, b: crease[1].pid, approx, unbroken: !lost });
     }
     return out;
   }
