@@ -142,3 +142,19 @@ export function photoModules(photos, { esc = plain, labels = POS, ppiAttr = true
     return `<figure class="pm pm-${m.type}" data-n="${n}"><div class="pm-g">${cells}</div>${caps.length ? `<figcaption>${caps.join(' &middot; ')}</figcaption>` : ''}</figure>`;
   }).join('');
 }
+
+// hero module: the first photo uncropped (its own shape) on the left, the others stacked on the right at 3:2, same total height
+// (Harold, 30 Dec: a strong portrait deserves to be shown whole). Positions in mm inside a box of the text width.
+export function photoHero(photos, { esc = plain } = {}) {
+  const [h0, ...rest] = photos, n = rest.length, r = h0.w / h0.h;
+  const a = ((COL - GUT) * n / 1.5 + (n - 1) * GUT) / (1 / r + n / 1.5), b = COL - GUT - a, H = a / r, ch = (H - (n - 1) * GUT) / n;
+  FRAMES[h0.id] = r;
+  const cell = (p, x, y, w, h, crop) => {
+    const ratio = w / h, [fx, fy] = crop ? cropPosition(p, ratio) : [50, 50];
+    if (crop && p.id) FRAMES[p.id] = ratio;
+    return `<div class="pm-c" style="position:absolute;left:${x.toFixed(1)}mm;top:${y.toFixed(1)}mm;width:${w.toFixed(1)}mm;height:${h.toFixed(1)}mm"><img src="${esc(p.src)}" alt="${esc(p.alt ?? p.cap ?? '')}" style="${crop ? imgStyle(p, fx, fy) : 'object-fit:contain'}"${p.ow ? ` data-ow="${p.ow}" data-oh="${p.oh}"` : ''} loading="lazy"></div>`;
+  };
+  const cells = cell(h0, 0, 0, a, H, false) + rest.map((p, k) => cell(p, a + GUT, k * (ch + GUT), b, ch, true)).join('');
+  const caps = photos.map(p => p.cap).filter(Boolean).map(esc);
+  return `<figure class="pm pm-hero" data-n="${photos.length}"><div class="pm-g" style="position:relative;display:block;width:${COL}mm;height:${H.toFixed(1)}mm">${cells}</div>${caps.length ? `<figcaption>${caps.join(' &middot; ')}</figcaption>` : ''}</figure>`;
+}

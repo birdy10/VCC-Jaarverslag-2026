@@ -17,7 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { loadRemap, applyRemap, loadSplit, applySplit } from './jv-remap.mjs';
-import { photoModules, photoFloat, printCheck, FRAMES } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
+import { photoModules, photoFloat, photoHero, printCheck, FRAMES } from './print-layout/photo-modules.mjs'; // copy of the print-layout skill (scripts/print-layout/)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -119,24 +119,28 @@ ALL.fld.totals = ['ct', 'ctwk', 'st', 'ro', 'tot'].reduce((o, k) => (o[k] = ALL.
 
 // ---------------------------------------------------------------- table renderers (layout of the 'Format ...' sheets)
 // totals go in a footer row, each number under its own column (Harold, 30 Dec)
-const table = (cls, head, body, foot = null) => `<table class="st ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody>${foot ? `<tfoot>${tr(foot)}</tfoot>` : ''}</table>`;
+// no initials after (or inside) player names (Harold, 30 Dec): 'Leede de, Babette JA' -> 'Leede de, Babette', 'Noah R Croes' -> 'Noah Croes'
+const noInit = n => { const s = String(n ?? ''); if (s.includes(',')) { const [a, b] = s.split(/,\s*/, 2); return a + ', ' + b.split(' ').filter((w, i) => !(i > 0 && /^[A-Z]{1,3}$/.test(w))).join(' '); } return s.split(' ').filter((w, i, all) => !(i > 0 && i < all.length - 1 && /^[A-Z]{1,2}$/.test(w))).join(' '); };
+// club names: 'Combinatie' -> 'Combi', and 'Hilversum' -> "H'sum" when the name is still long
+const club = n => { let s = String(n).replace(/Combinatie/g, 'Combi'); if (s.length > 28) s = s.replace(/Hilversum/g, 'H\u2019sum'); return s; };
+const table = (cls, head, body, foot = null) => `<table class="st ${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody>${foot && (body.match(/<tr/g) || []).length > 1 ? `<tfoot>${tr(foot)}</tfoot>` : ''}</table>`;
 const tr = (cells, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}>${cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`;
 const star = hs => { const s = String(hs); return s.endsWith('*') ? [s.slice(0, -1), '*'] : [s, '']; };
 
 function batTable(rows, totalRuns) {
-  const body = rows.map(r => { const [h, a] = star(r.hs); return tr([r.rank, r.name, r.matches, r.inn, r.no, r.runs, h, a, r.avg, r.sr]); }).join('');
+  const body = rows.map(r => { const [h, a] = star(r.hs); return tr([r.rank, noInit(r.name), r.matches, r.inn, r.no, r.runs, h, a, r.avg, r.sr]); }).join('');
   return table('bat', ['', 'Name', 'matches', 'inn', 'no', 'runs', 'hs', '', 'avg', 'sr'], body, ['', 'Totaal', '', '', '', dots(totalRuns), '', '', '', '']);
 }
 function bowlTable(rows, t) {
-  const body = rows.map(r => tr([r.rank, r.name, r.oversWhole, r.b, r.runs, r.wkts, r.avg, r.balls, r.econ])).join('');
+  const body = rows.map(r => tr([r.rank, noInit(r.name), r.oversWhole, r.b, r.runs, r.wkts, r.avg, r.balls, r.econ])).join('');
   return table('bowl', ['', 'Name', 'overs', 'b', 'runs', 'wkts', 'avg', 'balls', 'econ'], body, ['', 'Totaal', dots(Math.floor(t.balls / 6)), t.balls % 6 || '', dots(t.runs), dots(t.wkts), '', dots(t.balls), '']);
 }
 function fldTable(rows, t) {
-  const body = rows.map(r => tr([r.rank, r.name, r.m, r.ct, r.ctwk, r.st, r.ro, r.tot])).join('');
+  const body = rows.map(r => tr([r.rank, noInit(r.name), r.m, r.ct, r.ctwk, r.st, r.ro, r.tot])).join('');
   return table('fld', ['', 'Name', 'M', 'Ct', 'Ct-wk', 'St', 'Ro', 'Tot'], body, ['', 'Totaal', '', dots(t.ct), dots(t.ctwk ?? 0), dots(t.st), dots(t.ro), dots(t.tot)]);
 }
 function standTable(t) {
-  const body = t.rows.map(r => tr([r.rank, r.club, r.played, r.points, r.nrr], r.isVcc ? 'vcc' : '')).join('');
+  const body = t.rows.map(r => tr([r.rank, club(r.club), r.played, r.points, r.nrr], r.isVcc ? 'vcc' : '')).join('');
   return `<h5 class="tt">${esc(t.title)}</h5>` + table('stand', ['', 'Club', 'Wedstrijden', 'Punten', 'NRR'], body);
 }
 function specialTable(t, kind) {
@@ -210,6 +214,8 @@ const CANDS = {}, MAN = {}; // photos available per section (manifest of jaarver
 for (const p of (await optJson(path.join(P26, 'manifest.json'))) || []) { CANDS[p.sec] = (CANDS[p.sec] || 0) + 1; MAN[p.id] = p; }
 const PREP = (await optJson(path.join(P26, 'prep.json'))) || {};
 const ROTS = (await optJson(path.join(P26, 'rotations.json'))) || {};
+// photo layout by hand (layout.json): full = across the text width instead of floated; hero = [uncropped photo, photos stacked beside it]
+const LAYOUT = (await optJson(path.join(P26, 'layout.json'))) || {}, FULL = new Set(LAYOUT.full || []), HERO = LAYOUT.hero || [];
 const CROPS = (await optJson(path.join(P26, 'crops.json'))) || {}; // hand-set crops from the photo picker: { id: { x, y, z } } (position in %, zoom) // manual turns; 0 = checked by hand, upright (photo-prep's guess is wrong) // photo-prep: focal points, size of the web file, rotation check
 const GRID = await fs.readFile(path.join(ROOT, 'scripts', 'print-layout', 'print-grid.css'), 'utf8');
 const used26 = new Set();
@@ -246,6 +252,8 @@ const cartoon = id => {
 // ---------------------------------------------------------------- 2026 texts
 const COPY_DIR = path.join(ROOT, 'media', 'jaarverslag', `copy${YEAR}`);
 const HOLD = []; // personal details: paragraphs matching these patterns stay out of the public embed
+// bold only for a speaker label at the start of a line ('Bas:'), not for names or terms in the text (Harold, 30 Dec)
+const unbold = l => l.replace(/\*\*([^*]+)\*\*/g, (m, t, i) => i === 0 && /:\s*$/.test(t) ? m : t);
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>');
 // [[stats:<team id>:<bat|bowl|leaders|best>|caption]] = a team's statistics where the author placed them (U13 Oranje's PDF had screenshots of them):
 // same columns as in the document, computed from the season data with the captains' fixes applied, so the numbers follow the Matchcentre.
@@ -326,12 +334,26 @@ function mdHtml(md, sid) {
     if (EMBED && HOLD.some(h => h.test(p))) { out.push('<p class="held">[Alinea volgt: nog niet in deze openbare versie]</p>'); continue; }
     const lines = p.split('\n').filter(Boolean);
     if (lines.every(l => l.startsWith('|'))) out.push(docTable(lines));
-    else if (lines.every(l => /^- /.test(l))) out.push(`<ul>${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`);
-    else if (lines.length === 1 && /^(\*\*[^*]+\*\*\s*)+$/.test(p)) out.push(`<h4 class="ch">${esc(p.replace(/\*\*/g, ''))}</h4>`);
-    else out.push(`<p>${lines.map(inline).join('<br>')}</p>`);
+    else if (lines.every(l => /^- /.test(l))) out.push(`<ul>${lines.map(l => `<li>${inline(unbold(l.slice(2)))}</li>`).join('')}</ul>`);
+    else if (lines.length === 1 && /^(\*\*[^*]+\*\*\s*)+$/.test(p) && p.replace(/\*/g, '').length <= 90) out.push(`<h4 class="ch">${esc(p.replace(/\*\*/g, ''))}</h4>`);
+    else out.push(`<p>${lines.map(l => inline(unbold(l))).join('<br>')}</p>`);
   }
   flush();
-  return out.join('');
+  return groupShort(out).join('');
+}
+// a run of short lines (the end of the Voorwoord) is not printed as six lines at the same distance (Harold, 30 Dec):
+// a short question and its short answer, or a short line and a one- or two-word line after it, share one paragraph;
+// the author's name under a text gets a little space above it
+function groupShort(out) {
+  const txt = x => x.replace(/<[^>]+>/g, '');
+  const isP = x => /^<p>/.test(x) && !/<p class/.test(x);
+  for (let i = out.length - 2; i >= 0; i--) {
+    const a = out[i], b = out[i + 1];
+    if (!isP(a) || !isP(b)) continue;
+    const ta = txt(a), tb = txt(b);
+    if (ta.length < 60 && tb.length < 60 && (/\?$/.test(ta) || tb.trim().split(/\s+/).length <= 2 && !/^[A-Z][a-z]+ [A-Z]/.test(tb))) out.splice(i, 2, a.replace(/<\/p>$/, '') + '<br>' + b.replace(/^<p>/, ''));
+  }
+  return out.map(x => isP(x) && !/<i>/.test(x) && /[a-z]/.test(txt(x)) && /^[A-Z][\p{L}’'-]+( (de|van|der|den|ten|te|[A-Z][\p{L}’'-]+)){1,3}$/u.test(txt(x)) ? x.replace(/^<p>/, '<p class="by">') : x);
 }
 async function readCopy(sec) {
   let html = '';
@@ -347,10 +369,10 @@ const COPYTXT = Object.fromEntries(await Promise.all(STATUS.sections.map(async s
 const simple = (cls, head, rows) => table(`sp ${cls}`, head, rows.map(r => tr(r)).join(''));
 function milesTable(cat) {
   const rows = MILES.rows.filter(r => r.cat === cat);
-  return rows.length ? table('miles', ['', 'Name', 'Mijlpaal', 'Totaal t/m 2026'], rows.map((r, i) => tr([i + 1, r.name + (r.sec === 'dames' ? ' (Dames)' : ''), dots(r.milestone), dots(r.after)])).join('')) : '<p class="none">Geen mijlpalen in 2026.</p>';
+  return rows.length ? table('miles', ['', 'Name', 'Mijlpaal', 'Totaal t/m 2026'], rows.map((r, i) => tr([i + 1, noInit(r.name) + (r.sec === 'dames' ? ' (Dames)' : ''), dots(r.milestone), dots(r.after)])).join('')) : '<p class="none">Geen mijlpalen in 2026.</p>';
 }
-const atgBat = rows => table('bat atg', ['', 'Name', 'runs', 'hs', 'inn', 'no', 'avg', 'ct', 'st', 'laatste jaar'], rows.map(r => tr([r.rank, r.name, dots(r.runs), r.hs ?? '', r.inn, r.no, f2(r.avg), r.ct, r.st, r.lastPlayed ?? ''])).join(''));
-const atgBowl = rows => table('bowl atg', ['', 'Name', 'overs', 'runs', 'wkts', 'avg', 'econ', 'laatste jaar'], rows.map(r => tr([r.rank, r.name, r.overs, dots(r.runsB), r.wkts, f2(r.bavg), f2(r.econ), r.lastPlayed ?? ''])).join(''));
+const atgBat = rows => table('bat atg', ['', 'Name', 'runs', 'hs', 'inn', 'no', 'avg', 'ct', 'st', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), dots(r.runs), r.hs ?? '', r.inn, r.no, f2(r.avg), r.ct, r.st, r.lastPlayed ?? ''])).join(''));
+const atgBowl = rows => table('bowl atg', ['', 'Name', 'overs', 'runs', 'wkts', 'avg', 'econ', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), r.overs, dots(r.runsB), r.wkts, f2(r.bavg), f2(r.econ), r.lastPlayed ?? ''])).join(''));
 // dates as 18-7-2026 everywhere (the record file has 16.05.93); two-digit years after 26 are 19xx (the club started in 1932)
 const dmy = d => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(String(d ?? '')); if (!m) return d ?? ''; const y = m[3].length === 4 ? m[3] : (+m[3] > 26 ? '19' : '20') + m[3]; return `${+m[1]}-${+m[2]}-${y}`; };
 // a new record stand of 2026: score at the start and the end of the stand, and each batter's score in that innings
@@ -370,8 +392,8 @@ const recordTables = () => Object.entries(REC.recordTable).map(([team, rows]) =>
     return n ? { ...r0, wkt: `${n.wkt} (nieuw)`, runs: n.runs, notout: n.unbroken, a: n.a, b: n.b, ar: '', br: '', ao: false, bo: false, opp: n.opp, date: n.date, from: '', to: '', ...standDetail(n) } : r0;
   }).map(r => [r.wkt, `${r.runs}${r.notout ? '*' : ''}`, `${r.a} ${r.ar ?? ''}${r.ao ? '*' : ''} & ${r.b} ${r.br ?? ''}${r.bo ? '*' : ''}`, r.opp, dmy(r.date), r.to === '' || r.to == null || r.from == null ? '' : `${r.from}-${r.to}`]))).join('');
 function bekerTables() {
-  const prog = rows => table('beker', ['', 'Name', 'inn', 'runs', 'avg 2026', 'avg 2023-25', 'verschil'], rows.slice(0, 5).map((r, i) => tr([i + 1, r.name, r.inns, r.runs, f2(r.avg), f2(r.prevAvg), `+${f2(r.diff)}`])).join(''));
-  const top = (h, rows, f) => table('beker', ['', 'Name', ...h], rows.slice(0, 5).map(r => tr([r.rank, r.name, ...f(r)])).join(''));
+  const prog = rows => table('beker', ['', 'Name', 'inn', 'runs', 'avg 2026', 'avg 2023-25', 'verschil'], rows.slice(0, 5).map((r, i) => tr([i + 1, noInit(r.name), r.inns, r.runs, f2(r.avg), f2(r.prevAvg), `+${f2(r.diff)}`])).join(''));
+  const top = (h, rows, f) => table('beker', ['', 'Name', ...h], rows.slice(0, 5).map(r => tr([r.rank, noInit(r.name), ...f(r)])).join(''));
   return `<h5 class="tt">Joop van Thuijl Beker: senioren</h5>${prog(BEKER.senior)}<h5 class="tt">Joop van Thuijl Beker: jeugd</h5>${prog(BEKER.youth)}`
     + `<h5 class="tt">Openingsbokaal</h5>${top(['inn', 'hs', 'runs'], REC.opening, r => [r.n, r.hs, r.runs])}`
     + `<h5 class="tt">Bowlingbeker</h5>${top(['wkts', 'runs', 'avg'], REC.bowling, r => [r.wkts, r.runs, f2(r.avg)])}`
@@ -386,7 +408,9 @@ function teamBlock(tid, docStand) {
   const head = `<h4 class="team">${esc(t.label)} <small>${esc(t.grade)}</small></h4>`;
   if (!bat) return head + `<p class="none">Geen gespeelde wedstrijden in de Matchcentre-data.</p>`;
   // the document has its own standings table (U11-2, U15-1): that one is used, not the Matchcentre one (Harold, 30 Dec)
-  return head + (docStand ? '' : standingsFor(tid).map(standTable).join(''))
+  // the team heading stays on one page with its standings (Harold, 30 Dec)
+  const st = docStand ? '' : standingsFor(tid).map(standTable).join('');
+  return (st ? `<div class="stgrp">${head}${st}</div>` : head)
     + `<h5 class="tt">Batting</h5>` + batTable(bat.rows, bat.totals.runs)
     + `<h5 class="tt">Bowling</h5>` + bowlTable(bowl.rows, bowl.totals)
     + `<h5 class="tt">Fielding</h5>` + fldTable(fld.rows, fld.totals);
@@ -433,15 +457,26 @@ function layoutText(copy, docs, extra, leadFromExtra) {
     const i = cand.reduce((b0, i0) => Math.abs(cum[i0] - t) < Math.abs(cum[b0] - t) ? i0 : b0);
     at.set(i, [rest.shift()]);
   }
+  // one photo left over: into the text after all, before the text paragraph furthest from the other floats
+  if (rest.length === 1 && !FULL.has(rest[0].id)) {
+    const cand = pieces.map((x, i) => i).filter(i => i > 0 && isText(pieces[i]) && !at.has(i) && total - cum[i] >= TAIL / 2);
+    if (cand.length) { const d = i => Math.min(Infinity, ...[...at.keys()].map(k => Math.abs(cum[k] - cum[i]))); at.set(cand.reduce((b0, i0) => d(i0) > d(b0) ? i0 : b0), [rest.shift()]); }
+  }
   let side = 0;
   // full width only when the photo is sharp enough for 180 mm (200 ppi); otherwise it floats at half width like the others
   const wideLead = lead && lead.w / lead.h >= 1.15 && (lead.ow || lead.w) / (180 / 25.4) >= 200;
   if (lead && !wideLead) { const j = pieces.findIndex(isText); if (j >= 0 && !at.has(j)) { at.set(j, [lead]); lead = null; } }
   const leadHtml = lead ? photoModules([lead], { esc }) : '';
   // the opening photo goes after the text's own heading lines (label, title), before its first paragraph
-  const out = pieces.map((x, i) => (at.get(i) || []).map(o => photoFloat(o, side++ % 2 ? 'l' : 'r', { esc })).join('') + x);
+  const out = pieces.map((x, i) => (at.get(i) || []).map(o => FULL.has(o.id) ? photoModules([o], { esc }) : photoFloat(o, side++ % 2 ? 'l' : 'r', { esc })).join('') + x);
   if (leadHtml) { const j = out.findIndex((x, i) => i > 0 && pieces[i].startsWith('<p>')); if (j > 0) out[j] = leadHtml + out[j]; else out[0] += leadHtml; }
-  return out.join('') + (rest.length ? photoModules(rest, { esc }) : '');
+  return out.join('') + endPhotos(rest);
+}
+// the photos after the text: a hero group from layout.json as one module, the rest in the usual modules
+function endPhotos(rest) {
+  let html = '';
+  for (const g of HERO) { const ps = g.map(id => rest.find(o => o.id === id)).filter(Boolean); if (ps.length === g.length) { html += photoHero(ps, { esc }); rest = rest.filter(o => !g.includes(o.id)); } }
+  return (rest.length ? photoModules(rest, { esc }) : '') + html;
 }
 
 function renderSection(sec) {
@@ -523,7 +558,7 @@ function renderSection(sec) {
     opener = PROOF ? `<div class="popen"><div class="pin"><img src="${src26(sec.opener)}" alt="" data-ow="${(MAN[sec.opener] || {}).w || ''}"></div><!--MARKS--></div>`
       : `<figure class="pm opener"><img src="${src26(sec.opener)}" alt=""><figcaption>Paginagrote foto v\u00f3\u00f3r dit interview</figcaption></figure>`;
   }
-  return `${opener}<section class="sec" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${pk.mods.join('')}${pk.more}${body}</section>${cartoon(sec.id)}`;
+  return `${opener}<section class="sec${COPYTXT[sec.id] ? ' tx' : ''}" data-id="${sec.id}">${h}${sec.photos ? '' : figs(sec.id)}${missingBox(sec, items)}${pk.mods.join('')}${pk.more}${body}</section>${cartoon(sec.id)}`;
 }
 
 // ---------------------------------------------------------------- document
@@ -655,10 +690,20 @@ table.st.rec td:nth-child(1){font:inherit;text-align:left;color:inherit}table.st
 table.st.rec td:nth-child(5),table.st.rec th:nth-child(5){text-align:right;padding-right:4mm}
 table.st.p75 th:nth-child(1){width:22mm}table.st.p75 th:nth-child(2){width:30mm}table.st.p75 th:nth-child(3),table.st.p75 th:nth-child(4){width:12mm}table.st.p75 th:nth-child(5){width:20mm}table.st.p75 th:nth-child(6){width:80mm}
 table.st.p75 td:nth-child(1),table.st.p75 th:nth-child(1){text-align:right;padding-right:4mm}table.st.p75 td:nth-child(2),table.st.p75 th:nth-child(2),table.st.p75 td:nth-child(6),table.st.p75 th:nth-child(6){text-align:left}
-table.st tfoot td{font-weight:700;border-bottom:0;border-top:1px solid #003366;padding-top:1mm}table.st tfoot td:first-child{border-top:1px solid #003366}
+table.st tfoot td{font-weight:700;border-bottom:0;border-top:0;padding-top:1.5mm}
+/* Harold, 30 Dec: no lines under section headings or in tables; team tables (batting, bowling, fielding) as wide as the text so their
+   right sides line up with each other and with the document's own tables; all standings tables equally wide */
+.sec h3{border-bottom:0;padding-bottom:0}
+table.st.bat:not(.atg):not(.cum),table.st.bowl:not(.atg),table.st.fld{width:100%}
+table.st.bat:not(.atg):not(.cum) th:nth-child(2),table.st.bowl:not(.atg) th:nth-child(2),table.st.fld th:nth-child(2){width:auto}
+table.st.stand{width:135mm}table.st.stand th:nth-child(2){width:auto}
+.stgrp{break-inside:avoid}
+/* no widows or orphans; every text section starts on a new page (not right after a part banner) */
+p{orphans:3;widows:3}.copy p.by{margin-top:3mm}
+@media print{.sec.tx{break-before:page}.part+.sec.tx{break-before:auto}}
 `;
 // three table designs with fewer lines (Harold, 29 Dec): <html class="tb-a|tb-b|tb-c">; ?tb=a in the address bar of the proof, or the switch at the bottom right
-const TBC = `table.st th{background:#003366;color:#fff;border:0;font:600 8.5pt Montserrat,Arial,sans-serif;font-style:normal;padding:1mm 4px}table.st td{border-bottom:0}table.st tbody tr:last-child td{border-bottom:0}table.st tfoot td{border-top:1px solid #003366}`;
+const TBC = `table.st th{background:#003366;color:#fff;border:0;font:600 8.5pt Montserrat,Arial,sans-serif;font-style:normal;padding:1mm 4px}table.st td{border-bottom:0}table.st tbody tr:last-child td{border-bottom:0}table.st tfoot td{border-top:0}`;
 const scope = (cls, css) => css.replace(/(^|})\s*([^{}]+)\{/g, (m, a, sel) => `${a}${sel.split(',').map(x => `.${cls} ${x.trim()}`).join(',')}{`);
 const TBCSS = scope('tb-c', TBC + `table.st td:first-child{color:#CC0000;font-style:normal;font-weight:700}table.st.stand tr.vcc td{background:#fdecec}`)
   + scope('tb-c1', TBC + `table.st td:first-child{color:#003366;font-style:normal}table.st.stand tr.vcc td{background:#e4ecf6;font-weight:700}`)
@@ -667,6 +712,12 @@ const TBCSS = scope('tb-c', TBC + `table.st td:first-child{color:#CC0000;font-st
   + `#tbsw{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid #b9c4d3;border-radius:8px;padding:6px 8px;font:12px Arial;box-shadow:0 2px 6px #0003;z-index:9}#tbsw button{font:inherit;margin-left:4px;border:1px solid #003366;background:#fff;color:#003366;border-radius:10px;padding:1px 9px;cursor:pointer}#tbsw button[aria-pressed=true]{background:#003366;color:#fff}
 @media print{#tbsw{display:none}}`;
 const TBDEF = 'c1'; // the design the PDFs use until Harold picks one
+// no widow lines under a float (Harold, 30 Dec): when only one or two lines of the text run on below a floated photo, the photo's
+// frame is made that much taller (at most 25%), so those lines sit beside it. Runs in the browser after the fonts are in, before printing.
+const FLOATFIX = `<script>document.fonts.ready.then(()=>{for(const f of document.querySelectorAll('figure.pf')){const g=f.querySelector('.pm-g');if(!g)continue;
+const fb=f.getBoundingClientRect().bottom+parseFloat(getComputedStyle(f).marginBottom),tops=new Set();let lh=0;
+for(let e=f.nextElementSibling;e&&e.tagName==='P';e=e.nextElementSibling){lh=parseFloat(getComputedStyle(e).lineHeight)||lh;const r=document.createRange();r.selectNodeContents(e);for(const x of r.getClientRects())if(x.height>0&&x.top>=fb-1)tops.add(Math.round(x.top))}
+const n=tops.size;if(n<1||n>2||!lh)continue;const b=g.getBoundingClientRect(),h=b.height+n*lh+2;if(h/b.height>1.25)continue;g.style.aspectRatio=String(b.width/h);g.dataset.grown=n}})</script>`;
 const TBSWITCH = `<div id="tbsw">Tabelontwerp:<button data-t="c">C</button><button data-t="c1">C1</button><button data-t="c2">C2</button><button data-t="c3">C3</button></div><script>(()=>{const set=t=>{document.documentElement.className=t?'tb-'+t:'';document.querySelectorAll('#tbsw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))};set(new URLSearchParams(location.search).get('tb')||'${TBDEF}');document.getElementById('tbsw').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.t)}})()</script>`;
 
 function endNotes() {
@@ -775,7 +826,7 @@ const proofHtml = ({ B, K }) => `<!DOCTYPE html><html lang="nl" class="tb-${TBDE
 <div class="pcover"><div class="pin">${coverPick ? `<img src="img/photos2026/${coverPick.id}.jpg" data-ow="${(MAN[coverPick.id] || {}).w || ''}" alt="Omslag jaarverslag ${YEAR}">` : ''}</div>${marksSvg(B, K)}</div>
 <div class="toc"><h2>Inhoud</h2><ul>${toc.replace(/ <i class="dot"[^>]*><\/i>/g, '')}</ul><p class="pnote">Drukproef van ${genDate} (concept). Onderdelen zonder kopij zijn nog leeg; foto\u2019s: zoals nu gekozen.</p></div>
 ${parts.replace(/<!--MARKS-->/g, marksSvg(B, K))}
-</div>${TBSWITCH}</body></html>`;
+</div>${TBSWITCH}${FLOATFIX}</body></html>`;
 const html = PROOF ? proofHtml(VARIANTS[0]) : `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">
 <div class="cover">
  <img class="logo" src="img/photos2025/image2.jpeg" alt="VCC">
