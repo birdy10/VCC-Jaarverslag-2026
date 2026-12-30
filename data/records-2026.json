@@ -1,6 +1,6 @@
 {
  "year": 2026,
- "generated": "2026-12-29",
+ "generated": "2026-12-30",
  "p75": [
   {
    "team": "VCC 1 T20",
@@ -654,6 +654,19 @@
   },
   {
    "team": "VCC U11 1",
+   "date": "17-5-2026",
+   "opponent": "VCC",
+   "runs": "~142*",
+   "wkt": 1,
+   "from": 0,
+   "to": 142,
+   "by": "Parth Chaudhari",
+   "byScore": "8*",
+   "and": "Trishit Rakshit",
+   "andScore": "2*"
+  },
+  {
+   "team": "VCC U11 1",
    "date": "31-5-2026",
    "opponent": "Royal Punjab",
    "runs": "244*",
@@ -766,7 +779,7 @@
    "to": 122,
    "by": "Atharva M Gokul",
    "byScore": "3*",
-   "and": "Shaurya Apsingekar",
+   "and": "Arya Apsingekar",
    "andScore": "4*"
   },
   {
@@ -818,7 +831,7 @@
    "to": 127,
    "by": "Rishaan Agarwala",
    "byScore": "10*",
-   "and": "Shaurya Apsingekar",
+   "and": "Arya Apsingekar",
    "andScore": "6*"
   },
   {
@@ -831,7 +844,7 @@
    "to": 125,
    "by": "Trisha Patil",
    "byScore": "4*",
-   "and": "Shaurya Apsingekar",
+   "and": "Arya Apsingekar",
    "andScore": "2*"
   },
   {
