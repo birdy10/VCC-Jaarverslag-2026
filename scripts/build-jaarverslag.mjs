@@ -822,12 +822,20 @@ svg.marks{position:absolute;inset:0;width:100%;height:100%}
 @media print{.page{padding:0 ${side}mm}.pcover,.popen{margin:0 0 0 -${side}mm}.part{margin:0 -${15 + B}mm;padding-left:${15 + B}mm;padding-right:${15 + B}mm}}
 @media screen{.pcover,.popen{margin:0 -15mm;width:auto;height:auto;aspect-ratio:${210 + 2 * B}/${297 + 2 * B}}.pin{inset:0}svg.marks{display:none}}`;
 }
+// the print proof leaves out sections that are only a heading (no text, table or photo yet) and their line in the contents;
+// they come back by themselves once their text arrives (Harold, 30 Dec)
+const hideEmpty = h => {
+  const gone = [];
+  h = h.replace(/<section class="sec[^"]*" data-id="([^"]+)"><h3 id="s-[^"]+">[^<]*<\/h3><\/section>/g, (m, id) => { gone.push(id); return ''; });
+  for (const id of gone) h = h.replace(new RegExp(`<li><a href="#s-${id}">[^<]*</a></li>`), '');
+  return h.replace(/<li class="tp"><a href="#p-\d+">[^<]*<\/a><ul><\/ul><\/li>/g, '');
+};
 const proofHtml = ({ B, K }) => `<!DOCTYPE html><html lang="nl" class="tb-${TBDEF}"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; drukproef${K ? ' met snijtekens' : B ? ' met afloop' : ''}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}${proofCss(B, K)}${TBCSS}</style></head><body><div class="page">
 <div class="pcover"><div class="pin">${coverPick ? `<img src="img/photos2026/${coverPick.id}.jpg" data-ow="${(MAN[coverPick.id] || {}).w || ''}" alt="Omslag jaarverslag ${YEAR}">` : ''}</div>${marksSvg(B, K)}</div>
 <div class="toc"><h2>Inhoud</h2><ul>${toc.replace(/ <i class="dot"[^>]*><\/i>/g, '')}</ul><p class="pnote">Drukproef van ${genDate} (concept). Onderdelen zonder kopij zijn nog leeg; foto\u2019s: zoals nu gekozen.</p></div>
 ${parts.replace(/<!--MARKS-->/g, marksSvg(B, K))}
 </div>${TBSWITCH}${FLOATFIX}</body></html>`;
-const html = PROOF ? proofHtml(VARIANTS[0]) : `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">
+const html = PROOF ? hideEmpty(proofHtml(VARIANTS[0])) : `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Jaarverslag ${YEAR} &ndash; testversie</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page">
 <div class="cover">
  <img class="logo" src="img/photos2025/image2.jpeg" alt="VCC">
  <h1>JAARVERSLAG <b>${YEAR}</b></h1>
@@ -857,7 +865,7 @@ const OUT26 = path.join(OUT, 'img', 'photos2026');
 await fs.rm(OUT26, { recursive: true, force: true }); await fs.mkdir(OUT26, { recursive: true });
 for (const id of used26) await fs.copyFile(path.join(P26, 'web', `${id}.jpg`), path.join(OUT26, `${id}.jpg`));
 await fs.writeFile(path.join(OUT, 'index.html'), html);
-if (PROOF) for (const v of VARIANTS.slice(1)) await fs.writeFile(path.join(OUT, v.file), proofHtml(v));
+if (PROOF) for (const v of VARIANTS.slice(1)) await fs.writeFile(path.join(OUT, v.file), hideEmpty(proofHtml(v)));
 await fs.writeFile(path.join(P26, 'frames.json'), JSON.stringify(FRAMES)); // the frame each photo has in the report, for the picker's crop dialog
 console.log(`${used26.size} photos of ${YEAR} placed`);
 console.log(`Wrote ${path.relative(ROOT, path.join(OUT, 'index.html'))}: ${STATUS.sections.length} sections, ${gaps.filter(g => g.items.length).length} with gaps, ${used.size} photos, ${Object.keys(CARTOONS).length} cartoons`);

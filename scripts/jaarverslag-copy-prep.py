@@ -119,7 +119,7 @@ ED = {
   'algemeen': [('Bestuur cricketseizoen 2025', 'Bestuur cricketseizoen 2026')],
   'u13.1': [('Seizoen 2025**', 'Seizoen 2026**')],
   'u11-2': [(r'\bAgarwal\b', 'Agarwala')],
-  'u15a': [('| 2 | Aarav Singh | 8 | 7 | 2 | 306 |', '| 2 | Aarav Singh | 8 | 7 | 2 | 215 |')],
+  'u15a': [('| 2 | Aarav Singh | 8 | 7 | 2 | 306 |', '| 2 | Aarav Singh | 8 | 7 | 2 | 215 |'), ('2026 season.The national', '2026 season. The national')],
   'u17a': [('Ruchir en Rosalie', 'Ruchir and Rosalie'), ('Carlijn, Pranav en Pragnay.', 'Carlijn and Pranav, with Pragnay right on 25.')],
   'vcc4': [('2 centuries | 1 half-century', '1 century | 2 half-centuries'), ('two centuries and a half-century', 'a century and two half-centuries'),
            ('~300 runs in 4 games', '280 runs in 4 games'),
