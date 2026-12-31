@@ -35,13 +35,25 @@ for (const y of years) {
   }
 }
 
+// All-time players: league per team season (through 2020 from the yearbooks, after that from the Matchcentre) and the known seasons of old careers.
+// data/careers-extra.json comes from scripts/build-spelers.py in the archive project.
+const careers = await readJson('careers-extra.json', { years: {}, kl: {} });
+if (history) {
+  const NORM = { 'Topklasse Men': 'Topklasse', 'Hoofdklasse Men': 'Hoofdklasse', "Inspire Women's Topklasse": 'Topklasse', 'Eerste Klasse': '1e klasse', 'Tweede Klasse': '2e klasse', 'Derde Klasse': '3e klasse', 'Vierde Klasse': '4e klasse', 'Vrouwen Hoofdklasse': 'Hoofdklasse' };
+  const label = new Map(history.matches.filter(m => m[3] < 2 && !(m[4] & 7)).map(m => [m[0], history.teams[m[2]]]));
+  for (const y of years.filter(y => y > 2020)) {
+    const d = JSON.parse(await read(`data/season-${y}.json`)), grade = new Map(d.teams.map(t => [t.id, t.grade || ''])), cnt = {};
+    for (const m of d.matches) { const t = label.get(m.id), g = grade.get(m.team); if (t && g && !/Slotdag|T20/.test(g)) { cnt[t] ??= {}; cnt[t][g] = (cnt[t][g] || 0) + 1; } }
+    for (const t in cnt) { const g = Object.entries(cnt[t]).sort((a, b) => b[1] - a[1])[0][0]; careers.kl[`${y}|${t}`] = NORM[g] || g; }
+  }
+}
 
 const page = tpl
   .replace('/*__STATS__*/', () => stats)
   .replace('/*__WAGON__*/', () => wagon)
   .replace('/*__CLASSIC__*/', () => classic)
   .replace('/*__APP__*/', () => app)
-  .replace('/*__BOOT__*/null', () => safe(JSON.stringify({ year: +year, years, fixes, jv, wagon: widx, pflags, venues, routes, iso })))
+  .replace('/*__BOOT__*/null', () => safe(JSON.stringify({ year: +year, years, fixes, jv, wagon: widx, pflags, venues, routes, iso, careers })))
   .replace('/*__DATA__*/', () => safe(data))
   .replace('/*__HISTORY__*/', () => safe(history ? JSON.stringify(history) : ''));
 

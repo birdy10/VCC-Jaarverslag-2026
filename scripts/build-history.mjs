@@ -67,6 +67,11 @@ const oldRows = (f, grp) => { try { return JSON.parse(fs.readFileSync(path.join(
     for (const f in c.was) if ((h[0][f] || 0) !== c.was[f]) throw Error(`${c.id}: ${f} is ${h[0][f]}, expected ${c.was[f]}`);
     Object.assign(h[0], c.set);
   }
+  // Women known by name only who also played in a men's team or the Matchcentre: one person when exactly one senior player has that name (as in the archive's player list)
+  const norm = s => s.normalize('NFKD').toLowerCase().replace(/[^a-z]/g, ''), same = new Map(), add = (id, n) => { const k = norm(n); same.has(k) ? same.get(k).add(id) : same.set(k, new Set([id])); };
+  for (const r of rows) { const m = matches[r[0]]; if (m[3] < 2 && !(m[4] & 1)) add(players[r[1]][0], players[r[1]][1]); }
+  for (const e of old) if (e.grp === 0) add(e.id ? MERGE[e.id] || e.id : e.key, e.name);
+  for (const e of old) if (e.grp === 1 && !e.id) { const c = same.get(norm(e.name)); if (c && c.size === 1) e.id = [...c][0]; }
   for (const e of old) {
     e.team = { 'VCC Zami': 'VCC Zami 1' }[e.team] || e.team; // the one Zami team before 2020 = VCC Zami 1 now
     if (!teamIdx.has(e.team)) { teamIdx.set(e.team, teams.length); teams.push(e.team); }

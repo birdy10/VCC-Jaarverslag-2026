@@ -309,6 +309,21 @@ a.chip{display:inline-block;color:var(--muted);text-decoration:none} a.chip:hove
 .opp{display:inline-flex;align-items:center;white-space:nowrap} h1 .clogo{vertical-align:-3px;margin:0 4px} .chip .clogo{margin-right:4px;vertical-align:-3px}
 .warn{margin-top:10px;border:1px solid #f0c36d;background:#fff8e6;border-radius:var(--r);padding:8px 12px;font-size:12.5px} .warn ul{margin:4px 0 0;padding-left:18px}
 .mbar{position:relative;width:140px;height:10px;background:var(--line2);border-radius:3px} .mbar i{position:absolute;top:0;bottom:0;left:0;background:var(--blue3);border-radius:3px} .mbar i.g{background:var(--blue)} .mbar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+/* players of all time */
+.wrap.wide{grid-template-columns:minmax(0,1fr)} .wrap.wide .side{display:none}
+.fseg a{border-radius:999px;padding:3px 12px;font:600 13px/1.5 var(--font);color:var(--muted)} .fseg a:hover{text-decoration:none;color:var(--ink)} .fseg a[aria-current="true"]{background:var(--blue);color:#fff}
+.atc{padding:14px 16px 10px} .atf{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center} .atf input{width:220px;font-weight:500} .atn{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;gap:10px}
+.atd{display:grid;grid-template-columns:repeat(10,minmax(64px,1fr));gap:6px;margin:12px 0;overflow-x:auto} .atd button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:6px 6px 4px;font:600 12px var(--font);color:var(--muted);cursor:pointer} .atd button:hover{border-color:var(--blue3);color:var(--ink)} .atd button[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue3);color:var(--blue)}
+.atd .hb{display:flex;align-items:flex-end;gap:1px;height:24px;margin-bottom:3px} .atd .hb i{flex:1;background:var(--blue3);min-height:1px} .atd [aria-pressed="true"] .hb i{background:var(--blue)}
+.atw{overflow:auto;max-height:max(420px,calc(100vh - 330px));border-top:1px solid var(--line);scrollbar-width:thin}
+table.at{border-collapse:separate;border-spacing:0} table.at td{padding:5px 8px;white-space:nowrap} table.at thead th{position:sticky;top:26px;z-index:2;background:#fff} table.at tr.gh th{top:0;height:26px;padding:6px 8px 2px;border-bottom:0;color:var(--blue)}
+table.at .nm{position:sticky;left:0;z-index:1;background:#fff} table.at thead .nm{z-index:3} table.at tr.link:hover .nm{background:#f7f9fc} table.at .nm a{color:var(--ink)} table.at .nm a:hover{color:var(--blue2)}
+table.at .gr{border-left:1px solid var(--line)} table.at th button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer} table.at th button:hover,table.at th[aria-sort]{color:var(--blue)}
+table.at .yr{color:var(--muted)} .nil{color:var(--faint)}
+.life{display:block;width:100%;min-width:190px;height:14px} .life .g{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke} .life .p{fill:var(--blue)} .life .s{fill:var(--blue3)} .life .u{stroke:var(--faint);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.lifex{position:relative;height:14px;min-width:190px;font:600 10px var(--font);letter-spacing:0;color:var(--faint)} .lifex span{position:absolute;transform:translateX(-50%)}
+.atk{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:12px;margin:10px 0 0} .atk i{display:inline-block;width:18px;margin-right:6px;vertical-align:middle} .atk .p{height:8px;background:var(--blue)} .atk .s{height:2px;background:var(--blue3)} .atk .u{border-top:1px dashed var(--faint)}
+@media (max-width:760px){.atf input{width:100%}.atn{margin-left:0}.atw{max-height:75vh}.atc{padding:12px}table.at .nm{max-width:150px;white-space:normal}table.at tr>:nth-child(3){display:none}}
 </style>
 </head>
 <body>
