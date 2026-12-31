@@ -141,7 +141,7 @@ function hist() {
 }
 // history match: [id, date, teamIdx, group(0 senior,1 women,2 youth,3 other), flags(1 T20, 2 pre-season, 4 season total), result, year]
 const HSC = { all: () => true, jv: m => m[3] < 2 && !(m[4] & 3), senior: m => m[3] === 0, women: m => m[3] === 1, youth: m => m[3] === 2 };
-const hY = y => (y === 2004 ? '≤2004' : String(y));
+const hY = y => (y === 2004.5 ? '≤2004' : String(y));
 // a season with match data and manual season totals (2020: VCC 1 from the Matchcentre, the other teams manual): count + a marker
 const hPart = (old, m, v) => (old ? (m ? `${v}<sup class="sub" data-tip="Matchcentre matches only: other teams' season only as manual totals">+</sup>` : '—') : v);
 function hAgg(rows, ok) {
@@ -221,7 +221,7 @@ function seasonBars(data, sel, { h = 130, fmt = v => nf(v) } = {}) {
   const W = 640, pad = 18, n = data.length, bw = (W - 2) / n, mx = Math.max(1, ...data.map(d => d.v || 0));
   const bars = data.map((d, i) => {
     const bh = (d.v || 0) / mx * (h - pad - 14), x = 1 + i * bw, on = d.y === sel;
-    const lab = n <= 12 || i % 2 === (n - 1) % 2 ? `<text x="${x + bw / 2}" y="${h - 3}" text-anchor="middle" font-size="10.5" fill="${on ? '#003366' : '#8a96a8'}" font-weight="${on ? 700 : 500}">${d.y === 2004 ? '≤04' : "'" + String(d.y).slice(2)}</text>` : '';
+    const lab = n <= 12 || i % 2 === (n - 1) % 2 ? `<text x="${x + bw / 2}" y="${h - 3}" text-anchor="middle" font-size="10.5" fill="${on ? '#003366' : '#8a96a8'}" font-weight="${on ? 700 : 500}">${d.y === 2004.5 ? '≤04' : "'" + String(d.y).slice(2)}</text>` : '';
     return `<g data-tip="${esc(`${hY(d.y)}: ${d.tip || fmt(d.v)}`)}"><rect x="${x + bw * .15}" y="${h - pad - bh}" width="${bw * .7}" height="${Math.max(bh, d.v ? 1.5 : 0)}" rx="3" fill="${on ? '#003366' : '#c9d8ea'}"/>${on ? `<text x="${x + bw / 2}" y="${h - pad - bh - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#003366">${fmt(d.v)}</text>` : ''}<rect x="${x}" y="0" width="${bw}" height="${h}" fill="transparent"/>${lab}</g>`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${h}" style="width:100%;height:auto;display:block" role="img">${bars}</svg>`;
@@ -827,7 +827,7 @@ async function pageStandings() {
 // ---- history: travel in time. A slider over every match since 2020 and the season totals before (women from 1982, men ≤2004 … 2019) ---------
 // Everything shows the state at the slider: totals, all-time lists, per season. Club, one team, or one player.
 const HV = { idx: null, timer: null };
-function histAt(h) { const i = HV.idx == null ? h.matches.length - 1 : Math.min(HV.idx, h.matches.length - 1), m = h.matches[i]; return { i, m, lab: m[4] & 4 ? (m[6] === 2004 ? 'up to 2004' : `season ${m[6]}`) : fmtD(m[1]) }; }
+function histAt(h) { const i = HV.idx == null ? h.matches.length - 1 : Math.min(HV.idx, h.matches.length - 1), m = h.matches[i]; return { i, m, lab: m[4] & 4 ? (m[6] === 2004.5 ? 'up to 2004' : `season ${m[6]}`) : fmtD(m[1]) }; }
 function histBody() {
   const h = hist(), el = document.getElementById('hist-body'); if (!h || !el) return;
   const { i: at, lab } = histAt(h), mode = ui.hmode || 'club', sc = HSC[st.scope];

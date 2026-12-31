@@ -32,11 +32,14 @@ for (let y = 2020; y <= last; y++) {
 // Women: seasons from the yearbooks 1982-2020 (data/history-dames.json, scripts/history-dames-prep.py), group 1.
 const oldRows = (f, grp) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')).rows.map(e => ({ ...e, grp })); } catch (err) { console.log('no', f, err.message); return []; } };
 {
-  const old = [...oldRows('history-old.json', 0), ...oldRows('history-dames.json', 1)], pm = new Map();
+  // Men through 2004: the career totals split into seasons 1934-2004 from the yearbooks (data/history-seasons.json, scripts/build-seasons.py in the archive project).
+  // Year 2004.5 = the rest of a career total through 2004 that has no season of its own. Totals per player and team are the same as in history-old.json.
+  const seasons = oldRows('history-seasons.json', 0);
+  const old = [...oldRows('history-old.json', 0).filter(e => !seasons.length || e.year !== 2004), ...seasons, ...oldRows('history-dames.json', 1)], pm = new Map();
   for (const e of old) {
     e.team = { 'VCC Zami': 'VCC Zami 1' }[e.team] || e.team; // the one Zami team before 2020 = VCC Zami 1 now
     if (!teamIdx.has(e.team)) { teamIdx.set(e.team, teams.length); teams.push(e.team); }
-    const k = e.year + '|' + e.team; if (!pm.has(k)) { pm.set(k, matches.length); matches.push([-(e.year * 100 + teamIdx.get(e.team)), Date.UTC(e.year, 8, 30), teamIdx.get(e.team), e.grp, 4, '', e.year]); }
+    const k = e.year + '|' + e.team; if (!pm.has(k)) { pm.set(k, matches.length); matches.push([-(e.year * 100 + teamIdx.get(e.team)), e.year === 2004.5 ? Date.UTC(2004, 11, 31) : Date.UTC(e.year, 8, 30), teamIdx.get(e.team), e.grp, 4, '', e.year]); }
     let pid = e.id ? (MERGE[e.id] || e.id) : e.key;
     if (!pidx.has(pid)) { pidx.set(pid, players.length); players.push([pid, e.name]); }
     rows.push([pm.get(k), pidx.get(pid), e.inn, e.no, e.runs, 0, e.hs, e.hsno, e.w, e.bruns, e.bballs, 0, 0, e.ct, e.st, 0, 0, 0]);
