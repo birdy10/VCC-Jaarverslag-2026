@@ -145,17 +145,17 @@ const hY = y => (y === 2004 ? '≤2004' : String(y));
 // a season with match data and manual season totals (2020: VCC 1 from the Matchcentre, the other teams manual): count + a marker
 const hPart = (old, m, v) => (old ? (m ? `${v}<sup class="sub" data-tip="Matchcentre matches only: other teams' season only as manual totals">+</sup>` : '—') : v);
 function hAgg(rows, ok) {
-  const t = { m: 0, old: 0, i: 0, no: 0, runs: 0, rb: 0, balls: 0, hs: -1, hsno: 0, f50: 0, f100: 0, w: 0, bruns: 0, bballs: 0, bw: 0, br: 0, ct: 0, st: 0 };
+  const t = { m: 0, old: 0, nr: 0, nw: 0, i: 0, no: 0, runs: 0, rb: 0, balls: 0, hs: -1, hsno: 0, f50: 0, f100: 0, w: 0, bruns: 0, bballs: 0, bw: 0, br: 0, ct: 0, st: 0 };
   for (const r of rows) {
     const m = H.matches[r[0]]; if (!ok(m)) continue;
     const old = m[4] & 4; old ? t.old++ : t.m++;
-    t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5]; if (!old) t.rb += r[4];
+    t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5]; if (old && !r[2]) t.nr += r[4]; if (old && !r[9]) t.nw += r[8]; // totals printed without innings or runs conceded: not in the averages if (!old) t.rb += r[4];
     if (r[2] && (r[6] > t.hs || (r[6] === t.hs && r[7]))) { t.hs = r[6]; t.hsno = r[7]; }
     if (!old) { if (r[6] >= 100) t.f100++; else if (r[6] >= 50) t.f50++; if (r[11] > t.bw || (r[11] === t.bw && r[11] > 0 && r[12] < t.br)) { t.bw = r[11]; t.br = r[12]; } }
     t.w += r[8]; t.bruns += r[9]; t.bballs += r[10]; t.ct += r[13]; t.st += r[14];
   }
-  t.avg = t.i - t.no > 0 ? t.runs / (t.i - t.no) : null; t.sr = t.balls ? t.rb / t.balls * 100 : null;
-  t.bavg = t.w ? t.bruns / t.w : null; t.econ = t.bballs ? t.bruns / (t.bballs / 6) : null;
+  t.avg = t.i - t.no > 0 ? (t.runs - t.nr) / (t.i - t.no) : null; t.sr = t.balls ? t.rb / t.balls * 100 : null;
+  t.bavg = t.w > t.nw ? t.bruns / (t.w - t.nw) : null; t.econ = t.bballs ? t.bruns / (t.bballs / 6) : null;
   return t;
 }
 function hGroup(ok) { // per season totals for a set of matches (club or team)
@@ -401,7 +401,7 @@ function raceSection(S, r, { team } = {}) {
     for (const rw of h.rows) { const m = h.matches[rw[0]]; if (!ok(m)) continue; const v = col(rw); if (v) byY.get(m[6]).push([rw[1], v]); const e = cnt.get(rw[1]) || new Map(); e.set(m[2], (e.get(m[2]) || 0) + 1); cnt.set(rw[1], e); }
     for (const [pi, e] of cnt) teamOf.set(pi, h.teams[[...e].sort((a, b) => b[1] - a[1])[0][0]]);
     const tot = new Map();
-    for (const y of h.years) { for (const [pi, v] of byY.get(y)) tot.set(pi, (tot.get(pi) || 0) + v); if (byY.get(y).length) frames.push({ big: hY(y), small: 'since 2004', vals: new Map(tot) }); }
+    for (const y of h.years) { for (const [pi, v] of byY.get(y)) tot.set(pi, (tot.get(pi) || 0) + v); if (byY.get(y).length) frames.push({ big: hY(y), small: `since ${h.years[0]}`, vals: new Map(tot) }); }
     for (const pi of teamOf.keys()) { const p = h.players[pi]; who.set(pi, { name: p[1], href: typeof p[0] === 'number' ? pH(p[0]) : '' }); }
   }
   if (frames.length < 2) return card('', empty('Not enough matches for a race.'));
@@ -412,7 +412,7 @@ function raceSection(S, r, { team } = {}) {
   RC = { frames, who, teamOf, color, idx: 0, timer: null, hide: new Set(), el: null }; RC.id = RCS.push(RC) - 1;
   const legend = '';
   const ctl = `<div class="rctl"><button class="rplay" data-race="play" data-rid="${RC.id}" aria-label="Play">▶</button><input type="range" min="0" max="${frames.length - 1}" value="0" data-race-scrub="${RC.id}" aria-label="Moment"><span class="sub rlab">${esc(frames[0].big)} – ${esc(frames[frames.length - 1].big)}</span></div>`;
-  return card(`${MET[metric]} race`, `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">${chips('rcm', Object.entries(MET), metric)}${chips('rcp', [['season', st.year ? `Season ${st.year}` : 'All seasons'], ['career', 'Since 2004']], period)}</div>${legend}<div class="race" data-rid="${RC.id}" style="height:${RTOP * RROW + 6}px"><div class="rbig"><b></b><span></span></div></div>${ctl}`, 12, period === 'season' ? 'top 15 · follows the filters' : 'top 15 · career totals, incl. the club records before 2020');
+  return card(`${MET[metric]} race`, `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">${chips('rcm', Object.entries(MET), metric)}${chips('rcp', [['season', st.year ? `Season ${st.year}` : 'All seasons'], ['career', h ? `Since ${h.years[0]}` : 'Career']], period)}</div>${legend}<div class="race" data-rid="${RC.id}" style="height:${RTOP * RROW + 6}px"><div class="rbig"><b></b><span></span></div></div>${ctl}`, 12, period === 'season' ? 'top 15 · follows the filters' : 'top 15 · career totals, incl. the club records before 2020');
 }
 const RPAL = ['#003366', '#CC0000', '#4CAF50', '#b7861b', '#4f8fd0', '#7a4fb0', '#e07a2f', '#2a9d8f', '#d4558a', '#1f5a96', '#a3c43b', '#8c2d19', '#5b6b7f', '#f0b429', '#00838f', '#9c6644', '#6d597a', '#e76f51', '#264653', '#b5179e'];
 function raceDraw(i) {
@@ -474,7 +474,7 @@ async function pageClub() {
   const wagon = A ? `<div class="grid">${card('All VCC teams', wagonPanel(A.s, A.z, [['Matches', A.n], ['Scoring shots', nf(A.shots)], ['Fours', A.f4], ['Sixes', A.f6]]), 8, 'every team with shot data · no match filters')}${card('Per team', grid(teamWheels, 6), 4)}</div>` : card('', empty(`No shot data for ${st.year}.`));
   // history
   const h = hist(), hs = h ? hGroup(HSC[st.scope]) : [];
-  const histHtml = h ? `<div class="grid">${card('Runs per season', seasonBars(hs.slice().reverse().map(e => ({ y: e.y, v: e.runs })), st.year), 6, 'since 2004')}${card('Win % per season', seasonBars(hs.filter(e => e.m).reverse().map(e => ({ y: e.y, v: pct(e.w, e.w + e.l) || 0, tip: `${e.w} won, ${e.l} lost` })), st.year, { fmt: v => nf(v) + '%' }), 6, 'since 2020')}${card('', table(['Season', 'Matches:n', 'Won:n', 'Lost:n', 'Runs:n', 'Wkts:n', '100s:n', '50s:n', 'Top scorer', 'Top wicket-taker'], hs.map(e => ({ cls: e.y === st.year ? 'vcc' : '', cells: [hY(e.y), hPart(e.old, e.m, e.m), hPart(e.old, e.m, e.w), hPart(e.old, e.m, e.l), nf(e.runs), nf(e.wk), hPart(e.old, e.m, e.f100), hPart(e.old, e.m, e.f50), e.topBat ? `${hName(e.topBat[0])} <span class="sub">${nf(e.topBat[1])}</span>` : '—', e.topBowl ? `${hName(e.topBowl[0])} <span class="sub">${e.topBowl[1]}</span>` : '—'] })), 8))}</div>` : '';
+  const histHtml = h ? `<div class="grid">${card('Runs per season', seasonBars(hs.slice().reverse().map(e => ({ y: e.y, v: e.runs })), st.year), 6, `since ${hY(h.years.find(y => hs.some(e => e.y === y)) || h.years[0])}`)}${card('Win % per season', seasonBars(hs.filter(e => e.m).reverse().map(e => ({ y: e.y, v: pct(e.w, e.w + e.l) || 0, tip: `${e.w} won, ${e.l} lost` })), st.year, { fmt: v => nf(v) + '%' }), 6, 'since 2020')}${card('', table(['Season', 'Matches:n', 'Won:n', 'Lost:n', 'Runs:n', 'Wkts:n', '100s:n', '50s:n', 'Top scorer', 'Top wicket-taker'], hs.map(e => ({ cls: e.y === st.year ? 'vcc' : '', cells: [hY(e.y), hPart(e.old, e.m, e.m), hPart(e.old, e.m, e.w), hPart(e.old, e.m, e.l), nf(e.runs), nf(e.wk), hPart(e.old, e.m, e.f100), hPart(e.old, e.m, e.f50), e.topBat ? `${hName(e.topBat[0])} <span class="sub">${nf(e.topBat[1])}</span>` : '—', e.topBowl ? `${hName(e.topBowl[0])} <span class="sub">${e.topBowl[1]}</span>` : '—'] })), 8))}</div>` : '';
   clUse(S, { noByTeam: true });
   const r = N.r, none = !r.matches.length;
   return {
@@ -709,7 +709,7 @@ function txtDate(s) {
 const oppDate = (opp, date) => `${opp ? `<span class="opp">${clubLogo(opp)}v ${esc(opp)}</span>` : ''}<br><span class="sub">${txtDate(date)}</span>`;
 const twoLines = (a, ar, b, br) => `${esc(a || '')}${ar != null && ar !== '' ? ` <span class="sub">${esc(ar)}</span>` : ''}<br>${esc(b || '')}${br != null && br !== '' ? ` <span class="sub">${esc(br)}</span>` : ''}`;
 
-// All Time Greats, women: from every match since 2021 (the women's team exists since then), so the lists can include T20 and active players.
+// All Time Greats, women: yearbook season totals 1982-2020 (no T20) plus every match since 2021, so the lists can include T20 and active players.
 function atgWomen(fmt, who) {
   const h = hist(); if (!h) return null;
   const okM = m => m[3] === 1 && !(m[4] & 2) && (fmt === 'all' || (fmt === 't20' ? m[4] & 1 : !(m[4] & 1)));
@@ -717,7 +717,7 @@ function atgWomen(fmt, who) {
   const L = [];
   for (const [pi, rows] of h.byP) {
     if (who === 'retired' && active.has(pi)) continue;
-    const t = hAgg(rows, okM); if (!t.m) continue;
+    const t = hAgg(rows, okM); if (!t.m && !t.old) continue;
     const last = Math.max(...rows.filter(r => okM(h.matches[r[0]])).map(r => h.matches[r[0]][6]));
     L.push({ pi, t, last });
   }
@@ -762,7 +762,7 @@ async function pageRecords(focus) {
     const s = atgWomen(fmt, who);
     const nm = x => hName(x.pi);
     if (s) G = [['Runs', s.bat, x => x.t.runs, nm, x => hist().players[x.pi][1], x => `avg ${nf(x.t.avg, 1)}`], ['Wickets', s.bowl, x => x.t.w, nm, x => hist().players[x.pi][1], x => `avg ${nf(x.t.bavg, 1)}`], ['Catches & stumpings', s.field, x => x.t.ct + x.t.st, nm, x => hist().players[x.pi][1], x => `${x.t.ct} ct${x.t.st ? ` · ${x.t.st} st` : ''}`]];
-    atg = s ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${chips('atgf', [['all', 'All formats'], ['50', '50 overs'], ['t20', 'T20']], fmt)}${chips('atgw', [['retired', `Not active in ${B.year}`], ['all', 'Everyone']], who)}</div><div class="grid">${card('Runs', table(['#:n', 'Player', 'Runs:n', 'Avg:n', 'Last:n'], s.bat.map(x => [x.rank, nm(x), `<b>${nl(x.t.runs)}</b>`, nf(x.t.avg, 2), x.last]), 10), 4)}${card('Wickets', table(['#:n', 'Player', 'Wkts:n', 'Avg:n', 'Last:n'], s.bowl.map(x => [x.rank, nm(x), `<b>${x.t.w}</b>`, nf(x.t.bavg, 2), x.last]), 10), 4)}${card('Catches & stumpings', table(['#:n', 'Player', 'Ct:n', 'St:n', 'Last:n'], s.field.map(x => [x.rank, nm(x), `<b>${x.t.ct}</b>`, x.t.st, x.last]), 10), 4)}</div><p class="sub" style="font-size:12px">Women: career totals in the women's competitions (VCC Women and the HCC-VCC Combinatie) from every match since 2021, the first season of the women's team in the Matchcentre. Friendlies left out.</p>` : card('', empty('History data is not in this build.'));
+    atg = s ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${chips('atgf', [['all', 'All formats'], ['50', '50 overs'], ['t20', 'T20']], fmt)}${chips('atgw', [['retired', `Not active in ${B.year}`], ['all', 'Everyone']], who)}</div><div class="grid">${card('Runs', table(['#:n', 'Player', 'Runs:n', 'Avg:n', 'Last:n'], s.bat.map(x => [x.rank, nm(x), `<b>${nl(x.t.runs)}</b>`, nf(x.t.avg, 2), x.last]), 10), 4)}${card('Wickets', table(['#:n', 'Player', 'Wkts:n', 'Avg:n', 'Last:n'], s.bowl.map(x => [x.rank, nm(x), `<b>${x.t.w}</b>`, nf(x.t.bavg, 2), x.last]), 10), 4)}${card('Catches & stumpings', table(['#:n', 'Player', 'Ct:n', 'St:n', 'Last:n'], s.field.map(x => [x.rank, nm(x), `<b>${x.t.ct}</b>`, x.t.st, x.last]), 10), 4)}</div><p class="sub" style="font-size:12px">Women: career totals in the women's competitions (VCC Women and the HCC-VCC Combinatie) from the yearbooks since 1982 and every match since 2021. The yearbooks have no figures per player for 1986–1993, 1996, 2001 and 2002, there was no women's team from 2004 to 2011, and T20 counts only from 2021. Averages leave out the runs and wickets that were printed only as a career total. Friendlies left out.</p>` : card('', empty('History data is not in this build.'));
   }
   // innings with a retirement whose ball-by-ball does not fit the card: the stands stay estimated (~), listed so they can be fixed
   const pchk = (B.pflags || []).filter(x => x[3] === 'v').sort((a, b) => b[4] - a[4]).map(x => ({ href: `#/match/${x[1]}`, cls: 'link', cells: [fmtD(x[4]), `<span class="opp">${clubLogo(x[6])}${esc(x[5])}</span>`, `<span class="sub" style="font-size:12px">${x[7].map(esc).join('<br>')}</span>`] }));
@@ -824,7 +824,7 @@ async function pageStandings() {
   return { crumbs: 'Standings', title: `Standings ${yT()}`, meta: SCOPE_LABEL[st.scope], html: sec('positions', 'Final positions', overview) + (raceHtml ? sec('race', 'Race', raceHtml) : '') + (full ? sec('tables', 'Tables', `<div class="grid">${full}</div>`) : '') };
 }
 
-// ---- history: travel in time. A slider over every match since 2020 and the manual season totals before (≤2004 … 2019) ---------
+// ---- history: travel in time. A slider over every match since 2020 and the season totals before (women from 1982, men ≤2004 … 2019) ---------
 // Everything shows the state at the slider: totals, all-time lists, per season. Club, one team, or one player.
 const HV = { idx: null, timer: null };
 function histAt(h) { const i = HV.idx == null ? h.matches.length - 1 : Math.min(HV.idx, h.matches.length - 1), m = h.matches[i]; return { i, m, lab: m[4] & 4 ? (m[6] === 2004 ? 'up to 2004' : `season ${m[6]}`) : fmtD(m[1]) }; }
@@ -879,7 +879,7 @@ async function pageHistory(arg = '') {
   const ctl = `<div class="c" style="margin-bottom:var(--gap)"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="chips">${lk('#/history', 'VCC as a club', mode === 'club')}${lk('#/history/team/', 'Team', mode === 'team')}${lk('#/history/player/', 'Player', mode === 'player')}</div></div>${pick}
     <div class="rctl" style="margin-top:14px"><button class="rplay" data-hplay aria-label="Play">▶</button><span class="sub">${hY(h.years[0])}</span><input type="range" data-hslide min="0" max="${h.matches.length - 1}" value="${i}" aria-label="Moment in time"><span class="sub">${fmtD(h.matches[h.matches.length - 1][1])}</span></div>
     <div style="margin-top:6px;font:800 28px var(--head);color:var(--blue)">As at <span class="hasat"></span></div></div>`;
-  return { crumbs: mode === 'club' ? 'History' : '<a href="#/history">History</a>', title: mode === 'team' && ui.hteam ? `Travel in time · ${esc(ui.hteam)}` : mode === 'player' && ui.hpid != null ? `Travel in time · ${esc(h.players[ui.hpid][1])}` : 'Travel in time', meta: `Every match in the Matchcentre since 2020 plus the manual season totals (≤2004–2020) · ${SCOPE_LABEL[st.scope]}`, noSeason: true,
+  return { crumbs: mode === 'club' ? 'History' : '<a href="#/history">History</a>', title: mode === 'team' && ui.hteam ? `Travel in time · ${esc(ui.hteam)}` : mode === 'player' && ui.hpid != null ? `Travel in time · ${esc(h.players[ui.hpid][1])}` : 'Travel in time', meta: `Every match in the Matchcentre since 2020 plus season totals from the club records and yearbooks before that. ≤2004 = everything through 2004 that has no season of its own · ${SCOPE_LABEL[st.scope]}`, noSeason: true,
     html: ctl + '<div id="hist-body"></div>', after: () => histBody() };
 }
 function histPlay(btn) {
