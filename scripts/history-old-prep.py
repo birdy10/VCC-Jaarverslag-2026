@@ -27,5 +27,5 @@ for r in wb['Bowl Cum 2025'].iter_rows(min_row=2, values_only=True):
     if not r[0] or not isinstance(r[10], (int, float)) or r[10] > 2020 or (r[10] == 2020 and r[9] in MC2020): continue
     e = ent(r[0], r[1], r[9], int(r[10])); e['w'] += num(r[5]); e['bruns'] += num(r[4]); e['bballs'] += num(r[7])
 out = [e for e in d.values() if e['inn'] or e['w'] or e['bballs'] or e['ct'] or e['st']]
-json.dump({'source': 'Bat (& Fielding) Cum 2025 / Bowl Cum 2025 (Gents), seasons before 2020 and 2020 for teams without Matchcentre data', 'rows': out}, open('data/history-old.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'source': 'Bat (& Fielding) Cum 2025 / Bowl Cum 2025 (Gents), seasons before 2020 and 2020 for teams without Matchcentre data', 'rows': out}, open('data/history-old.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print(len(out), 'rows', len({e['key'] for e in out}), 'players', 'with MC id', len({e['key'] for e in out if e['id']}), 'years', sorted({e['year'] for e in out})[:3], '..', max(e['year'] for e in out), 'teams', sorted({e['team'] for e in out}))

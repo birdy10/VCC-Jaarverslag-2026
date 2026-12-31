@@ -1,0 +1,280 @@
+{
+ "_comment": "Questions for the Jaarverslag team, shown in the review artifact (#vragen-jaarverslagteam). This list replaces the Questions tab of the old Google Sheet. nr = stable id: answers are stored in db collection 'team' as <nr>_<visitor>, so never renumber. When solved: status 'solved' + answer.",
+ "questions": [
+  {
+   "nr": 20,
+   "status": "open",
+   "topic": "Statistieken",
+   "q": "Waar zijn de statistieken van het Flamingo Junioren Toernooi 2026?",
+   "ctx": "In onze Matchcentre-gegevens staat het toernooi wel in 2021, 2024 en 2025 (toen als ‘CTC De Flamingo’s Jeugd Toernooi’), maar niet in 2026. Is het in 2026 gespeeld? Zo ja: wie heeft de scorekaarten? Al besloten: deze wedstrijden tellen mee in de statistieken."
+  },
+  {
+   "nr": 21,
+   "status": "open",
+   "topic": "Partnerships",
+   "q": "In welke competitie speelden deze teams? VCC 2 in 1962 en 1977, VCC 3 in 1973 en 2003, en de veteranen in 1980.",
+   "ctx": "Dit ontbreekt nog bij zes oude partnershiprecords: tegen Ajax 2 (1962), Victoria 3 (1973), Concordia (1977), Alkmaar (1980), en TAC’90 en Punjab CC 2 (2003)."
+  },
+  {
+   "nr": 19,
+   "status": "open",
+   "topic": "Mijlpalen",
+   "q": "Vermelden we de 1.000 runs van Babette de Leede alsnog, ook al haalde zij die al in 2024?",
+   "ctx": "Zij staat nu op 1.238 runs (dames, zonder T20). De mijlpaal is nooit in een jaarverslag genoemd. Voorstel: ‘Alsnog vermeld: Babette de Leede passeerde in 2024 de 1.000 runs en staat nu op 1.238.’",
+   "note": "Zijn er nog meer? Ja, zeven oud-speelsters. Zij staan niet in de mijlpaallijsten van 1995 tot en met 2002. Ook Kenny Jackson komt door de correctie boven de 1.000 (1.771 runs), maar bij hem is niet nagekeken of dat eerder is vermeld. Advies: noem Babette in de lijst, en de oud-speelsters samen in één zin.",
+   "table": {
+    "head": [
+     "Speelster",
+     "Mijlpaal",
+     "Seizoen",
+     "Totaal"
+    ],
+    "rows": [
+     [
+      "Dorith van der Laan",
+      "1.000 runs",
+      "1998",
+      "1.855 runs"
+     ],
+     [
+      "Dorith van der Laan",
+      "50 wickets",
+      "1998",
+      "80 wickets"
+     ],
+     [
+      "Marieke Begthel-Spijkerboer",
+      "1.000 runs",
+      "2000",
+      "1.237 runs"
+     ],
+     [
+      "Caroline Hes",
+      "100 wickets",
+      "2000",
+      "104 wickets"
+     ],
+     [
+      "Carola Vroom",
+      "50 wickets",
+      "2000",
+      "99 wickets"
+     ],
+     [
+      "Pepita Versteeg",
+      "50 wickets",
+      "1984",
+      "57 wickets"
+     ],
+     [
+      "Natasha Debeus-Labohm",
+      "50 wickets",
+      "2003",
+      "51 wickets"
+     ],
+     [
+      "Daisy Dormits",
+      "50 wickets",
+      "2000",
+      "50 wickets"
+     ]
+    ]
+   }
+  },
+  {
+   "nr": 7,
+   "status": "open",
+   "topic": "Mijlpalen",
+   "q": "Tellen we de mijlpalen van speelsters alleen bij de dames, of over hun hele loopbaan (dames en heren samen)?",
+   "ctx": "Dit maakt alleen verschil voor Babette de Leede. Samen geteld haalde zij de 1.000 runs al in 2022 in plaats van 2024, en krijgt zij in 2026 een extra mijlpaal: 50 vangen. Nu houden we dames en heren apart.",
+   "chart": [
+    {
+     "title": "Runs",
+     "step": 1000,
+     "rows": [
+      [
+       "Babette de Leede",
+       1238,
+       460
+      ],
+      [
+       "Nicola Payne",
+       29,
+       1027
+      ],
+      [
+       "Daisy Dormits",
+       529,
+       0
+      ],
+      [
+       "José Evenblij",
+       493,
+       30
+      ],
+      [
+       "Carlijn van Koolwijk",
+       392,
+       6
+      ],
+      [
+       "Annemijn van Beuge",
+       346,
+       33
+      ]
+     ]
+    },
+    {
+     "title": "Wickets",
+     "step": 50,
+     "rows": [
+      [
+       "Daisy Dormits",
+       50,
+       0
+      ],
+      [
+       "Nicola Payne",
+       1,
+       42
+      ],
+      [
+       "Eva Lynch",
+       39,
+       0
+      ],
+      [
+       "Annemijn van Beuge",
+       37,
+       2
+      ],
+      [
+       "Janna van Hilten",
+       36,
+       3
+      ]
+     ]
+    },
+    {
+     "title": "Vangen",
+     "step": 50,
+     "rows": [
+      [
+       "Babette de Leede",
+       19,
+       39
+      ],
+      [
+       "Eva Lynch",
+       16,
+       0
+      ],
+      [
+       "José Evenblij",
+       10,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 22,
+   "status": "open",
+   "topic": "Mijlpalen",
+   "q": "Zijn Ingeborg Dekker en Ingeborg Schras dezelfde persoon?",
+   "ctx": "Ingeborg Dekker haalde van 1997 tot en met 1999 38 wickets. Ingeborg Schras staat in de oude lijst met precies 38 wickets tot en met 2000. Waarschijnlijk is dat één persoon die van naam veranderde, en tellen haar wickets nu dubbel. Zo ja: dan voegen we de namen samen en hoort zij met 53 wickets ook bij de mijlpalen (50 wickets)."
+  },
+  {
+   "nr": 2,
+   "status": "open",
+   "topic": "Hoogste scores",
+   "q": "Houden we jeugd, heren en dames apart bij het bepalen van een nieuwe hoogste score? En T20?",
+   "ctx": "Voor spelers die uit de jeugd komen, kan een jeugdwedstrijd de hoogste score veranderen (bijv. Cedric de Lange, Danial Razzaqi, Jamie Stemmet). Sommige spelers spelen in meerdere groepen, zoals Carlijn van Koolwijk (dames en heren)."
+  },
+  {
+   "nr": 4,
+   "status": "open",
+   "topic": "Hoogste scores",
+   "q": "Wie komt er in de lijst met nieuwe hoogste scores: iedereen, of pas vanaf een minimum (bijv. 50 runs)?",
+   "ctx": "Van 0* naar 1 is officieel ook een nieuwe hoogste score. Zonder minimum telde de lijst voor 2026 52 spelers."
+  },
+  {
+   "nr": 5,
+   "status": "open",
+   "topic": "Hoogste scores",
+   "q": "Nemen we in die lijst ook HCC-speelsters van de HCC-VCC Combinatie op?",
+   "ctx": ""
+  },
+  {
+   "nr": 8,
+   "status": "open",
+   "topic": "Bekers",
+   "q": "Er is een Bowlingbeker en een Fieldingbeker, maar geen Battingbeker. Klopt dat?",
+   "ctx": "Er is wel een Openingsbokaal voor de openers."
+  },
+  {
+   "nr": 12,
+   "status": "open",
+   "topic": "Bekers",
+   "q": "Kloppen de criteria voor de Bowlingbeker en de Wicketkeepersbeker?",
+   "ctx": "Nu: Bowlingbeker = meeste wickets. Wicketkeepersbeker = vangen als wicketkeeper plus stumpings. Of moeten vangen en stumpings apart? De Fieldingbeker staat vast: alleen vangen als velder."
+  },
+  {
+   "nr": 10,
+   "status": "open",
+   "topic": "All Time Greats",
+   "q": "All Time Greats fielden: krijgen stumpings een eigen tabel?",
+   "ctx": "Nu tellen vangen en stumpings samen voor de ranglijst."
+  },
+  {
+   "nr": 1,
+   "status": "solved",
+   "topic": "Spelers",
+   "q": "Is Ryan Klein (twee profielen in de Matchcentre: 11298676 en 11299375) één en dezelfde speler?",
+   "answer": "Ja, één speler. Zijn twee profielen tellen samen."
+  },
+  {
+   "nr": 13,
+   "status": "open",
+   "topic": "Spelers",
+   "q": "Zijn Waqar Khan en Waqas Khan dezelfde persoon? En klopt het gekoppelde profiel van Hamid Miakhel?",
+   "ctx": "Ze zijn nu samengevoegd via handmatige koppelingen. Iemand die de spelers kent, moet dit bevestigen."
+  },
+  {
+   "nr": 16,
+   "status": "open",
+   "topic": "Partnerships",
+   "q": "Wat zijn de volledige namen van M. Mieras, S. Sukdeo, S. Jurawon en R. Jharap?",
+   "ctx": "De oude recordlijsten geven alleen voorletters. M. Mieras kan Martin of Marion zijn, R. Jharap kan Robert of Radjin zijn."
+  },
+  {
+   "nr": 17,
+   "status": "solved",
+   "topic": "Partnerships",
+   "q": "Vullen we de competitie in bij de oude partnershiprecords, of laten we die kolom leeg?",
+   "answer": "Ja, ingevuld. Bij 85 van de 91 records staat nu de competitie, uit de eindstanden in de jaarverslagen (2023 en 2024: Matchcentre). Zes blijven leeg omdat het jaarverslag de competitie niet noemt."
+  },
+  {
+   "nr": 15,
+   "status": "solved",
+   "topic": "Partnerships",
+   "q": "Laten we partnerships uit vriendschappelijke wedstrijden weg uit de lijst boven de 75 runs?",
+   "answer": "Ja. Vriendschappelijke wedstrijden tellen niet mee, bekerwedstrijden wel. De lijst gaat van 88 naar 85 partnerships. Hetzelfde geldt voor de lijsten met 50 runs of meer (van 125 naar 121) en 3 slachtoffers of meer (van 36 naar 35)."
+  },
+  {
+   "nr": 18,
+   "status": "solved",
+   "topic": "Partnerships",
+   "q": "Hoe tonen we partnerships als een batter ‘retired not out’ ging?",
+   "answer": "Ze blijven staan met ‘bij benadering’."
+  },
+  {
+   "nr": 14,
+   "status": "solved",
+   "topic": "Partnerships",
+   "q": "VCC Veteranen, 3e wicket (15.08.92): 111 of 113 runs?",
+   "answer": "113 runs (van 33 naar 146). Zo staat het in de gegevens voor het jaarverslag."
+  }
+ ]
+}

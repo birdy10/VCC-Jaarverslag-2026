@@ -42,11 +42,13 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
 // ---- record partnerships since 1932: which 2026 stands beat a record -----------------------------------------------
 {
   const rec = rd('record-partnerships-2025.json').teams;
+  const leagues = new Map(rd('record-leagues.json').rows.map(l => [`${l.team}|${l.wkt}|${l.date}`, l.league])); // from the 'Eindstanden' of each yearbook
+  for (const [t, l] of Object.entries(rec)) for (const r of l) r.league = leagues.get(`${t}|${r.wkt}|${r.date}`) || '';
   const alias = { 'VCC ZA 1': 'VCC Zami1', 'VCC ZA 2': 'VCC Zami2' };
   // full names: 'M.Vroom' -> 'Mike Vroom' when initials + surname match exactly one known player (base workbooks + this season)
   // one candidate per Matchcentre id (the workbook name and the Matchcentre name of one player are the same person, e.g. Mo / Mohammad Qadar)
   const byId = new Map();
-  for (const e of [...rd('milestones-base-2025.json').gents, ...rd('milestones-base-2025.json').dames]) byId.set(MERGE[e.id] || e.id || e.name, e.name);
+  for (const e of [...rd('milestones-base-2025.json').gents, ...rd('milestones-base-2025.json').dames.filter(e => e.id)]) byId.set(MERGE[e.id] || e.id || e.name, e.name);
   for (const a of S.rows.apps) byId.set(MERGE[a.pid] || a.pid, nm(a.pid));
   const known = new Set(byId.values());
   const sfx = n => /jr\.?$/i.test(n.trim()) ? 'jr' : /sr\.?$/i.test(n.trim()) ? 'sr' : '';
@@ -111,7 +113,8 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   const active26 = new Set(S.rows.apps.filter(comp).map(a => MERGE[a.pid] || a.pid));
   const S25 = V.prepare(rd('season-2025.json'));
   const active25 = new Set(S25.rows.apps.filter(comp).map(a => MERGE[a.pid] || a.pid));
-  const lastPlayed = e => (e.id && active26.has(e.id) ? 2026 : e.id && active25.has(e.id) ? 2025 : e.last);
+  const LAST = rd('last-played.json').players; // real last year of players who stopped before 2004 (the workbook has one lump row 2004)
+  const lastPlayed = e => (e.id && active26.has(e.id) ? 2026 : e.id && active25.has(e.id) ? 2025 : e.last === 2004 && LAST[e.name] ? LAST[e.name] : e.last);
   const all = [...merged.values()];
   // Inactive = no appearance in that season (the manual 'Print' flag is not reliable: it still lists players who stopped years ago).
   // NEW = inactive now but still played in 2025, so they move into the ranks this year.
@@ -135,7 +138,8 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   }
 }
 
-// ---- All Time Greats dames: players without an appearance in 2026; NEW = played in 2025 but not in 2026 ------------------------------
+// ---- All Time Greats dames: players without an appearance in 2026; NEW = played in 2025 but not in 2026.
+// partBat / partBowl / noBalls: old yearbooks without innings, runs or overs for some seasons -> those columns stay empty ------------------------------
 {
   const base = rd('milestones-base-2025.json').dames;
   const act = Sx => new Set(Sx.rows.apps.filter(a => a.side === 'v' && !/Pre-season|Friendl/i.test(a.m.teamObj.grade)).map(a => a.pid));
@@ -149,10 +153,10 @@ const fmtDate = ms => { const x = new Date(ms); return `${x.getDate()}-${x.getMo
   out.atgDames = {};
   for (const [cat, f] of Object.entries(mk)) {
     const list = ys => base.filter(e => f.min(e) && !(ys === 2026 ? a26.has(e.id) : a25.has(e.id))).sort(f.sort);
-    const prev = list(2025), cur = list(2026).slice(0, 25), pr = new Map(prev.map((e, i) => [e.id, i + 1]));
-    out.atgDames[cat] = cur.map((e, i) => ({ rank: i + 1, prevRank: pr.get(e.id) || null, isNew: !pr.has(e.id), name: e.name, id: e.id, lastPlayed: a25.has(e.id) ? 2025 : e.last,
-      runs: e.runs, hs: hsTxt(e.hs), inn: e.inn, no: e.no, avg: e.inn - e.no > 0 ? +(e.runs / (e.inn - e.no)).toFixed(2) : null, ct: e.ct, st: e.st,
-      wkts: e.wkts, runsB: e.runs_b, overs: `${Math.floor(e.balls / 6)}.${e.balls % 6}`, bavg: e.wkts ? +(e.runs_b / e.wkts).toFixed(2) : null, econ: e.balls ? +(e.runs_b / (e.balls / 6)).toFixed(2) : null }));
+    const prev = list(2025), cur = list(2026).slice(0, 25), pr = new Map(prev.map((e, i) => [e.id || e.name, i + 1]));
+    out.atgDames[cat] = cur.map((e, i) => ({ rank: i + 1, prevRank: pr.get(e.id || e.name) || null, isNew: !pr.has(e.id || e.name), name: e.name, id: e.id, lastPlayed: a25.has(e.id) ? 2025 : e.last,
+      runs: e.runs, hs: hsTxt(e.hs), inn: e.partBat ? null : e.inn, no: e.partBat ? null : e.no, avg: !e.partBat && e.inn - e.no > 0 ? +(e.runs / (e.inn - e.no)).toFixed(2) : null, ct: e.ct, st: e.st,
+      wkts: e.wkts, runsB: e.partBowl ? null : e.runs_b, overs: e.noBalls ? '' : `${Math.floor(e.balls / 6)}.${e.balls % 6}`, bavg: !e.partBowl && e.wkts ? +(e.runs_b / e.wkts).toFixed(2) : null, econ: !e.noBalls && e.balls ? +(e.runs_b / (e.balls / 6)).toFixed(2) : null }));
   }
 }
 

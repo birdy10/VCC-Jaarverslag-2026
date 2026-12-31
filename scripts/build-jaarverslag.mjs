@@ -377,7 +377,8 @@ function milesTable(cat) {
   return rows.length ? table('miles', ['', 'Name', 'Mijlpaal', 'Totaal t/m 2026'], rows.map((r, i) => tr([i + 1, noInit(r.name) + (r.sec === 'dames' ? ' (Dames)' : ''), dots(r.milestone), dots(r.after)])).join('')) : '<p class="none">Geen mijlpalen in 2026.</p>';
 }
 const atgBat = rows => table('bat atg', ['', 'Name', 'runs', 'hs', '', 'inn', 'no', 'avg', 'ct', 'st', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), dots(r.runs), ...star(r.hs ?? ''), r.inn, r.no, f2(r.avg), r.ct, r.st, r.lastPlayed ?? ''])).join(''));
-const atgBowl = rows => table('bowl atg', ['', 'Name', 'overs', 'runs', 'wkts', 'avg', 'econ', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), r.overs, dots(r.runsB), r.wkts, f2(r.bavg), f2(r.econ), r.lastPlayed ?? ''])).join(''));
+const damesNote = '<p class="dnote">Dames: seizoenen vanaf 1982, zonder T20. Een leeg vak betekent dat de oude jaarverslagen dit cijfer niet voor elk seizoen geven.</p>';
+const atgBowl = rows => table('bowl atg', ['', 'Name', 'overs', 'runs', 'wkts', 'avg', 'econ', 'laatste jaar'], rows.map(r => tr([r.rank, noInit(r.name), r.overs, dots(r.runsB ?? ''), r.wkts, f2(r.bavg), f2(r.econ), r.lastPlayed ?? ''])).join(''));
 // dates as 18-7-2026 everywhere (the record file has 16.05.93); two-digit years after 26 are 19xx (the club started in 1932)
 const dmy = d => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(String(d ?? '')); if (!m) return d ?? ''; const y = m[3].length === 4 ? m[3] : (+m[3] > 26 ? '19' : '20') + m[3]; return `${+m[1]}-${+m[2]}-${y}`; };
 // a new record stand of 2026: score at the start and the end of the stand, and each batter's score in that innings
@@ -391,11 +392,11 @@ function standDetail(n) {
   const a = sc(n.pa), b = sc(n.pb);
   return { from, to: from + p.runs, ar: a ? a.runs : '', ao: a ? !a.out : false, br: b ? b.runs : '', bo: b ? !b.out : false };
 }
-const recordTables = () => Object.entries(REC.recordTable).map(([team, rows]) => `<h5 class="tt">${esc(team)}</h5>` + simple('rec', ['Wkt', 'Runs', 'Batters', 'Opponent', 'Date', 'From-to'],
+const recordTables = () => Object.entries(REC.recordTable).map(([team, rows]) => `<h5 class="tt">${esc(team)}</h5>` + simple('rec', ['Wkt', 'Runs', 'Batters', 'Opponent', 'League', 'Date', 'From-to'],
   rows.map(r0 => {
     const n = (REC.newRecords || []).find(x => x.team === team && x.wkt === r0.wkt);
-    return n ? { ...r0, wkt: `${n.wkt} (nieuw)`, runs: n.runs, notout: n.unbroken, a: n.a, b: n.b, ar: '', br: '', ao: false, bo: false, opp: n.opp, date: n.date, from: '', to: '', ...standDetail(n) } : r0;
-  }).map(r => [r.wkt, `${r.runs}${r.notout ? '*' : ''}`, `${r.a} ${r.ar ?? ''}${r.ao ? '*' : ''} & ${r.b} ${r.br ?? ''}${r.bo ? '*' : ''}`, r.opp, dmy(r.date), r.to === '' || r.to == null || r.from == null ? '' : `${r.from}-${r.to}`]))).join('');
+    return n ? { ...r0, wkt: `${n.wkt} (nieuw)`, runs: n.runs, notout: n.unbroken, a: n.a, b: n.b, ar: '', br: '', ao: false, bo: false, opp: n.opp, league: n.league, date: n.date, from: '', to: '', ...standDetail(n) } : r0;
+  }).map(r => [r.wkt, `${r.runs}${r.notout ? '*' : ''}`, `${r.a} ${r.ar ?? ''}${r.ao ? '*' : ''} & ${r.b} ${r.br ?? ''}${r.bo ? '*' : ''}`, r.opp, r.league || '', dmy(r.date), r.to === '' || r.to == null || r.from == null ? '' : `${r.from}-${r.to}`]))).join('');
 function bekerTables() {
   const prog = rows => table('beker', ['', 'Name', 'inn', 'runs', 'avg 2026', 'avg 2023-25', 'verschil'], rows.slice(0, 5).map((r, i) => tr([i + 1, noInit(r.name), r.inns, r.runs, f2(r.avg), f2(r.prevAvg), `+${f2(r.diff)}`])).join(''));
   const top = (h, rows, f) => table('beker', ['', 'Name', ...h], rows.slice(0, 5).map(r => tr([r.rank, noInit(r.name), ...f(r)])).join(''));
@@ -536,13 +537,13 @@ function renderSection(sec) {
     items.push('Winnaars nog te bevestigen: dit zijn de ranglijsten uit de data, geen toekenning');
   } else if (sec.id === 'atg-bat') {
     body += `<h5 class="tt">All Time Greats batten &ndash; Heren, Top 25 (t/m 2026)</h5>` + atgBat(REC.atg.bat.slice(0, 25));
-    body += `<h5 class="tt">All Time batten &ndash; Dames, Top 10 (t/m 2026)</h5>` + atgBat(REC.atgDames.bat.slice(0, 10));
+    body += `<h5 class="tt">All Time batten &ndash; Dames, Top 10 (t/m 2026)</h5>` + atgBat(REC.atgDames.bat.slice(0, 10)) + damesNote;
   } else if (sec.id === 'tot-bat') {
     body += `<h5 class="tt">Totaalstaat batten en fielden &ndash; Heren, Top 100 (t/m 2025)</h5>` + cumBat(CUM.gents_bat, 100);
     items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
   } else if (sec.id === 'atg-bowl') {
     body += `<h5 class="tt">All Time Greats bowlen &ndash; Heren, Top 25 (t/m 2026)</h5>` + atgBowl(REC.atg.bowl.slice(0, 25));
-    body += `<h5 class="tt">All Time bowlen &ndash; Dames, Top 10 (t/m 2026)</h5>` + atgBowl(REC.atgDames.bowl.slice(0, 10));
+    body += `<h5 class="tt">All Time bowlen &ndash; Dames, Top 10 (t/m 2026)</h5>` + atgBowl(REC.atgDames.bowl.slice(0, 10)) + damesNote;
   } else if (sec.id === 'tot-bowl') {
     body += `<h5 class="tt">Totaalstaat bowlen &ndash; Heren, Top 100 (t/m 2025)</h5>` + cumBowl(CUM.gents_bowl, 100);
     items.push('Tabel is de stand t/m 2025: het seizoen 2026 is nog niet opgeteld');
@@ -690,9 +691,9 @@ table.st.beker th:nth-child(n+3){width:22mm;white-space:nowrap}table.st.miles th
 table.st.sp:not(.rec):not(.p75) th:nth-child(1){width:24mm}table.st.sp:not(.rec):not(.p75) th:nth-child(2){width:40mm}table.st.sp:not(.rec):not(.p75) th:nth-child(3){width:60mm}table.st.sp:not(.rec):not(.p75) th:nth-child(4){width:20mm}
 table.st.sp:not(.rec):not(.p75) td:nth-child(-n+3),table.st.sp:not(.rec):not(.p75) th:nth-child(-n+3){text-align:left}
 table.st.sp:not(.rec):not(.p75) td:nth-child(1),table.st.sp:not(.rec):not(.p75) th:nth-child(1){text-align:right;padding-right:4mm}
-table.st.rec th:nth-child(1){width:18mm}table.st.rec th:nth-child(2){width:12mm}table.st.rec th:nth-child(3){width:78mm}table.st.rec th:nth-child(4){width:28mm}table.st.rec th:nth-child(5){width:20mm}table.st.rec th:nth-child(6){width:18mm}
-table.st.rec td:nth-child(1){font:inherit;text-align:left;color:inherit}table.st.rec td:nth-child(3),table.st.rec td:nth-child(4),table.st.rec td:nth-child(6),table.st.rec th:nth-child(3),table.st.rec th:nth-child(4),table.st.rec th:nth-child(6),table.st.rec th:nth-child(1){text-align:left}
-table.st.rec td:nth-child(5),table.st.rec th:nth-child(5){text-align:right;padding-right:4mm}
+table.st.sp.rec:not(.ds):not(.doc){width:174mm;table-layout:fixed;font-size:9pt}table.st.sp.rec:not(.ds):not(.doc) th:nth-child(1){width:15mm}table.st.sp.rec:not(.ds):not(.doc) th:nth-child(2){width:10mm}table.st.sp.rec:not(.ds):not(.doc) th:nth-child(3){width:59mm}table.st.sp.rec:not(.ds):not(.doc) th:nth-child(4){width:26mm}table.st.sp.rec:not(.ds):not(.doc) th:nth-child(5){width:31mm}table.st.sp.rec:not(.ds):not(.doc) th:nth-child(6){width:17mm}table.st.sp.rec:not(.ds):not(.doc) th:nth-child(7){width:16mm}table.st.rec td:nth-child(3){white-space:normal}
+table.st.rec td:nth-child(1){font:inherit;text-align:left;color:inherit}table.st.rec td:nth-child(3),table.st.rec td:nth-child(4),table.st.rec td:nth-child(5),table.st.rec td:nth-child(7),table.st.rec th:nth-child(3),table.st.rec th:nth-child(4),table.st.rec th:nth-child(5),table.st.rec th:nth-child(7),table.st.rec th:nth-child(1){text-align:left}
+table.st.rec td:nth-child(6),table.st.rec th:nth-child(6){text-align:right;padding-right:3mm}
 table.st.p75 th:nth-child(1){width:22mm}table.st.p75 th:nth-child(2){width:30mm}table.st.p75 th:nth-child(3),table.st.p75 th:nth-child(4){width:12mm}table.st.p75 th:nth-child(5){width:20mm}table.st.p75 th:nth-child(6){width:80mm}
 table.st.p75 td:nth-child(1),table.st.p75 th:nth-child(1){text-align:right;padding-right:4mm}table.st.p75 td:nth-child(2),table.st.p75 th:nth-child(2),table.st.p75 td:nth-child(6),table.st.p75 th:nth-child(6){text-align:left}
 table.st tfoot td{font-weight:700;border-bottom:0;border-top:0;padding-top:1.5mm}

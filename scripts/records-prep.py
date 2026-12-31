@@ -20,5 +20,11 @@ for e in els[start:end]:
         if re.match(r'^VCC', c[0]) and not any(c[1:]): team = c[0]; teams[team] = []; continue
         if c[0] == 'date' or not team or not re.match(r'\d\d\.\d\d\.\d\d', c[0]): continue
         teams[team].append({'date': c[0], 'opp': c[1], 'runs': num(c[2]) or ((num(c[6]) or 0) - (num(c[5]) or 0) or None), 'notout': c[3] in ('*',) , 'wkt': num(c[4]), 'from': num(c[5]), 'to': num(c[6]), 'a': c[7], 'ar': num(c[8]), 'ao': c[9] == '*', 'b': c[10], 'br': num(c[11]), 'bo': c[12] == '*'})
-json.dump({'source': 'JV 2025, Record partnerships sinds 1932', 'teams': teams}, open('data/record-partnerships-2025.json', 'w'), indent=1, ensure_ascii=False)
+# Corrections on the printed table, checked against the old yearbooks (Harold, 31-12-2026)
+FIX = [('VCC 1', '03.07.05', 151, {'date': '03.07.04'}),        # yearbook 2004
+       ('VCC Vet', '15.08.92', 111, {'runs': 113})]             # 33 to 146
+for t, dt, runs, new in FIX:
+    hit = [x for k, v in teams.items() if k.startswith(t) for x in v if x['date'] == dt and x['runs'] == runs]
+    assert len(hit) == 1, (t, dt, hit); hit[0].update(new)
+json.dump({'source': 'JV 2025, Record partnerships sinds 1932', 'teams': teams}, open('data/record-partnerships-2025.json', 'w', encoding='utf8'), indent=1, ensure_ascii=False)
 for k, v in teams.items(): print(k, len(v), [x['wkt'] for x in v])

@@ -78,7 +78,7 @@
     "bo": false
    },
    {
-    "date": "03.07.05",
+    "date": "03.07.04",
     "opp": "Hermes DVS",
     "runs": 151,
     "notout": false,
@@ -428,7 +428,7 @@
    },
    {
     "date": "01.06.03",
-    "opp": "TAC’90",
+    "opp": "TACâ€™90",
     "runs": 120,
     "notout": false,
     "wkt": 8,
@@ -962,7 +962,7 @@
    {
     "date": "15.08.92",
     "opp": "VRA",
-    "runs": 111,
+    "runs": 113,
     "notout": false,
     "wkt": 3,
     "from": 33,

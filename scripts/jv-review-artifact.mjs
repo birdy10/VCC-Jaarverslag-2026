@@ -35,10 +35,15 @@ for (const f of await fs.readdir(path.join(ROOT, 'media', 'jaarverslag', `copy${
 }
 const picks = Object.fromEntries(Object.entries(sel).map(([k, l]) => [k, l.map(p => ({ id: p.id, cap: p.cap || '' }))]));
 
+// questions for the Jaarverslag team (data/jv-team-questions.json): open ones get their own view
+const team = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'jv-team-questions.json'), 'utf8')).questions;
+const openQ = team.filter(q => q.status === 'open'); // shown in their own view, answers in db collection 'team'
+const solved = team.filter(q => q.status === 'solved').map(q => ({ q: q.q, answer: q.answer }));
+
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(path.join(OUT, 't'), { recursive: true });
 for (const p of man) await fs.copyFile(path.join(P26, 'thumb', `${p.id}.jpg`), path.join(OUT, 't', `${p.id}.jpg`));
 await fs.writeFile(path.join(OUT, 'doc.html'), doc);
-await fs.writeFile(path.join(OUT, 'data.json'), JSON.stringify({ year: YEAR, generated: issues.generated, src: issues.src, srcTitle: issues.srcTitle, issues: issues.issues, secs, inDoc, picks }));
+await fs.writeFile(path.join(OUT, 'data.json'), JSON.stringify({ year: YEAR, generated: issues.generated, src: issues.src, srcTitle: issues.srcTitle, issues: issues.issues, secs, inDoc, picks, solved, team: openQ }));
 await fs.copyFile(path.join(ROOT, 'scripts', 'jv-review', 'index.html'), path.join(OUT, 'index.html'));
 console.log(`dist/jv-review: ${issues.issues.length} points, ${man.length} thumbnails, ${docIds.size} photos in the document`);

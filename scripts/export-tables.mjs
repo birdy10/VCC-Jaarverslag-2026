@@ -98,6 +98,9 @@ for (const t of data.teams) {
 
 // ---- special performances, grouped per team ------------------------------------
 const all = V.apply(S, { result: 'all', venue: 'all', toss: 'all', side: 'v' });
+// Friendlies and pre-season matches don't count in the jaarverslag (Harold, 31 Dec 2026); cup matches do.
+const friendly = new Set(data.teams.filter(t => /Friendl|Pre-season/i.test(t.grade)).map(t => t.id));
+for (const k of ['bat', 'bowl', 'field', 'pship']) all[k] = all[k].filter(x => !friendly.has(x.m.team));
 const byTeam = (rows, map) => data.teams.filter(t => rows.some(x => x.m.team === t.id)).map(t => ({
   team: t.label + (/(T20)/.test(t.grade) ? ' T20' : ''), grade: t.grade,
   rows: rows.filter(x => x.m.team === t.id).sort((a, b) => a.m.date - b.m.date).map(map),

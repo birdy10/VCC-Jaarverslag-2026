@@ -1,0 +1,551 @@
+{
+ "source": "League per record partnership: 'Eindstanden' page of each yearbook; 2023 and 2024 from the Matchcentre. Empty = the yearbook does not print the league. Added 31-12-2026 (answer to team question 17).",
+ "rows": [
+  {
+   "team": "VCC 1",
+   "wkt": 1,
+   "date": "16.05.93",
+   "league": "Hoofdklasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 2,
+   "date": "06.08.00",
+   "league": "Hoofdklasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 3,
+   "date": "23.05.99",
+   "league": "Eerste Klasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 4,
+   "date": "20.08.95",
+   "league": "Hoofdklasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 5,
+   "date": "15.07.89",
+   "league": "Eerste Klasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 5,
+   "date": "03.07.04",
+   "league": "Hoofdklasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 6,
+   "date": "27.05.85",
+   "league": "Overgangsklasse A"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 7,
+   "date": "09.08.81",
+   "league": "Tweede Klasse A2"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 8,
+   "date": "11.06.89",
+   "league": "Eerste Klasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 9,
+   "date": "07.08.94",
+   "league": "Hoofdklasse"
+  },
+  {
+   "team": "VCC 1",
+   "wkt": 10,
+   "date": "13.07.86",
+   "league": "Eerste Klasse"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 1,
+   "date": "12.08.18",
+   "league": "Overgangsklasse B"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 2,
+   "date": "20.05.13",
+   "league": "Tweede Klasse A"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 3,
+   "date": "15.05.89",
+   "league": "Tweede Klasse A2"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 4,
+   "date": "16.05.93",
+   "league": "Tweede Klasse A1"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 5,
+   "date": "26.05.13",
+   "league": "Tweede Klasse A"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 6,
+   "date": "08.08.04",
+   "league": "Overgangsklasse A"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 7,
+   "date": "23.07.77",
+   "league": ""
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 8,
+   "date": "17.06.62",
+   "league": ""
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 9,
+   "date": "02.07.00",
+   "league": "Reserve Hoofdklasse"
+  },
+  {
+   "team": "VCC 2",
+   "wkt": 10,
+   "date": "10.07.04",
+   "league": "Overgangsklasse A"
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 1,
+   "date": "07.07.19",
+   "league": "Derde Klasse C"
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 2,
+   "date": "24.06.90",
+   "league": "Tweede Klasse D4"
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 3,
+   "date": "20.08.89",
+   "league": "Tweede Klasse D4"
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 4,
+   "date": "01.09.13",
+   "league": "Tweede Klasse B"
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 5,
+   "date": "27.07.03",
+   "league": ""
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 6,
+   "date": "07.07.18",
+   "league": "Derde Klasse A"
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 7,
+   "date": "13.05.73",
+   "league": ""
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 8,
+   "date": "01.06.03",
+   "league": ""
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 9,
+   "date": "20.06.10",
+   "league": "Tweede Klasse A"
+  },
+  {
+   "team": "VCC 3",
+   "wkt": 10,
+   "date": "01.07.07",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 1,
+   "date": "25.06.17",
+   "league": "Zomi"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 2,
+   "date": "25.05.08",
+   "league": "Tweede Klasse A"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 3,
+   "date": "08.06.08",
+   "league": "Tweede Klasse A"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 4,
+   "date": "05.09.99",
+   "league": "Tweede Klasse D2"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 5,
+   "date": "25.06.89",
+   "league": "Derde Klasse D"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 6,
+   "date": "30.06.24",
+   "league": "Vierde Klasse"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 7,
+   "date": "23.05.04",
+   "league": "Vierde Klasse B"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 8,
+   "date": "11.05.08",
+   "league": "Tweede Klasse A"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 9,
+   "date": "02.08.92",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 4",
+   "wkt": 10,
+   "date": "13.08.88",
+   "league": "Derde Klasse D"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 1,
+   "date": "07.07.24",
+   "league": "Vierde Klasse"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 2,
+   "date": "05.07.12",
+   "league": "Zomi"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 3,
+   "date": "04.08.24",
+   "league": "Vierde Klasse"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 4,
+   "date": "08.06.96",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 5,
+   "date": "21.06.92",
+   "league": "Derde Klasse A"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 6,
+   "date": "09.05.91",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 7,
+   "date": "15.08.99",
+   "league": "Derde Klasse A"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 8,
+   "date": "16.07.95",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 9,
+   "date": "14.07.90",
+   "league": "Derde Klasse C"
+  },
+  {
+   "team": "VCC 5",
+   "wkt": 10,
+   "date": "12.07.86",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 1,
+   "date": "09.06.96",
+   "league": "Derde Klasse C"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 2,
+   "date": "08.06.08",
+   "league": "Vierde Klasse C"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 3,
+   "date": "20.08.95",
+   "league": "Derde Klasse A"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 4,
+   "date": "27.05.97",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 5,
+   "date": "05.06.95",
+   "league": "Derde Klasse A"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 6,
+   "date": "04.05.97",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 7,
+   "date": "06.07.08",
+   "league": "Vierde Klasse C"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 8,
+   "date": "22.07.95",
+   "league": "Derde Klasse A"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 9,
+   "date": "15.06.08",
+   "league": "Vierde Klasse C"
+  },
+  {
+   "team": "VCC 6",
+   "wkt": 10,
+   "date": "20.07.97",
+   "league": "Derde Klasse B"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 1,
+   "date": "13.07.91",
+   "league": "Veteranen C"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 2,
+   "date": "26.05.84",
+   "league": "Veteranen B"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 3,
+   "date": "15.08.92",
+   "league": "Veteranen C"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 4,
+   "date": "16.07.83",
+   "league": "Veteranen B"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 5,
+   "date": "02.07.83",
+   "league": "Veteranen B"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 6,
+   "date": "09.08.86",
+   "league": "Veteranen B"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 7,
+   "date": "05.07.86",
+   "league": "Veteranen B"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 8,
+   "date": "21.05.88",
+   "league": "Veteranen A"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 9,
+   "date": "01.06.91",
+   "league": "Veteranen C"
+  },
+  {
+   "team": "VCC Veteranen",
+   "wkt": 10,
+   "date": "17.05.80",
+   "league": ""
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 1,
+   "date": "10.06.23",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 2,
+   "date": "06.05.17",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 3,
+   "date": "29.05.10",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 4,
+   "date": "02.05.09",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 5,
+   "date": "15.05.10",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 6,
+   "date": "11.08.07",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 7,
+   "date": "25.05.91",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 8,
+   "date": "14.06.14",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 9,
+   "date": "23.05.98",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami1",
+   "wkt": 10,
+   "date": "21.05.11",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 1,
+   "date": "24.05.08",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 2,
+   "date": "30.08.08",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 3,
+   "date": "22.05.04",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 4,
+   "date": "22.07.06",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 5,
+   "date": "05.05.07",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 6,
+   "date": "21.06.08",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 7,
+   "date": "18.08.07",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 8,
+   "date": "03.06.06",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 9,
+   "date": "05.05.05",
+   "league": "Zami"
+  },
+  {
+   "team": "VCC Zami2",
+   "wkt": 10,
+   "date": "07.06.08",
+   "league": "Zami"
+  }
+ ]
+}
