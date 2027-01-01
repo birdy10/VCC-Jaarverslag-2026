@@ -595,6 +595,54 @@ async function pageTeam(label) {
   };
 }
 
+// ---- travel in time for one player: a slider over the player's own matches and season totals; the career chart, the three bars per
+// season and the table follow it. Used on the player page and the all-time career page. The place of the slider is kept in ui.tt.
+let TT = null;
+function ttHtml(rows, ok) {
+  TT = { rows, ok, last: rows.length - 1 };
+  const few = new Set(rows.map(r => H.matches[r[0]][1])).size < 3;
+  return (few ? '' : `<div class="c tt"><h2><span>Career building up</span><span class="aside">drag the slider, or point at the line</span></h2><div id="tt-chart"></div>
+    <div class="rctl"><button class="rplay" data-ttplay aria-label="Play">▶</button><input type="range" data-ttslide min="0" max="${TT.last}" value="${ttAt()}" aria-label="Moment in the career"></div><div class="tt-at" id="tt-at"></div></div>`)
+    + `<div class="c tt"><h2><span>Per season</span><span class="aside">${few ? '' : 'up to the slider; grey = still to come'}</span></h2><div class="tt3" id="tt-per"></div></div>`;
+}
+const sinceY = rows => { const r = rows.find(x => !(H.matches[x[0]][4] & 4)); return r ? H.matches[r[0]][6] : ''; }; // first season with match figures instead of season totals
+const ttAt = () => { let n = ui.tt == null ? TT.last : Math.min(TT.last, +ui.tt); const d = i => H.matches[TT.rows[i][0]][1]; while (n < TT.last && d(n + 1) === d(n)) n++; return n; }; // figures of one day or season belong together
+// One bar per calendar year, so a gap in a career shows as a gap. Grey behind: the full season.
+function miniBars(title, per, get, fmt, c) {
+  const W = 360, HH = 138, T = 18, B0 = HH - 20, n = per.length, bw = W / n, mx = Math.max(...per.map(d => (d.full && get(d.full)) || 0)); if (!(mx > 0)) return '';
+  const best = per.reduce((a, d) => (((d.now && get(d.now)) || 0) > ((a.now && get(a.now)) || 0) ? d : a), per[0]), sel = per.find(d => d.y === st.year && d.now) || best, step = Math.max(1, Math.ceil(36 / bw)), hh = v => (v || 0) / mx * (B0 - T);
+  return `<div><h3>${title}</h3><svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="${title} per season" style="display:block;width:100%;height:auto"><line x1="0" x2="${W}" y1="${B0}" y2="${B0}" stroke="#b9c3d1"/>${per.map((d, i) => {
+    const f = d.full ? get(d.full) : null, v = d.now ? get(d.now) : null, x = i * bw, w = Math.min(bw * .72, 34), on = d === sel && v, a = Math.max(18, Math.min(W - 18, x + bw / 2));
+    const bar = (q, col) => (q ? `<rect x="${(x + (bw - w) / 2).toFixed(1)}" y="${(B0 - Math.max(1.5, hh(q))).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1.5, hh(q)).toFixed(1)}" rx="2" fill="${col}"/>` : '');
+    return `<g data-tip="${esc(`${hY(d.y)}: ${f == null ? 'no figures' : `${fmt(f)} ${title.toLowerCase()}`}${v != null && v !== f ? ` (${fmt(v)} at the slider)` : ''}`)}"><rect x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${HH}" fill="transparent"/>${v === f ? '' : bar(f, '#dfe5ed')}${bar(v, c)}${on ? `<text x="${a.toFixed(1)}" y="${(B0 - hh(Math.max(v, f)) - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">${fmt(v)}</text>` : ''}${(n - 1 - i) % step === 0 ? `<text x="${a.toFixed(1)}" y="${HH - 5}" font-size="11" text-anchor="middle" fill="${d.y === st.year ? 'var(--blue)' : '#6b778a'}" font-weight="${d.y === st.year ? 700 : 400}">${d.y % 1 ? hY(d.y) : n > 9 ? `'${String(d.y).slice(2)}` : d.y}</text>` : ''}</g>`;
+  }).join('')}</svg></div>`;
+}
+function ttDraw() {
+  const box = document.getElementById('tt-per'); if (!box || !TT) return;
+  const { rows, ok } = TT, n = ttAt(), now = rows.slice(0, n + 1), m = H.matches[rows[n][0]], t = hAgg(now, ok), yr = x => H.matches[x[0]][6];
+  const el = document.getElementById('tt-chart');
+  if (el) {
+    const ch = careerChart(H, rows, rows[n][0], el.clientWidth); el.innerHTML = ch.html; ch.bind(el.querySelector('.cchart'));
+    document.getElementById('tt-at').innerHTML = `<b>${m[4] & 4 ? (m[6] % 1 ? `Up to ${Math.floor(m[6])}` : `After season ${m[6]}`) : fmtD(m[1])}</b>${[`${nf(t.runs)} runs`, t.avg != null ? `average ${nf(t.avg, 1)}` : '', `${nf(t.w)} wickets`, `${nf(t.ct)} catches`, t.m ? `${nf(t.m)} matches${t.old ? ` since ${sinceY(rows)}` : ''}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('')}`;
+  }
+  const ys = [...new Set(rows.map(yr))].sort((a, b) => a - b), a = ys.filter(y => y % 1).concat([]), w = ys.filter(y => !(y % 1)); // ≤2004 first, then every calendar year
+  if (w.length) for (let y = w[0]; y <= w[w.length - 1]; y++) a.push(y);
+  const agg = (l, y) => { const q = l.filter(x => yr(x) === y); return q.length ? hAgg(q, ok) : null; }, per = a.sort((x, y) => x - y).map(y => ({ y, full: agg(rows, y), now: agg(now, y) }));
+  box.innerHTML = miniBars('Runs', per, q => q.runs, v => nf(v), 'var(--s1)') + miniBars('Batting average', per, q => q.avg, v => nf(v, 1), 'var(--s1)') + miniBars('Wickets', per, q => q.w, v => nf(v), 'var(--s2)') || empty('No runs or wickets.');
+  const tab = document.getElementById('tt-tab'); if (!tab) return;
+  const cells = (l, q, car) => { const d = v => (q.old && !q.m ? '—' : v); return [l, car ? q.m + (q.old ? '+' : '') : d(q.m), q.i, nf(q.runs), q.hs < 0 ? '—' : q.hs + (q.hsno ? '*' : ''), nf(q.avg, 1), nf(q.sr, 0), d(`${q.f50}/${q.f100}`), q.w, d(q.bw ? `${q.bw}-${q.br}` : '—'), nf(q.bavg, 1), nf(q.econ, 2), q.ct, q.st]; };
+  const open = tab.querySelector('.more.open');
+  tab.innerHTML = table(['Season', 'Mat:n', 'Inn:n', 'Runs:n', 'HS:n', 'Avg:n', 'SR:n', '50/100:n', 'Wkts:n', 'Best:n', 'B avg:n', 'Econ:n', 'Ct:n', 'St:n'], [{ cls: 'tot', cells: cells('Career', t, true) }, ...per.filter(d => d.now).reverse().map(d => ({ cls: d.y === st.year ? 'vcc' : '', cells: cells(hY(d.y), d.now) }))], 9);
+  if (open) tab.querySelector('[data-more]')?.click();
+}
+function ttPlay(btn) {
+  const stop = () => { clearInterval(HV.timer); HV.timer = null; btn.textContent = '▶'; btn.setAttribute('aria-label', 'Play'); };
+  if (HV.timer) return stop();
+  if (ttAt() >= TT.last) ui.tt = 0;
+  btn.textContent = '❚❚'; btn.setAttribute('aria-label', 'Pause');
+  const go = () => { const s = document.querySelector('[data-ttslide]'); if (!s) return stop(); s.value = ui.tt; ttDraw(); if (+ui.tt >= TT.last) return stop(); ui.tt = Math.min(TT.last, +ui.tt + Math.ceil(TT.last / 60)); };
+  HV.timer = setInterval(go, 200); go();
+}
 async function pagePlayer(pid) {
   const S = await season(st.year), h = hist(), name = wwName(pid);
   const r = apply(S, { player: pid }), bat = V.batting(r.bat, r.apps)[0], bowl = V.bowling(r.bowl)[0], fld = V.fielding(r.field)[0];
@@ -609,7 +657,7 @@ async function pagePlayer(pid) {
     kpi('Matches', all.m || !all.old ? nf(all.m) : '—', st.year ? (all.m ? `${nf(career.m)} before ${st.year}` : all.old ? 'not recorded' : '') : early ? `+${early} earlier season${early === 1 ? '' : 's'}` : ''),
     kpi('Runs', nf(all.runs), all.i ? `${nf(all.i)} inns` : ''),
     kpi('Batting avg', nf(all.avg, 1), vs(all.avg, 'avg', { dp: 1 })),
-    kpi('Strike rate', nf(all.sr, 0), all.sr != null && early ? `since ${B.years[0]}` : vs(all.sr, 'sr', {})),
+    kpi('Strike rate', nf(all.sr, 0), all.sr != null && early ? `since ${sinceY(hrows.filter(x => hOk()(H.matches[x[0]])))}` : vs(all.sr, 'sr', {})),
     kpi('Wickets', nf(all.w), all.bw ? `best ${all.bw}-${all.br}` : ''),
     kpi('Economy', nf(all.econ, 2), vs(all.econ, 'econ', { dp: 2, lower: true })),
     kpi('Catches · st', `${nf(all.ct)} · ${nf(all.st)}`, all.ro ? `${all.ro} run outs` : ''),
@@ -636,23 +684,21 @@ async function pagePlayer(pid) {
   const wper = ui.wper === 'career' || (!ui.wper && !hasSeason) ? 'career' : 'season';
   const wm = WIDX.filter(m => m.players.some(p => p[0] === pid) && (wper === 'career' || yOk(m.year)));
   const wagonHead = chips('wper', [['season', st.year ? `Season ${st.year}` : 'All seasons'], ['career', 'Since 2020']], wper);
-  const wagon = WIDX.some(m => m.players.some(p => p[0] === pid)) ? `<div style="margin-bottom:10px">${wagonHead}</div><div class="grid">${card('All shots', `<div id="pw-agg"><div class="loading">Loading ${wm.length} matches…</div></div>`, 7)}${card('Per match', grid(wm.map(m => { const p = m.players.find(x => x[0] === pid); return thumb(m.id, pid, `<b>${fmtD(m.date)}</b><br>${esc(m.home)} v ${esc(m.away)}<br>${p[2]} (${p[3]})${m.vid ? ' · ▶' : ''}`); }), 6), 5, 'click: timeline & highlights')}</div>` : card('', empty('No matches with shot data.'));
+  const wagon = WIDX.some(m => m.players.some(p => p[0] === pid)) ? `${st.year ? `<div style="margin-bottom:10px">${wagonHead}</div>` : ''}<div class="grid">${card('All shots', `<div id="pw-agg"><div class="loading">Loading ${wm.length} matches…</div></div>`, 7)}${card('Per match', grid(wm.map(m => { const p = m.players.find(x => x[0] === pid); return thumb(m.id, pid, `<b>${fmtD(m.date)}</b><br>${esc(m.home)} v ${esc(m.away)}<br>${p[2]} (${p[3]})${m.vid ? ' · ▶' : ''}`); }), 6), 5, 'click: timeline & highlights')}</div>` : card('', empty('No matches with shot data.'));
   // career per season (history) + compare
   let careerHtml = '';
   if (hrows.length) {
-    const ys = h.years.filter(y => hrows.some(rw => h.matches[rw[0]][6] === y));
-    const per = ys.map(y => [y, hAgg(hrows, m => HSC.all(m) && m[6] === y)]).reverse();
-    const tot = hAgg(hrows, HSC.all);
-    const dash = (t, v) => (t.old && !t.m ? '—' : v);
-    const rowsC = per.map(([y, t]) => ({ cls: y === st.year ? 'vcc' : '', cells: [hY(y), dash(t, t.m), t.i, nf(t.runs), t.hs < 0 ? '—' : t.hs + (t.hsno ? '*' : ''), nf(t.avg, 1), nf(t.sr, 0), dash(t, `${t.f50}/${t.f100}`), t.w, dash(t, t.bw ? `${t.bw}-${t.br}` : '—'), nf(t.bavg, 1), nf(t.econ, 2), t.ct, t.st] }));
-    rowsC.unshift({ cls: '', cells: ['<b>Career</b>', tot.m + (tot.old ? '+' : ''), tot.i, `<b>${nf(tot.runs)}</b>`, tot.hs < 0 ? '—' : tot.hs + (tot.hsno ? '*' : ''), nf(tot.avg, 1), nf(tot.sr, 0), `${tot.f50}/${tot.f100}`, `<b>${tot.w}</b>`, tot.bw ? `${tot.bw}-${tot.br}` : '—', nf(tot.bavg, 1), nf(tot.econ, 2), tot.ct, tot.st] });
-    const A = ys.includes(+ui.ca) ? +ui.ca : ys[Math.max(0, ys.length - 2)], Bb = ys.includes(+ui.cb) ? +ui.cb : ys[ys.length - 1];
-    const ta = hAgg(hrows, m => m[6] === A), tb = hAgg(hrows, m => m[6] === Bb);
-    const cmpRow = (l, fa, fb, lower, dp = 0) => { const a = fa(ta), b = fb(tb); return [l, a == null ? '—' : nf(a, dp), b == null ? '—' : nf(b, dp), a == null || b == null ? '' : delta(b, a, { lower, dp, word: '' })]; };
-    const yopt = (key, v) => `<div class="chips sm">${ys.map(y => `<button class="chip" data-ui="${key}" data-v="${y}" aria-pressed="${y === v}">${hY(y)}</button>`).join('')}</div>`;
-    const cmp = ys.length > 1 ? card(`Compare <b>${hY(A)}</b> with <b>${hY(Bb)}</b>`, `<div class="cmpsel"><span>Season A</span>${yopt('ca', A)}<span>Season B</span>${yopt('cb', Bb)}</div>` + table(['', hY(A) + ':n', hY(Bb) + ':n', 'Change:n'], [cmpRow('Runs', t => t.runs, t => t.runs), cmpRow('Innings', t => t.i, t => t.i), cmpRow('Average', t => t.avg, t => t.avg, false, 1), cmpRow('Strike rate', t => t.sr, t => t.sr), cmpRow('Wickets', t => t.w, t => t.w), cmpRow('Bowling avg', t => t.bavg, t => t.bavg, true, 1), cmpRow('Economy', t => t.econ, t => t.econ, true, 2), cmpRow('Catches', t => t.ct, t => t.ct)], 12), 5) : '';
-    const avgLine = per.filter(([, t]) => t.avg != null).slice().reverse();
-    careerHtml = `<div class="grid">${card('Runs per season', seasonBars(per.slice().reverse().map(([y, t]) => ({ y, v: t.runs })), st.year), ys.length > 1 ? 7 : 12)}${cmp}${avgLine.length > 1 ? card('Batting average per season', CL.lineChart(avgLine.map(([y, t]) => ({ y: t.avg, tip: `${hY(y)}: average ${nf(t.avg, 1)} (${t.runs} runs)` })), { fmt: v => v.toFixed(0) }) + `<div class="legend" style="justify-content:space-between"><span>${hY(avgLine[0][0])}</span><span>${hY(avgLine[avgLine.length - 1][0])}</span></div>`, 6) : ''}${per.some(([, t]) => t.w) ? card('Wickets per season', seasonBars(per.slice().reverse().map(([y, t]) => ({ y, v: t.w })), st.year), avgLine.length > 1 ? 6 : 12) : ''}${card('', table(['Season', 'Mat:n', 'Inn:n', 'Runs:n', 'HS:n', 'Avg:n', 'SR:n', '50/100:n', 'Wkts:n', 'Best:n', 'B avg:n', 'Econ:n', 'Ct:n', 'St:n'], rowsC, 7))}</div><p class="sub" style="font-size:12px">Before 2020: season totals from the club's own records (no match counts, best bowling or 50s).</p>`;
+    const ok = m => HSC[st.scope](m) && (!st.f.teams.length || st.f.teams.includes(h.teams[m[2]])), rows = hrows.filter(x => ok(h.matches[x[0]])), ys = h.years.filter(y => rows.some(x => h.matches[x[0]][6] === y));
+    if (rows.length) {
+      const A = ys.includes(+ui.ca) ? +ui.ca : ys[Math.max(0, ys.length - 2)], Bb = ys.includes(+ui.cb) ? +ui.cb : ys[ys.length - 1];
+      const ta = hAgg(rows, m => m[6] === A), tb = hAgg(rows, m => m[6] === Bb);
+      const cmpRow = (l, k, lower, dp = 0) => { const x = ta[k], y = tb[k]; return [l, x == null ? '—' : nf(x, dp), y == null ? '—' : nf(y, dp), x == null || y == null ? '' : delta(y, x, { lower, dp, word: '' })]; };
+      // the last four seasons, the chosen ones always, the rest behind "…older"
+      const near = ys.slice(-4), far = ys.filter(y => !near.includes(y));
+      const yopt = (key, l, v) => `<span>${l}</span><div class="chips sm">${ys.filter(y => ui.cmo || near.includes(y) || y === v).map(y => `<button class="chip" data-ui="${key}" data-v="${y}" aria-pressed="${y === v}">${hY(y)}</button>`).join('')}</div>`;
+      const cmp = ys.length > 1 ? card('Compare seasons', `<div class="cmpsel">${yopt('ca', 'From', A)}${yopt('cb', 'To', Bb)}</div>${far.length ? `<button class="lnk cmo" data-ui="cmo" data-v="${ui.cmo ? '' : '1'}" aria-expanded="${!!ui.cmo}">${ui.cmo ? 'Fewer seasons' : `…${far.length} older season${far.length === 1 ? '' : 's'}`}</button>` : ''}` + table(['', hY(A) + ':n', hY(Bb) + ':n', 'Change:n'], [cmpRow('Runs', 'runs'), cmpRow('Innings', 'i'), cmpRow('Average', 'avg', false, 1), cmpRow('Strike rate', 'sr'), cmpRow('Wickets', 'w'), cmpRow('Bowling avg', 'bavg', true, 1), cmpRow('Economy', 'econ', true, 2), cmpRow('Catches', 'ct')], 12), 4) : '';
+      careerHtml = ttHtml(rows, ok) + `<div class="grid">${card('Season by season', '<div id="tt-tab"></div>', cmp ? 8 : 12, 'up to the slider')}${cmp}</div>${rows.some(x => h.matches[x[0]][4] & 4) ? `<p class="sub" style="font-size:12px;margin-top:-6px">— = not recorded: for the earlier seasons only the season totals are known.</p>` : ''}`;
+    }
   }
   // mentions in this season's Jaarverslag lists
   const J = B.jv || {}, ment = [];
@@ -664,11 +710,17 @@ async function pagePlayer(pid) {
   }
   const mc = `https://matchcentre.kncb.nl/player/${pid}/`;
   clUse(S, { player: pid, skipTiles: new Set(['Matches', 'Runs', 'Average', 'Strike rate', 'Wickets', 'Economy']) });
-  const prof = r.matches.length ? CL.playerProfile(r, pid) : '';
+  const prof = (r.matches.length && CL.playerProfile(r, pid)) || {}, when = st.year || 'since 2020', part = (id, t, x) => (x ? sec(id, `${t} · ${when}`, `<div class="cl">${x}</div>`) : '');
   return {
     crumbs: `<a href="#/players">Players</a>`, title: esc(name), fb: {}, pid, n: r.matches.length, zero: gone, meta: `${teams.map(tLink).join(' · ') || `No matches in ${yT()}`} · <a href="${mc}" target="_blank" rel="noopener">Matchcentre ↗</a>`,
-    html: `<div class="kpis">${k}</div>` + (gone ? card('', empty(`${noFig(`No figures for ${esc(name)} with these filters${st.year ? ` in ${st.year}` : ''}${st.f.teams.length ? ` for ${esc(st.f.teams.join(', '))}` : ''}.`)} The red filters on the side have no results.`)) : '') + (ment.length ? sec('honours', 'In the Jaarverslag', card('', list(ment, 6))) : '') + (prof ? clSec('profile', 'Season profile', `<div class="card"><div class="card-head"><h2>${st.year ? `Season ${st.year}` : `All seasons with scorecards`} in charts</h2></div>${all && all.old ? `<p class="sub" style="margin:0 0 12px">These charts and the match list below cover the ${nf(r.matches.length)} matches with a scorecard (${nf(bat ? bat.runs : 0)} runs, ${nf(bowl ? bowl.wkts : 0)} wickets). Earlier seasons have totals only: see Career.</p>` : ''}${prof}</div>`) : '') + (!rowsM.length ? '' : sec('matches', `Matches ${yS()}`, card('', table(['Date', 'Team', 'Opponent', 'Batting', 'Bowling', 'Fielding', ''], rowsM, 8)))) + (oldY(st.year) ? '' : sec('wagon', 'Wagon wheels', wagon)) + (careerHtml ? sec('career', 'Career', careerHtml, hi != null ? `<a href="${hLink(hi)}">Travel in time →</a>` : '') : ''),
+    // Order: the chosen season(s) in numbers, the whole career, then the matches and the detail per discipline.
+    html: sec('summary', st.year ? `Season ${st.year}` : 'All seasons', `<div class="kpis k7">${k}</div>` + (gone ? card('', empty(`${noFig(`No figures for ${esc(name)} with these filters${st.year ? ` in ${st.year}` : ''}${st.f.teams.length ? ` for ${esc(st.f.teams.join(', '))}` : ''}.`)} The red filters on the side have no results.`)) : ''))
+      + (ment.length ? sec('honours', 'In the Jaarverslag', card('', list(ment, 6))) : '')
+      + (careerHtml ? sec('career', `Career · travel in time${st.f.teams.length ? ` · ${esc(st.f.teams.join(', '))}` : ''}`, careerHtml) : '')
+      + (rowsM.length ? sec('matches', `Matches · ${when}`, (all && all.old ? `<p class="sub" style="margin:0 0 10px">From here on: the ${nf(r.matches.length)} matches with a scorecard (${nf(bat ? bat.runs : 0)} runs, ${nf(bowl ? bowl.wkts : 0)} wickets).</p>` : '') + card('', table(['Date', 'Team', 'Opponent', 'Batting', 'Bowling', 'Fielding', ''], rowsM, 8)) + (prof.team ? `<div class="cl" style="margin-top:var(--gap)">${prof.team}</div>` : '')) : '')
+      + part('batting', 'Batting', prof.bat) + (oldY(st.year) || !r.matches.length ? '' : sec('wagon', 'Wagon wheels', wagon)) + part('bowling', 'Bowling', prof.bowl) + part('fielding', 'Fielding', prof.field) + part('partnerships', 'Partnerships', prof.ps),
     after: async () => {
+      ttDraw();
       const el = document.getElementById('pw-agg'); if (!el) return;
       const files = await Promise.all(wm.map(m => loadWagon(m.id).catch(() => null)));
       const lines = files.filter(Boolean).flatMap(W => linesOf(W, pid)), z = Array(8).fill(0);
@@ -834,16 +886,16 @@ function pageCareer(e) {
   const z = v => (v ? nf(v) : NIL), avg = v => (v == null ? NIL : nf(v, 1)), cells = q => [z(q.i), z(q.no), z(q.runs), q.hs > 0 ? q.hs + (q.hsno ? '*' : '') : NIL, avg(q.avg), ovs(q.bballs) || NIL, z(q.bruns), z(q.w), avg(q.bavg), z(q.ct), z(q.st)];
   const rows = [...per.values()].map(rs => ({ m: h.matches[rs[0][0]], q: hAgg(rs, () => true) })).sort((a, b) => b.m[6] - a.m[6] || h.teams[a.m[2]].localeCompare(h.teams[b.m[2]]));
   const tr = ({ m, q }) => ({ cells: [m[6] % 1 ? `<span data-tip="Figures through ${Math.floor(m[6])} without a known season">${hY(m[6])}</span>` : m[6], esc(h.teams[m[2]]), esc(klOf(m)) || NIL, ...cells(q)] });
-  const by = f => { const o = {}; for (const r of e.rows) { const y = h.matches[r[0]][6]; if (Number.isInteger(y)) o[y] = (o[y] || 0) + r[f]; } const a = []; if (Object.keys(o).length) for (let y = Math.min(...Object.keys(o)); y <= Math.max(...Object.keys(o)); y++) a.push({ y, v: o[y] || 0, tip: y in o ? nf(o[y]) : 'no figures' }); return a; };
-  const bars = (l, d) => (d.length > 1 && d.some(x => x.v) ? card(`${l} per season`, seasonBars(d, d.reduce((a, b) => (b.v > a.v ? b : a)).y), 6, 'best season lit') : ''), charts = bars('Runs', by(4)) + bars('Wickets', by(8));
+  const charts = e.rows.length ? ttHtml(e.rows.slice().sort((a, b) => a[0] - b[0]), () => true) : '';
   return {
     crumbs: '<a href="#/players/all-time">All-time players</a>', title: esc(e.name), noPanel: true, wide: true,
     meta: [spanY(e), ...e.ks.map(esc)].join(' · '),
     side: `<div class="chips">${i >= 0 ? go(AT.seq[i - 1], '‹ ', '') + go(AT.seq[i + 1], '', ' ›') : ''}</div>`,
     html: `<div class="kpis">${kpi(e.Y.length === 1 ? 'Season' : 'Seasons', e.Y.length || '?')}${kpi('Runs', nf(t.runs))}${kpi('Highest', t.hs > 0 ? t.hs + (t.hsno ? '*' : '') : '—')}${kpi('Batting avg', nf(t.avg, 1))}${kpi('Wickets', nf(t.w))}${kpi('Bowling avg', nf(t.bavg, 1))}${kpi('Catches', nf(t.ct), t.st ? `${t.st} stumping${t.st === 1 ? '' : 's'}` : '')}</div>`
-      + (e.Y.length ? `<div class="c" style="margin-bottom:var(--gap)">${lifeAxis()}${lifeBar(e)}</div>` : '') + (charts ? `<div class="grid" style="margin-bottom:var(--gap)">${charts}</div>` : '')
+      + (e.Y.length ? `<div class="c" style="margin-bottom:var(--gap)">${lifeAxis()}${lifeBar(e)}</div>` : '') + charts
       + card('Per season and team', table(['Season', 'Team', 'Class', 'Inn:n', 'NO:n', 'Runs:n', 'HS:n', 'Avg:n', 'Overs:n', 'Conceded:n', 'Wkts:n', 'Avg:n', 'Ct:n', 'St:n'], [{ cls: 'vcc', cells: ['Career', '', '', ...cells(t)] }, ...rows.map(tr)], 60))
-      + `<p class="sub">League and cup matches; no T20, friendlies or youth.${typeof e.key === 'number' ? ` <a href="${pH(e.key)}">Match by match since 2020 →</a>` : ''} <a href="${hLink(e.pi)}">Travel in time →</a></p>`,
+      + `<p class="sub">League and cup matches; no T20, friendlies or youth.${typeof e.key === 'number' ? ` <a href="${pH(e.key)}">Match by match since 2020 →</a>` : ''}</p>`,
+    after: () => ttDraw(),
   };
 }
 document.addEventListener('click', ev => {
@@ -1547,6 +1599,7 @@ async function render(keepScroll) {
   const R = route(), tok = ++renderTok, y = scrollY;
   stopRace(); stopTravel(); if (HV.timer) { clearInterval(HV.timer); HV.timer = null; }
   document.querySelectorAll('#nav [data-nav]').forEach(a => a.setAttribute('aria-current', a.dataset.nav === R.nav ? 'page' : 'false'));
+  { const n = $('#nav'), on = n.querySelector('[aria-current="page"]'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2; } // phone: keep the open page in view
   if (cur !== R.key) { Object.keys(ui).forEach(k => { if (!['hand'].includes(k)) delete ui[k]; }); }
   if (!keepScroll) $('#main').innerHTML = '<div class="loading">Loading…</div>';
   let P; RCS = []; RC = null;
@@ -1604,6 +1657,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-freset]')) { st.f = JSON.parse(JSON.stringify(FDEF)); return changed(); }
   const op = t.closest('[data-opp]'); if (op) { st.f.opps = [op.dataset.opp]; return changed(); }
   const rc = t.closest('[data-race]'); if (rc) return raceCtl(rc);
+  const pp = t.closest('[data-ttplay]'); if (pp) return ttPlay(pp);
   const hp = t.closest('[data-hplay]'); if (hp) return histPlay(hp);
   const tp = t.closest('[data-tplay]'); if (tp) return travelPlay(tp);
   const tk = t.closest('[data-tksort]'); if (tk) { ui.tksort = tk.dataset.tksort; return render(true); }
@@ -1611,7 +1665,7 @@ document.addEventListener('click', e => {
   // classic statistics: sortable columns and "show more"
   const cs = t.closest('button[data-sort][data-k]'); if (cs) { const key = cs.dataset.sort, k = cs.dataset.k, c0 = cst.sorts[key], col = (CL.colReg[key] || []).find(c => c.k === k), first = col && col.num ? (col.asc ? 1 : -1) : 1; cst.sorts[key] = c0 && c0.k === k ? { k, dir: -c0.dir } : { k, dir: first }; return render(true); }
   const cm = t.closest('[data-more][data-step]'); if (cm) { const k = cm.dataset.more; cst.limits[k] = cm.dataset.step === 'all' ? 1e9 : (cst.limits[k] || +cm.dataset.step) + +cm.dataset.step; return render(true); }
-  const mb = t.closest('[data-more]'); if (mb) { const w = mb.closest('.more'); w.classList.toggle('open'); mb.textContent = w.classList.contains('open') ? 'Show fewer' : mb.textContent.replace('Show fewer', 'Show all'); if (!w.classList.contains('open')) { const n = w.querySelectorAll('tbody tr, .lr, .wh').length; mb.textContent = `Show all (${n})`; } wireThumbs(); return; }
+  const mb = t.closest('[data-more]'); if (mb) { const w = mb.closest('.more'); w.classList.toggle('open'); mb.textContent = w.classList.contains('open') ? 'Show fewer' : mb.textContent.replace('Show fewer', 'Show all'); if (!w.classList.contains('open')) { const n = w.querySelectorAll('tbody tr, .lr, .wh').length; mb.textContent = mb.dataset.lab || `Show all (${n})`; } wireThumbs(); return; }
   const go = t.closest('[data-goto]'); if (go) { e.preventDefault(); tocLock = Date.now() + 1200; secId = go.dataset.goto; syncUrl(); trackSec(secId); document.getElementById(go.dataset.goto)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const c = t.closest('[data-ui]'); if (c) { if (c.dataset.ui === 'hand') { st.hand = c.dataset.v; save(); } else { ui[c.dataset.ui] = c.dataset.v; if (c.dataset.ui === 'ptab') delete ui.psort; } return render(true); }
   const s = t.closest('th[data-sort]'); if (s) { ui.psort = s.dataset.sort; return render(true); }
@@ -1629,6 +1683,7 @@ document.addEventListener('change', e => {
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('fopp')) ui.oppOpen = e.target.open; }, true);
 document.addEventListener('input', e => {
   const s = e.target.closest('input[data-race-scrub]'); if (s) { RC = RCS[+s.dataset.raceScrub] || RC; return raceScrub(+s.value); }
+  const ts = e.target.closest('input[data-ttslide]'); if (ts) { ui.tt = +ts.value; return ttDraw(); }
   const hs = e.target.closest('input[data-hslide]'); if (hs) { HV.idx = +hs.value; return histBody(); }
   const q = e.target.closest('input.hsearch'); if (q) { // player search on the history page: up to 12 names, most runs first
     const h = hist(), v = q.value.trim().toLowerCase(), box = document.querySelector('.hsugg'); if (!box) return;
