@@ -149,7 +149,7 @@ function hAgg(rows, ok) {
   for (const r of rows) {
     const m = H.matches[r[0]]; if (!ok(m)) continue;
     const old = m[4] & 4; old ? t.old++ : t.m++;
-    t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5]; if (old && !r[2]) t.nr += r[4]; if (old && !r[9]) t.nw += r[8]; // totals printed without innings or runs conceded: not in the averages if (!old) t.rb += r[4];
+    t.i += r[2]; t.no += r[3]; t.runs += r[4]; t.balls += r[5]; if (old && !r[2]) t.nr += r[4]; if (old && !r[9]) t.nw += r[8]; if (!old) t.rb += r[4]; // nr, nw = totals printed without innings or runs conceded: not in the averages
     if ((r[2] || r[6]) && (r[6] > t.hs || (r[6] === t.hs && r[7]))) { t.hs = r[6]; t.hsno = r[7]; }
     if (!old) { if (r[6] >= 100) t.f100++; else if (r[6] >= 50) t.f50++; if (r[11] > t.bw || (r[11] === t.bw && r[11] > 0 && r[12] < t.br)) { t.bw = r[11]; t.br = r[12]; } }
     t.w += r[8]; t.bruns += r[9]; t.bballs += r[10]; t.ct += r[13]; t.st += r[14];
@@ -547,7 +547,19 @@ async function pagePlayer(pid) {
   const hi = h ? h.pIdx.get(pid) : null, hrows = hi != null ? h.byP.get(hi) || [] : [];
   const career = h ? hAgg(hrows, m => HSC[st.scope](m) && m[6] < st.year) : null;
   const teams = [...new Set(r.matches.map(m => m.teamObj.label))];
-  const k = [
+  // All seasons without match filters: the tiles show the whole career (history), the same totals as Travel in time. Charts and the match list need scorecards.
+  const all = !st.year && !fActive() && hrows.length ? hAgg(hrows, HSC[st.scope]) : null;
+  const early = all ? new Set(hrows.map(x => H.matches[x[0]]).filter(m => m[4] & 4 && HSC[st.scope](m)).map(m => m[6])).size : 0; // seasons with totals only
+  const bestAll = all && all.bw ? `best ${all.bw}-${all.br}` : '';
+  const k = all ? [
+    kpi('Matches', nf(all.m), early ? `+${early} earlier season${early === 1 ? '' : 's'}` : ''),
+    kpi('Runs', nf(all.runs), all.i ? `${nf(all.i)} inns` : ''),
+    kpi('Batting avg', nf(all.avg, 1)),
+    kpi('Strike rate', nf(all.sr, 0), all.sr != null && all.old ? `since ${B.years[0]}` : ''),
+    kpi('Wickets', nf(all.w), bestAll),
+    kpi('Economy', nf(all.econ, 2)),
+    kpi('Catches · st', `${nf(all.ct)} · ${nf(all.st)}`, fld && fld.ro ? `${fld.ro} run outs` : ''),
+  ].join('') : [
     kpi('Matches', r.matches.length, career ? st.year ? `${nf(career.m + (career.old ? 0 : 0))} before ${st.year}` : '' : ''),
     kpi('Runs', bat ? nf(bat.runs) : '—', bat && bat.inns ? `${bat.inns} inns` : ''),
     kpi('Batting avg', bat ? nf(bat.avg, 1) : '—', career && career.avg != null && bat && bat.avg != null ? delta(bat.avg, career.avg, { dp: 1, word: 'vs career' }) : ''),
@@ -601,7 +613,7 @@ async function pagePlayer(pid) {
   const prof = r.matches.length ? CL.playerProfile(r, pid) : '';
   return {
     crumbs: `<a href="#/players">Players</a>`, title: esc(name), fb: {}, n: r.matches.length, meta: `${teams.map(tLink).join(' · ') || `No matches in ${yT()}`} · <a href="${mc}" target="_blank" rel="noopener">Matchcentre ↗</a>`,
-    html: `<div class="kpis">${k}</div>` + (ment.length ? sec('honours', 'In the Jaarverslag', card('', list(ment, 6))) : '') + (prof ? clSec('profile', 'Season profile', `<div class="card"><div class="card-head"><h2>${st.year ? `Season ${st.year}` : `All seasons`} in charts</h2></div>${prof}</div>`) : '') + sec('matches', `Matches ${yT()}`, card('', table(['Date', 'Team', 'Opponent', 'Batting', 'Bowling', 'Fielding', ''], rowsM, 8))) + sec('wagon', 'Wagon wheels', wagon) + (careerHtml ? sec('career', 'Career', careerHtml, hi != null ? `<a href="${hLink(hi)}">Travel in time →</a>` : '') : ''),
+    html: `<div class="kpis">${k}</div>` + (ment.length ? sec('honours', 'In the Jaarverslag', card('', list(ment, 6))) : '') + (prof ? clSec('profile', 'Season profile', `<div class="card"><div class="card-head"><h2>${st.year ? `Season ${st.year}` : `All seasons with scorecards`} in charts</h2></div>${all && all.old ? `<p class="sub" style="margin:0 0 12px">These charts and the match list below cover the ${nf(r.matches.length)} matches with a scorecard (${nf(bat ? bat.runs : 0)} runs, ${nf(bowl ? bowl.wkts : 0)} wickets). Earlier seasons have totals only: see Career.</p>` : ''}${prof}</div>`) : '') + sec('matches', `Matches ${yT()}`, card('', table(['Date', 'Team', 'Opponent', 'Batting', 'Bowling', 'Fielding', ''], rowsM, 8))) + sec('wagon', 'Wagon wheels', wagon) + (careerHtml ? sec('career', 'Career', careerHtml, hi != null ? `<a href="${hLink(hi)}">Travel in time →</a>` : '') : ''),
     after: async () => {
       const el = document.getElementById('pw-agg'); if (!el) return;
       const files = await Promise.all(wm.map(m => loadWagon(m.id).catch(() => null)));
@@ -927,6 +939,50 @@ async function pageStandings() {
 // Everything shows the state at the slider: totals, all-time lists, per season. Club, one team, or one player.
 const HV = { idx: null, timer: null };
 function histAt(h) { const i = HV.idx == null ? h.matches.length - 1 : Math.min(HV.idx, h.matches.length - 1), m = h.matches[i]; return { i, m, lab: m[4] & 4 ? (m[6] === 2004.5 ? 'up to 2004' : `season ${m[6]}`) : fmtD(m[1]) }; }
+// Career building up: cumulative runs and wickets (each on its own scale), a dot at every milestone, and a live read-out on both axes.
+// The read-out follows the pointer; without a pointer it shows the state at the slider.
+const MILE = { y: v => [50, 100, 500].includes(v) || (v > 0 && v % 1000 === 0), w: v => v === 50 || (v > 0 && v % 100 === 0) };
+const milesIn = (k, from, to) => { const out = []; for (let v = Math.floor(from / 50) * 50 + 50; v <= to; v += 50) if (MILE[k](v)) out.push(v); return out; };
+function careerChart(h, rows, at, width) {
+  let cr = 0, cw = 0; const pts = rows.map(r => { const o = { y0: cr, w0: cw, i: r[0], m: h.matches[r[0]] }; cr += r[4]; cw += r[8]; return Object.assign(o, { y: cr, w: cw }); });
+  if (new Set(pts.map(p => p.m[1])).size < 3) return null;
+  const W = Math.round(Math.max(300, Math.min(1400, width || 1000))), H = 280, ML = 82, MR = 16, T = 26, BT = H - 26;
+  const d0 = Date.UTC(Math.floor(pts[0].m[6]), 0, 1), d1 = Math.min(h.matches[h.matches.length - 1][1], Date.UTC(Math.floor(pts[pts.length - 1].m[6]), 11, 31));
+  const X = ms => ML + Math.max(0, Math.min(1, (ms - d0) / (d1 - d0))) * (W - ML - MR), mx = { y: Math.max(1, cr), w: Math.max(1, cw) }, Y = (k, v) => BT - v / mx[k] * (BT - T);
+  const S = [['y', 'var(--s1)', 'runs'], ...(cw >= 5 ? [['w', 'var(--s2)', 'wkts']] : [])];
+  pts.forEach(p => { p.x = X(p.m[1]); });
+  const when = m => (m[4] & 4 ? (m[6] === 2004.5 ? 'up to 2004' : `season ${m[6]}`) : fmtD(m[1]));
+  // years along the bottom
+  let lx = -99; const y0 = new Date(d0).getUTCFullYear(), y1 = new Date(d1).getUTCFullYear(); let yl = '';
+  for (let y = y0; y <= y1; y++) { const x = X(Date.UTC(y, 0, 1)), lab = x - lx >= 42 && x < W - 24; if (lab) lx = x; yl += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${BT}" stroke="#e3e8ef"/>${lab ? `<text x="${x.toFixed(1)}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#6b778a">${y}</text>` : ''}`; }
+  const line = ([k, c]) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => `${p.x.toFixed(1)},${Y(k, p[k]).toFixed(1)}`).join(' ')}"/>`;
+  // milestones: at the match (or season) in which the number was reached; several at once = the highest
+  const ms = S.flatMap(([k, c, l]) => pts.map(p => { const v = milesIn(k, p[k + '0'], p[k]).pop(); return v ? { k, c, l, v, p, x: p.x, y: Y(k, p[k]), share: v / mx[k] } : null; }).filter(Boolean)).sort((a, b) => b.share - a.share);
+  const used = [], dots = ms.map(o => {
+    const txt = nf(o.v), w = txt.length * 7 + 4, other = o.k === 'y' ? 'w' : 'y', above = S.length < 2 || Y(o.k, o.p[o.k]) <= Y(other, o.p[other]);
+    const spot = [0, 15, -15].flatMap(dy => (above ? [-1, 1] : [1, -1]).map(s => [s, dy])).map(([s, dy]) => ({ s, y: o.y + dy, a: s < 0 ? o.x - 8 - w : o.x + 8, b: s < 0 ? o.x - 8 : o.x + 8 + w })).find(q => q.a >= ML && q.b <= W && !used.some(u => q.a < u.b && q.b > u.a && Math.abs(u.y - q.y) < 14) && !ms.some(d => d !== o && d.x + 6 > q.a && d.x - 6 < q.b && Math.abs(d.y - q.y) < 11) && q.y > 8 && q.y < BT + 4);
+    if (spot) used.push({ a: spot.a, b: spot.b, y: spot.y });
+    return `<g data-tip="${esc(`${txt} ${o.l === 'wkts' ? 'wickets' : 'runs'}: ${when(o.p.m)} (total then ${nf(o.p[o.k])})`)}"><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="10" fill="transparent"/><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="4.5" fill="#fff" stroke="${o.c}" stroke-width="2.5"/>${spot ? `<text x="${(o.x + spot.s * 9).toFixed(1)}" y="${(spot.y + 4).toFixed(1)}" font-size="12" font-weight="700" text-anchor="${spot.s < 0 ? 'end' : 'start'}" fill="${o.c}" stroke="#fff" stroke-width="4" paint-order="stroke">${txt}</text>` : ''}</g>`;
+  }).join('');
+  const chip = (x, y, w, txt, c) => `<rect x="${x.toFixed(1)}" y="${(y - 9).toFixed(1)}" width="${w}" height="18" rx="4" fill="${c}"/><text x="${(x + w / 2).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">${txt}</text>`;
+  const read = (p, x, lab) => { // p = last match counted, x = place of the vertical line
+    const v = S.map(([k, c, l]) => ({ c, l, n: p ? p[k] : 0, y: Y(k, p ? p[k] : 0) })), cy = v.map(o => o.y);
+    if (v.length > 1 && Math.abs(cy[0] - cy[1]) < 20) { const up = cy[0] <= cy[1] ? 0 : 1, mid = Math.max(T + 10, Math.min(BT - 10, (cy[0] + cy[1]) / 2)); cy[up] = mid - 10; cy[1 - up] = mid + 10; }
+    const w = lab.length * 6.6 + 12;
+    return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T - 6}" y2="${BT}" stroke="#44516a" stroke-dasharray="4 3"/>`
+      + v.map((o, j) => `<line x1="${ML}" x2="${(p ? p.x : x).toFixed(1)}" y1="${o.y.toFixed(1)}" y2="${o.y.toFixed(1)}" stroke="${o.c}" stroke-dasharray="2 3" opacity=".7"/>${p ? `<circle cx="${p.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="5" fill="${o.c}" stroke="#fff" stroke-width="2"/>` : ''}${chip(2, cy[j], ML - 6, `${nf(o.n)} ${o.l}`, o.c)}`).join('')
+      + chip(Math.max(ML, Math.min(W - w - 1, x - w / 2)), H - 12, w, esc(lab), '#44516a');
+  };
+  const atSlider = () => { let p = null; for (const q of pts) if (q.i <= at) p = q; const m = h.matches[at]; return p && m[1] > d1 ? read(p, p.x, when(p.m)) : read(p, X(m[1]), when(m)); }; // slider after the last season: the last match
+  return {
+    html: `<svg class="cchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Career building up: ${nf(cr)} runs, ${nf(cw)} wickets" style="display:block;width:100%;height:auto;touch-action:pan-y">${yl}<line x1="${ML}" x2="${W - MR}" y1="${BT}" y2="${BT}" stroke="#b9c3d1"/>${S.map(line).join('')}<g class="cread" pointer-events="none">${atSlider()}</g>${dots}</svg><ul class="legend"><li><i class="s1"></i>Runs (${nf(cr)})</li>${cw >= 5 ? `<li><i class="s2"></i>Wickets (${nf(cw)})</li>` : ''}<li>○ milestone</li><li>┆ slider, or the match you point at</li></ul>`,
+    bind: svg => {
+      const g = svg.querySelector('.cread');
+      svg.addEventListener('pointermove', e => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W; let p = pts[0]; for (const q of pts) if (Math.abs(q.x - x) <= Math.abs(p.x - x)) p = q; g.innerHTML = read(p, p.x, when(p.m)); });
+      svg.addEventListener('pointerleave', () => { g.innerHTML = atSlider(); });
+    },
+  };
+}
 function histBody() {
   const h = hist(), el = document.getElementById('hist-body'); if (!h || !el) return;
   const { i: at, lab } = histAt(h), mode = ui.hmode || 'club', sc = HSC[st.scope];
@@ -940,15 +996,11 @@ function histBody() {
   if (mode === 'player') {
     const rows = (h.byP.get(pi) || []).filter(r => ok(h.matches[r[0]])), t = hAgg(rows.filter(upTo), ok), all = hAgg(rows, ok);
     const ys = h.years.filter(y => rows.some(r => h.matches[r[0]][6] === y && r[0] <= at));
-    let cr = 0, cw = 0; const pts = rows.map(r => { cr += r[4]; cw += r[8]; return { y: cr, w: cw, i: r[0] }; });
-    const W = 1000, H = 200, i0 = h.matches[0][1], i1 = h.matches[h.matches.length - 1][1], X = ms => 8 + (ms - i0) / (i1 - i0) * (W - 16), mr = Math.max(1, cr), mw = Math.max(1, cw);
-    const line = (k, mx, c) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${pts.map(p => `${X(h.matches[p.i][1]).toFixed(1)},${(H - 6 - p[k] / mx * (H - 24)).toFixed(1)}`).join(' ')}"/>`;
-    let lx = -99; const yl = h.years.map(y => { const x = Math.max(8, X(Date.UTC(y, 0, 1))), lab = x - lx >= 44; if (lab) lx = x; return `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#e3e8ef"/>${lab ? `<text x="${x + 3}" y="12" font-size="11" fill="#8a96a8">${hY(y)}</text>` : ''}`; }).join('');
-    const cx = X(h.matches[at][1]);
-    const chart = new Set(pts.map(p => h.matches[p.i][1])).size > 2 ? `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${yl}${line('y', mr, 'var(--s1)')}${cw >= 5 ? line('w', mw, 'var(--s2)') : ''}<line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="var(--red)" stroke-dasharray="4 3"/></svg><ul class="legend"><li><i class="s1"></i>Runs (${nf(cr)})</li>${cw >= 5 ? `<li><i class="s2"></i>Wickets (${cw})</li>` : ''}<li style="color:var(--red)">┆ slider</li></ul>` : '';
+    const chart = careerChart(h, rows, at, el.clientWidth - 40);
     const per = ys.map(y => { const q = hAgg(rows.filter(r => upTo(r) && h.matches[r[0]][6] === y), ok); return { cells: [hY(y), q.old ? '—' : q.m, q.i, nf(q.runs), q.hs < 0 ? '—' : q.hs + (q.hsno ? '*' : ''), nf(q.avg, 1), q.w, nf(q.bavg, 1), q.ct, q.st] }; }).reverse();
     el.innerHTML = `<div class="kpis">${tile('Matches', t.m + (t.old ? ` <span class="sub" style="font-size:13px">+${((n) => `${n} earlier season${n === 1 ? '' : 's'}`)(new Set(rows.filter(r => upTo(r) && h.matches[r[0]][4] & 4).map(r => h.matches[r[0]][6])).size)}</span>` : ''))}${tile('Runs', nf(t.runs))}${tile('Average', nf(t.avg, 1))}${tile('Highest', t.hs < 0 ? '—' : t.hs + (t.hsno ? '*' : ''))}${tile('Wickets', t.w)}${tile('Catches', t.ct + (t.st ? ` · ${t.st} st` : ''))}</div>`
-      + `<div class="grid">${card(`Career building up · ${hName(pi)}`, chart || empty('Only season totals from the manual records (before 2021): no match-by-match line.'), 12, `${nf(all.runs)} runs and ${all.w} wickets in total`)}${card('Per season', table(['Season', 'Mat:n', 'Inn:n', 'Runs:n', 'HS:n', 'Avg:n', 'Wkts:n', 'B avg:n', 'Ct:n', 'St:n'], per, 10), 12)}</div>`;
+      + `<div class="grid">${card(`Career building up · ${hName(pi)}`, chart ? chart.html : empty('Only season totals from the manual records (before 2021): no match-by-match line.'), 12, `${nf(all.runs)} runs and ${all.w} wickets in total`)}${card('Per season', table(['Season', 'Mat:n', 'Inn:n', 'Runs:n', 'HS:n', 'Avg:n', 'Wkts:n', 'B avg:n', 'Ct:n', 'St:n'], per, 10), 12)}</div>`;
+    if (chart) chart.bind(el.querySelector('.cchart'));
     return;
   }
   // club or team: totals and the all-time lists up to the slider
