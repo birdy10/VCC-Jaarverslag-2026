@@ -5,7 +5,7 @@
 //   data/season-<y>.json  each clean innings gets inn.ps = st and inn.pr = ret (stats.js uses them instead of the fall-of-wicket guess); flagged innings keep the guess
 // Incremental: an innings is fetched once. Checked: the ball total must equal the scorecard total, else skipped.
 // Usage: node scripts/build-pships.mjs [lastYear] [--first 2020] [--all: fetch every innings again]
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = fs.readFileSync(path.join(ROOT, 'scripts', 'fetch-data.mjs'), 'utf8');
 const SECRET = /SHARED_SECRET\s*=\s*(['"`])(.*?)\1/.exec(src)?.[2];
@@ -15,6 +15,9 @@ const CF = path.join(ROOT, 'data', 'pships.json');
 const cache = fs.existsSync(CF) ? JSON.parse(fs.readFileSync(CF, 'utf8')) : {};
 const get = async url => { for (let a = 0; a < 3; a++) { try { const r = await fetch(url, { headers: { 'X-IAS-API-REQUEST': tok() } }); if (r.status === 200) return await r.json(); } catch {} await new Promise(r => setTimeout(r, 800)); } return null; };
 const RET = new Set([13, 14]);
+// Also tried: innings whose fall of wickets can't be right (stats.js standIssues), e.g. wicket numbers typed as scores (match 6076233)
+const ST = createRequire(import.meta.url)('../src/stats.js');
+function wrongFow(d) { const c = structuredClone(d); for (const m of c.matches) for (const i of m.innings || []) { delete i.ps; delete i.pr; } ST.prepare(c); return new Set(c.matches.flatMap(m => (m.innings || []).filter(i => i.sbad || i.sdrop).map(i => `${m.id}|${i.order}`))); }
 
 // Strict: every pair change without a wicket must be a batter the scorecard calls retired (rtno / retired hurt, or one who
 // came back later); every batter's runs from the balls must equal the card; dismissals must fit the card. Anything else is a flag.
@@ -56,9 +59,10 @@ let fetched = 0, patched = 0;
 for (let y = first; y <= last; y++) {
   const f = path.join(ROOT, 'data', `season-${y}.json`); if (!fs.existsSync(f)) continue;
   const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const wrong = wrongFow(d);
   for (const m of d.matches) for (const inn of m.innings || []) {
-    if (!(inn.bat || []).some(b => RET.has(b[6]) && b[8] == null) || inn.runs == null) continue;
     const key = `${m.id}|${inn.order}`;
+    if (!((inn.bat || []).some(b => RET.has(b[6]) && b[8] == null) || wrong.has(key)) || inn.runs == null) continue;
     if (!cache[key] || (y === last && cache[key].skip === 'no balls') || process.argv.includes('--all') || (process.argv.includes('--retry') && /^balls/.test(cache[key].skip || ''))) {
       const md = await get(`https://api.resultsvault.co.uk/rv/134453/matches/${m.id}/?apiid=1002&strmflg=3`);
       const t = md && (md.MatchTeams || []).find(t => (inn.order === 1) === !!t.batted_first);

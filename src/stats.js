@@ -22,7 +22,43 @@
   // Batters walk in by batting position; each wicket (ordered by fow, fow_order)
   // ends a stand. A retired batter leaves at an unknown score, so any stand that
   // involves one is marked approximate.
-  function partnerships(inn, bats) {
+  // The stands are then checked against the batters' own scores (standIssues): a mistyped
+  // fall of wicket would otherwise give a stand that never happened.
+  function partnerships(inn, bats, force) {
+    const out = rawStands(inn, bats);
+    inn.sbad = null; inn.sdrop = 0;
+    if (force || !out.length) return out;
+    const { bad, drop } = standIssues(inn, bats, out);
+    if (bad.length) { inn.sbad = bad; return []; }
+    inn.sdrop = drop.size;
+    return out.filter(p => !drop.has(p));
+  }
+  // bad: the fall of wickets can't be right, so no stand of this innings counts. drop: single impossible stands in an innings
+  // with a retired batter (who was at the crease is then a guess). '{pid}' in a reason = the batter's name.
+  //  1 a wicket can't fall at a score above the innings total
+  //  2 wicket scores 1, 2, 3, 4 ... = the wicket numbers typed in the score field
+  //  3 the batters already out can't have more runs together than the score at that wicket
+  //  4 a stand can't be more than the runs of its two batters plus all extras
+  //  5 a batter's own runs can't be more than the stands he was in
+  function standIssues(inn, bats, st) {
+    const bad = [], drop = new Set(), by = new Map(bats.map(b => [b.pid, b.runs]));
+    const extras = Math.max(0, inn.runs - bats.reduce((s, b) => s + b.runs, 0)), cap = p => (by.get(p.a) || 0) + (by.get(p.b) || 0) + extras;
+    const exact = Array.isArray(inn.ps), guess = st.some(p => p.approx);
+    if (!exact) {
+      const w = bats.filter(b => b.fow != null && !NOT_OUT.has(b.did) && b.did !== 13 && b.how !== ABSENT).sort((a, b) => a.fow - b.fow || (a.fowOrder || 0) - (b.fowOrder || 0));
+      const over = w.find(b => b.fow > inn.runs); if (over) bad.push(`wicket of {${over.pid}} at ${over.fow}, but the innings ended on ${inn.runs}`);
+      if (w.length >= 4 && w.every((b, i) => b.fow === i + 1)) bad.push(`the wicket scores are just 1 to ${w.length}: wicket numbers, not scores`);
+      let sum = 0; for (const [i, b] of w.entries()) { sum += b.runs; if (sum > b.fow) { bad.push(`wicket ${i + 1} at ${b.fow}, but the batters out by then had made ${sum}`); break; } }
+    }
+    const got = new Map();
+    for (const p of st) {
+      got.set(p.a, (got.get(p.a) || 0) + p.runs); got.set(p.b, (got.get(p.b) || 0) + p.runs);
+      if (p.runs > cap(p)) { if (guess || exact) drop.add(p); else bad.push(`stand of ${p.runs} for wicket ${p.wkt}, but {${p.a}} and {${p.b}} made ${cap(p) - extras} plus ${extras} extras in the whole innings`); }
+    }
+    if (!guess && !exact) for (const [pid, v] of got) if ((by.get(pid) || 0) > v) bad.push(`{${pid}} made ${by.get(pid)}, but the stands with this batter add up to ${v}`);
+    return { bad, drop };
+  }
+  function rawStands(inn, bats) {
     // Exact stands from ball-by-ball (scripts/build-pships.mjs) when a batter retired: [wkt, runs, a, b, unbroken, retired]
     if (Array.isArray(inn.ps)) return inn.ps.map(s => ({ wkt: s[0], runs: s[1], a: s[2], b: s[3], approx: false, unbroken: !!s[4], retired: !!s[5] }));
     const order = bats.filter(b => b.how !== ABSENT).sort((a, b) => a.pos - b.pos);
@@ -330,7 +366,7 @@
   }
 
   root.VCCStats = {
-    prepare, apply, applyFixes, matchFilter, batting, bowling, fielding, fieldingByMatch, summary, partnerships, canonTeam,
+    prepare, apply, applyFixes, matchFilter, batting, bowling, fielding, fieldingByMatch, summary, partnerships, standIssues, canonTeam,
     toBalls, toOvers, HOW, NOT_OUT,
   };
   if (typeof module !== 'undefined') module.exports = root.VCCStats;

@@ -144,12 +144,13 @@ function hist() {
   H.teams.forEach((t, i) => { const m = /^(.*) \(rest ≤(\d{4})\)$/.exec(t), to = m ? H.teams.indexOf(m[1]) : -1; if (to >= 0) H.matches.forEach(x => { if (x[2] === i) { x[2] = to; x[6] = +m[2] + 0.5; } }); });
   H.byP = new Map(); H.rows.forEach(r => { const a = H.byP.get(r[1]); a ? a.push(r) : H.byP.set(r[1], [r]); });
   H.pIdx = new Map(H.players.map((p, i) => [p[0], i]));
-  H.years = [...new Set(H.matches.map(m => m[6]))].sort((a, b) => a - b);
+  H.years = [...new Set(H.matches.map(m => m[6]))].filter(y => !(y % 1)).sort((a, b) => a - b); // x.5 = figures without a known season: in career totals, never shown as a season
   return H;
 }
 // history match: [id, date, teamIdx, group(0 senior,1 women,2 youth,3 other), flags(1 T20, 2 pre-season, 4 season total), result, year]
 const HSC = { all: () => true, jv: m => m[3] < 2 && !(m[4] & 3), senior: m => m[3] === 0, women: m => m[3] === 1, youth: m => m[3] === 2 };
-const hY = y => (y % 1 ? `≤${Math.floor(y)}` : String(y));
+const hY = y => String(Math.floor(y));
+const NOTEAM = 'Team unknown'; // season known for all teams together only (1965-1979)
 // a season with match data and manual season totals (2020: VCC 1 from the Matchcentre, the other teams manual): count + a marker
 const hPart = (old, m, v) => (old ? (m ? `${v}<sup class="sub" data-tip="Matchcentre matches only: other teams' season only as manual totals">+</sup>` : '—') : v);
 function hAgg(rows, ok) {
@@ -169,7 +170,7 @@ function hAgg(rows, ok) {
 function hGroup(ok) { // per season totals for a set of matches (club or team)
   const per = new Map();
   for (const r of H.rows) {
-    const m = H.matches[r[0]]; if (!ok(m)) continue;
+    const m = H.matches[r[0]]; if (m[6] % 1 || !ok(m)) continue;
     let e = per.get(m[6]); if (!e) per.set(m[6], e = { y: m[6], ms: new Set(), w: 0, l: 0, old: false, runs: 0, wk: 0, ct: 0, f50: 0, f100: 0, pl: new Map() });
     if (m[4] & 4) e.old = true; else if (!e.ms.has(r[0])) { e.ms.add(r[0]); if (m[5] === 'W') e.w++; else if (m[5] === 'L') e.l++; }
     e.runs += r[4]; e.wk += r[8]; e.ct += r[13] + r[14]; if (!(m[4] & 4)) { if (r[6] >= 100) e.f100++; else if (r[6] >= 50) e.f50++; }
@@ -191,11 +192,11 @@ const hName = pi => { const u = hHref(pi), n = esc(H.players[pi][1]); return u ?
 const oldY = y => y > 0 && y < B.years[0];
 const mixY = () => !st.year || st.year <= B.years[0]; // the chosen period has season totals
 const mFilt = () => ['result', 'venue', 'toss', 'side'].some(k => st.f[k] !== FDEF[k]) || st.f.months.length > 0 || st.f.opps.length > 0; // filters that need scorecards
-const GAPS = { 1932: 'the yearbook has no figures per player', 1933: 'the yearbook is missing', 1945: 'no figures per player found', 1962: 'the yearbook is missing', 1963: 'no figures per player found', 1978: 'no figures per player found' };
+const GAPS = { 1932: 'the yearbook has no figures per player', 1933: 'the yearbook is missing', 1945: 'no figures per player found', 1962: 'the yearbook is missing', 1963: 'no figures per player found' };
 const GAPT = { 1952: 'VCC 1', 1955: 'VCC 2', 1972: 'VCC 3', 1979: 'VCC 1 and VCC 2' };
 function oldTeams(y) { // the teams of a season (0 = ever) as team objects
   const h = hist(), out = new Map(); if (!h) return [];
-  for (const m of h.matches) if ((m[4] & 4) && (!y || m[6] === y)) { const l = h.teams[m[2]]; if (!out.has(l)) out.set(l, { id: 'h-' + l, label: l, teamName: l, group: ['Senior', 'Women', 'Youth', 'Other'][m[3]], sort: 99, grade: y ? klOf(m) : '', gradeId: null }); }
+  for (const m of h.matches) if ((m[4] & 4) && (!y || m[6] === y)) { const l = h.teams[m[2]]; if (l !== NOTEAM && !out.has(l)) out.set(l, { id: 'h-' + l, label: l, teamName: l, group: ['Senior', 'Women', 'Youth', 'Other'][m[3]], sort: 99, grade: y ? klOf(m) : '', gradeId: null }); }
   return [...out.values()];
 }
 const hOk = (label = null) => { const sc = HSC[st.scope]; return m => sc(m) && (!st.year || m[6] === st.year) && (label ? H.teams[m[2]] === label : !st.f.teams.length || st.f.teams.includes(H.teams[m[2]])); };
@@ -208,21 +209,21 @@ function totAgg(ok) { // every player's figures in a set of matches and season t
   });
   return T;
 }
-const span = ys => (!ys.length ? '≤2004' : ys[0] === ys[ys.length - 1] ? String(ys[0]) : `${ys[0]}–${ys[ys.length - 1]}`);
+const span = ys => (!ys.length ? 'season unknown' : ys[0] === ys[ys.length - 1] ? String(ys[0]) : `${ys[0]}–${ys[ys.length - 1]}`);
 const maxBy = (L, v) => L.reduce((a, e) => (v(e) > (a ? v(a) : 0) ? e : a), null);
 // The club or one team in a period with season totals: tiles and sections.
 function totView(label) {
   const T = totAgg(hOk(label)), L = T.per, hs = maxBy(L, e => e.t.hs + e.t.hsno / 2), ys = [...T.ys].sort((a, b) => a - b);
   const top = (v, sub) => CL.hbars(L.filter(e => v(e.t) > 0).sort((a, b) => v(b.t) - v(a.t)).slice(0, 15).map(e => ({ label: H.players[e.pi][1], labelHtml: hName(e.pi), value: v(e.t), valueText: `${nf(v(e.t))}${sub(e.t)}` })));
   const av = (x, l) => (x == null ? '' : ` · ${l} ${nf(x, 1)}`);
-  const labels = label ? [] : [...new Set(H.matches.filter(hOk()).map(m => m[2]))].map(i => { const l = H.teams[i], A = totAgg(m => m[2] === i && hOk()(m)), yy = [...A.ys].sort((a, b) => a - b), m0 = H.matches.find(m => m[2] === i && hOk()(m)), b = maxBy(A.per, e => e.t.runs), w = maxBy(A.per, e => e.t.w); return { l, g: m0[3], A, yy, b, w, kl: st.year ? klOf(m0) : '' }; }).sort((a, b) => a.g - b.g || a.l.localeCompare(b.l, 'nl', { numeric: true }));
+  const labels = label ? [] : [...new Set(H.matches.filter(hOk()).map(m => m[2]))].map(i => { const l = H.teams[i], A = totAgg(m => m[2] === i && hOk()(m)), yy = [...A.ys].sort((a, b) => a - b), m0 = H.matches.find(m => m[2] === i && hOk()(m)), b = maxBy(A.per, e => e.t.runs), w = maxBy(A.per, e => e.t.w); return { l, g: m0[3], A, yy, b, w, kl: st.year ? klTag(m0) : '' }; }).sort((a, b) => a.g - b.g || a.l.localeCompare(b.l, 'nl', { numeric: true }));
   const who = (e, k) => (e && e.t[k] ? `${hName(e.pi)} <span class="sub">${nf(e.t[k])}</span>` : '—');
   const P = L.slice().sort((a, b) => b.t.runs - a.t.runs || b.t.w - a.t.w);
-  const note = st.year ? (GAPT[st.year] && (!label || GAPT[st.year].includes(label)) ? `The figures of ${GAPT[st.year]} are missing for ${st.year}. ` : '') : '';
+  const note = st.year ? (GAPT[st.year] && (!label || GAPT[st.year].includes(label)) ? `The figures of ${GAPT[st.year]} are missing for ${st.year}. ` : '') + (!label && labels.some(x => x.l === NOTEAM) ? `For some players the yearbook of ${st.year} gives one total for all teams together: they are under '${NOTEAM}'. ` : '') : '';
   return { T, none: !L.length,
-    kpis: [st.year ? kpi(label ? 'Class' : 'Teams', label ? esc(klOf(H.matches.find(hOk(label)) || [0, 0, 0, 0, 0, 0, 0]) || '—') : labels.length) : kpi('Seasons', ys.length, `${span(ys)}`), kpi('Players', nf(L.length)), kpi('Runs', nf(T.runs), 'by batters, without extras'), kpi('Wickets', nf(T.w), 'by bowlers'), kpi('Catches', nf(T.ct), `${nf(T.st)} stumpings`), kpi('Highest score', hs && hs.t.hs > 0 ? hs.t.hs + (hs.t.hsno ? '*' : '') : '—', hs && hs.t.hs > 0 ? hName(hs.pi) : '')].join(''),
+    kpis: [st.year ? kpi(label ? 'Class' : 'Teams', label ? (klTag(H.matches.find(hOk(label)) || [0, 0, 0, 0, 0, 0, 0]) || '—') : labels.filter(x => x.l !== NOTEAM).length) : kpi('Seasons', ys.length, `${span(ys)}`), kpi('Players', nf(L.length)), kpi('Runs', nf(T.runs), 'by batters, without extras'), kpi('Wickets', nf(T.w), 'by bowlers'), kpi('Catches', nf(T.ct), `${nf(T.st)} stumpings`), kpi('Highest score', hs && hs.t.hs > 0 ? hs.t.hs + (hs.t.hsno ? '*' : '') : '—', hs && hs.t.hs > 0 ? hName(hs.pi) : '')].join(''),
     html: `<p class="sub" style="margin:0 0 var(--gap)">${note}${st.year ? `For ${st.year} there are season totals per player${st.year === B.years[0] ? ' for most teams, and scorecards for some' : ', no scorecards'}.` : `All figures since ${H.years[0]}: season totals per player before ${B.years[0]}, every match after that.`}</p>`
-      + (labels.length ? sec('all-teams', st.year ? 'Teams' : 'Teams of all time', `<div class="grid">${card('', table(['Team', st.year ? 'Class' : 'Seasons', 'Players:n', 'Runs:n', 'Wkts:n', 'Ct:n', 'Top scorer', 'Top wicket-taker'], labels.map(x => ({ href: `#/team/${enc(x.l)}${qs()}`, cls: 'link', cells: [`<a href="#/team/${enc(x.l)}${qs()}">${esc(x.l)}</a>`, st.year ? esc(x.kl || '—') : `${span(x.yy)} <span class="sub">(${x.yy.length})</span>`, nf(x.A.per.length), nf(x.A.runs), nf(x.A.w), nf(x.A.ct), who(x.b, 'runs'), who(x.w, 'w')] })), 12), 12)}</div>`) : '')
+      + (labels.length ? sec('all-teams', st.year ? 'Teams' : 'Teams of all time', `<div class="grid">${card('', table(['Team', st.year ? 'Class' : 'Seasons', 'Players:n', 'Runs:n', 'Wkts:n', 'Ct:n', 'Top scorer', 'Top wicket-taker'], labels.map(x => ({ ...(x.l === NOTEAM ? {} : { href: `#/team/${enc(x.l)}${qs()}`, cls: 'link' }), cells: [x.l === NOTEAM ? NOTEAM : `<a href="#/team/${enc(x.l)}${qs()}">${esc(x.l)}</a>`, st.year ? (x.kl || '—') : `${span(x.yy)} <span class="sub">(${x.yy.length})</span>`, nf(x.A.per.length), nf(x.A.runs), nf(x.A.w), nf(x.A.ct), who(x.b, 'runs'), who(x.w, 'w')] })), 12), 12)}</div>`) : '')
       + sec('all-leaders', st.year ? 'Leaders' : 'All-time leaders', `<div class="grid">${card('Most runs', top(t => t.runs, t => av(t.avg, 'avg')), 4, 'top 15')}${card('Most wickets', top(t => t.w, t => av(t.bavg, 'avg')), 4, 'top 15')}${card('Most catches & stumpings', top(t => t.ct + t.st, t => (t.st ? ` · ${t.st} st` : '')), 4, 'top 15')}</div>`)
       + sec('all-players', 'Every player', card('', table(['Player', ...(st.year ? [] : ['Years']), ...(label ? [] : ['Team']), 'Inn:n', 'NO:n', 'Runs:n', 'HS:n', 'Avg:n', 'Overs:n', 'Wkts:n', 'Avg:n', 'Ct:n', 'St:n'], P.map(e => ({ cells: [hName(e.pi), ...(st.year ? [] : [span(e.ys)]), ...(label ? [] : [`<span class="sub">${esc(e.team)}</span>`]), nf(e.t.i), nf(e.t.no), `<b>${nf(e.t.runs)}</b>`, e.t.hs > 0 ? e.t.hs + (e.t.hsno ? '*' : '') : '—', nf(e.t.avg, 1), ovs(e.t.bballs) || '—', `<b>${nf(e.t.w)}</b>`, nf(e.t.bavg, 1), nf(e.t.ct), nf(e.t.st)] })), 15))) };
 }
@@ -452,7 +453,7 @@ function raceSection(S, r, { team } = {}) {
     const ti = team ? h.teams.indexOf(team) : -1, ok = team ? m => m[2] === ti : HSC[st.scope];
     const col = { runs: r => r[4], wkts: r => r[8], dis: r => r[13] + r[14] }[metric];
     const byY = new Map(h.years.map(y => [y, []])), cnt = new Map();
-    for (const rw of h.rows) { const m = h.matches[rw[0]]; if (!ok(m)) continue; const v = col(rw); if (v) byY.get(m[6]).push([rw[1], v]); const e = cnt.get(rw[1]) || new Map(); e.set(m[2], (e.get(m[2]) || 0) + 1); cnt.set(rw[1], e); }
+    for (const rw of h.rows) { const m = h.matches[rw[0]]; if (!ok(m)) continue; const v = col(rw); if (v && !(m[6] % 1)) byY.get(m[6]).push([rw[1], v]); const e = cnt.get(rw[1]) || new Map(); e.set(m[2], (e.get(m[2]) || 0) + 1); cnt.set(rw[1], e); }
     for (const [pi, e] of cnt) teamOf.set(pi, h.teams[[...e].sort((a, b) => b[1] - a[1])[0][0]]);
     const tot = new Map();
     for (const y of h.years) { for (const [pi, v] of byY.get(y)) tot.set(pi, (tot.get(pi) || 0) + v); if (byY.get(y).length) frames.push({ big: hY(y), small: `since ${h.years[0]}`, vals: new Map(tot) }); }
@@ -600,12 +601,15 @@ async function pageTeam(label) {
 // ---- travel in time for one player: a slider over the player's own matches and season totals; the career chart, the three bars per
 // season and the table follow it. Used on the player page and the all-time career page. The place of the slider is kept in ui.tt.
 let TT = null;
-function ttHtml(rows, ok) {
-  TT = { rows, ok, last: rows.length - 1 };
+function ttHtml(all, ok) {
+  const und = r => H.matches[r[0]][6] % 1, rows = all.filter(r => !und(r)), rest = all.filter(und), q = rest.length ? hAgg(rest, () => true) : null, tot = hAgg(all, () => true);
+  const some = q ? [q.runs && `${nf(q.runs)} of the ${nf(tot.runs)} runs`, q.w && `${nf(q.w)} of the ${nf(tot.w)} wickets`, !q.runs && !q.w && q.ct && `${nf(q.ct)} of the ${nf(tot.ct)} catches`].filter(Boolean).join(' and ') : '';
+  const note = some ? `<p class="sub ttn">The yearbooks do not say in which season ${esc(H.players[all[0][1]][1])} made ${some}. They count in the career total, not in the chart and the seasons.</p>` : '';
+  TT = rows.length ? { rows, rest, ok, last: rows.length - 1 } : null; if (!TT) return note && `<div class="c">${note}</div>`;
   const few = new Set(rows.map(r => H.matches[r[0]][1])).size < 3;
   return (few ? '' : `<div class="c tt"><h2><span>Career building up</span><span class="aside">drag the slider, or point at the line</span></h2><div id="tt-chart"></div>
     <div class="rctl"><button class="rplay" data-ttplay aria-label="Play">▶</button><input type="range" data-ttslide min="0" max="${TT.last}" value="${ttAt()}" aria-label="Moment in the career"></div><div class="tt-at" id="tt-at"></div></div>`)
-    + `<div class="c tt"><h2><span>Per season</span><span class="aside">${few ? '' : 'up to the slider; grey = still to come'}</span></h2><div class="tt3" id="tt-per"></div></div>`;
+    + `<div class="c tt"><h2><span>Per season</span><span class="aside">${few ? '' : 'up to the slider; grey = still to come'}</span></h2><div class="tt3" id="tt-per"></div>${note}</div>`;
 }
 const sinceY = rows => { const r = rows.find(x => !(H.matches[x[0]][4] & 4)); return r ? H.matches[r[0]][6] : ''; }; // first season with match figures instead of season totals
 const ttAt = () => { let n = ui.tt == null ? TT.last : Math.min(TT.last, +ui.tt); const d = i => H.matches[TT.rows[i][0]][1]; while (n < TT.last && d(n + 1) === d(n)) n++; return n; }; // figures of one day or season belong together
@@ -616,18 +620,18 @@ function miniBars(title, per, get, fmt, c) {
   return `<div><h3>${title}</h3><svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="${title} per season" style="display:block;width:100%;height:auto"><line x1="0" x2="${W}" y1="${B0}" y2="${B0}" stroke="#b9c3d1"/>${per.map((d, i) => {
     const f = d.full ? get(d.full) : null, v = d.now ? get(d.now) : null, x = i * bw, w = Math.min(bw * .72, 34), on = d === sel && v, a = Math.max(18, Math.min(W - 18, x + bw / 2));
     const bar = (q, col) => (q ? `<rect x="${(x + (bw - w) / 2).toFixed(1)}" y="${(B0 - Math.max(1.5, hh(q))).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1.5, hh(q)).toFixed(1)}" rx="2" fill="${col}"/>` : '');
-    return `<g data-tip="${esc(`${hY(d.y)}: ${f == null ? 'no figures' : `${fmt(f)} ${title.toLowerCase()}`}${v != null && v !== f ? ` (${fmt(v)} at the slider)` : ''}`)}"><rect x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${HH}" fill="transparent"/>${v === f ? '' : bar(f, '#dfe5ed')}${bar(v, c)}${on ? `<text x="${a.toFixed(1)}" y="${(B0 - hh(Math.max(v, f)) - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">${fmt(v)}</text>` : ''}${(n - 1 - i) % step === 0 ? `<text x="${a.toFixed(1)}" y="${HH - 5}" font-size="11" text-anchor="middle" fill="${d.y === st.year ? 'var(--blue)' : '#6b778a'}" font-weight="${d.y === st.year ? 700 : 400}">${d.y % 1 ? hY(d.y) : n > 9 ? `'${String(d.y).slice(2)}` : d.y}</text>` : ''}</g>`;
+    return `<g data-tip="${esc(`${hY(d.y)}: ${f == null ? 'no figures' : `${fmt(f)} ${title.toLowerCase()}`}${v != null && v !== f ? ` (${fmt(v)} at the slider)` : ''}`)}"><rect x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${HH}" fill="transparent"/>${v === f ? '' : bar(f, '#dfe5ed')}${bar(v, c)}${on ? `<text x="${a.toFixed(1)}" y="${(B0 - hh(Math.max(v, f)) - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">${fmt(v)}</text>` : ''}${(n - 1 - i) % step === 0 ? `<text x="${a.toFixed(1)}" y="${HH - 5}" font-size="11" text-anchor="middle" fill="${d.y === st.year ? 'var(--blue)' : '#6b778a'}" font-weight="${d.y === st.year ? 700 : 400}">${n > 9 ? `'${String(d.y).slice(2)}` : d.y}</text>` : ''}</g>`;
   }).join('')}</svg></div>`;
 }
 function ttDraw() {
   const box = document.getElementById('tt-per'); if (!box || !TT) return;
-  const { rows, ok } = TT, n = ttAt(), now = rows.slice(0, n + 1), m = H.matches[rows[n][0]], t = hAgg(now, ok), yr = x => H.matches[x[0]][6];
+  const { rows, ok } = TT, n = ttAt(), now = rows.slice(0, n + 1), m = H.matches[rows[n][0]], t = hAgg(now, ok), car = n >= TT.last && TT.rest.length ? hAgg([...rows, ...TT.rest], ok) : t, yr = x => H.matches[x[0]][6];
   const el = document.getElementById('tt-chart');
   if (el) {
     const ch = careerChart(H, rows, rows[n][0], el.clientWidth); el.innerHTML = ch.html; ch.bind(el.querySelector('.cchart'));
-    document.getElementById('tt-at').innerHTML = `<b>${m[4] & 4 ? (m[6] % 1 ? `Up to ${Math.floor(m[6])}` : `After season ${m[6]}`) : fmtD(m[1])}</b>${[`${nf(t.runs)} runs`, t.avg != null ? `average ${nf(t.avg, 1)}` : '', `${nf(t.w)} wickets`, `${nf(t.ct)} catches`, t.m ? `${nf(t.m)} matches${t.old ? ` since ${sinceY(rows)}` : ''}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('')}`;
+    document.getElementById('tt-at').innerHTML = `<b>${m[4] & 4 ? `After season ${m[6]}` : fmtD(m[1])}</b>${[`${nf(t.runs)} runs`, t.avg != null ? `average ${nf(t.avg, 1)}` : '', `${nf(t.w)} wickets`, `${nf(t.ct)} catches`, t.m ? `${nf(t.m)} matches${t.old ? ` since ${sinceY(rows)}` : ''}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('')}`;
   }
-  const ys = [...new Set(rows.map(yr))].sort((a, b) => a - b), a = ys.filter(y => y % 1).concat([]), w = ys.filter(y => !(y % 1)); // ≤2004 first, then every calendar year
+  const ys = [...new Set(rows.map(yr))].sort((a, b) => a - b), a = [], w = ys; // every calendar year
   if (w.length) for (let y = w[0]; y <= w[w.length - 1]; y++) a.push(y);
   const agg = (l, y) => { const q = l.filter(x => yr(x) === y); return q.length ? hAgg(q, ok) : null; }, per = a.sort((x, y) => x - y).map(y => ({ y, full: agg(rows, y), now: agg(now, y) }));
   box.innerHTML = miniBars('Runs', per, q => q.runs, v => nf(v), 'var(--s1)') + miniBars('Batting average', per, q => q.avg, v => nf(v, 1), 'var(--s1)') + miniBars('Wickets', per, q => q.w, v => nf(v), 'var(--s2)') || empty('No runs or wickets.');
@@ -638,9 +642,9 @@ function ttDraw() {
     const g = new Map(); for (const x of now) { const q = H.matches[x[0]], k = q[6] + '|' + q[2]; g.has(k) ? g.get(k).push(x) : g.set(k, [x]); }
     const z = q => [q.i, q.no, nf(q.runs), q.hs > 0 ? q.hs + (q.hsno ? '*' : '') : '—', nf(q.avg, 1), ovs(q.bballs) || '—', nf(q.bruns), q.w, nf(q.bavg, 1), q.ct, q.st];
     const L = [...g.values()].map(l => ({ m: H.matches[l[0][0]], q: hAgg(l, ok) })).sort((a, b) => b.m[6] - a.m[6] || H.teams[a.m[2]].localeCompare(H.teams[b.m[2]]));
-    tab.innerHTML = table(['Season', 'Team', 'Class', 'Inn:n', 'NO:n', 'Runs:n', 'HS:n', 'Avg:n', 'Overs:n', 'Conc:n', 'Wkts:n', 'B avg:n', 'Ct:n', 'St:n'], [{ cls: 'tot', cells: ['Career', '', '', ...z(t)] }, ...L.map(({ m, q }) => ({ cls: m[6] === st.year ? 'vcc' : '', cells: [hY(m[6]), esc(H.teams[m[2]].replace(/^VCC (?=\d|Z)/, '')), esc(klOf(m)) || '—', ...z(q)] }))], 9);
+    tab.innerHTML = table(['Season', 'Team', 'Class', 'Inn:n', 'NO:n', 'Runs:n', 'HS:n', 'Avg:n', 'Overs:n', 'Conc:n', 'Wkts:n', 'B avg:n', 'Ct:n', 'St:n'], [{ cls: 'tot', cells: ['Career', '', '', ...z(car)] }, ...L.map(({ m, q }) => ({ cls: m[6] === st.year ? 'vcc' : '', cells: [hY(m[6]), esc(H.teams[m[2]].replace(/^VCC (?=\d|[ZV])/, '')), klTag(m) || '—', ...z(q)] }))], 9);
   } else
-  tab.innerHTML = table(['Season', 'Mat:n', 'Inn:n', 'Runs:n', 'HS:n', 'Avg:n', 'SR:n', '50/100:n', 'Wkts:n', 'Best:n', 'B avg:n', 'Econ:n', 'Ct:n', 'St:n'], [{ cls: 'tot', cells: cells('Career', t, true) }, ...per.filter(d => d.now).reverse().map(d => ({ cls: d.y === st.year ? 'vcc' : '', cells: cells(hY(d.y), d.now) }))], 9);
+  tab.innerHTML = table(['Season', 'Mat:n', 'Inn:n', 'Runs:n', 'HS:n', 'Avg:n', 'SR:n', '50/100:n', 'Wkts:n', 'Best:n', 'B avg:n', 'Econ:n', 'Ct:n', 'St:n'], [{ cls: 'tot', cells: cells('Career', car, true) }, ...per.filter(d => d.now).reverse().map(d => ({ cls: d.y === st.year ? 'vcc' : '', cells: cells(hY(d.y), d.now) }))], 9);
   if (open) tab.querySelector('[data-more]')?.click();
 }
 function ttPlay(btn) {
@@ -707,7 +711,7 @@ async function pagePlayer(pid) {
       const near = ys.slice(-4), far = ys.filter(y => !near.includes(y));
       const yopt = (key, l, v) => `<span>${l}</span><div class="chips sm">${ys.filter(y => ui.cmo || near.includes(y) || y === v).map(y => `<button class="chip" data-ui="${key}" data-v="${y}" aria-pressed="${y === v}">${hY(y)}</button>`).join('')}</div>`;
       const cmp = ys.length > 1 ? card('Compare seasons', `<div class="cmpsel">${yopt('ca', 'From', A)}${yopt('cb', 'To', Bb)}</div>${far.length ? `<button class="lnk cmo" data-ui="cmo" data-v="${ui.cmo ? '' : '1'}" aria-expanded="${!!ui.cmo}">${ui.cmo ? 'Fewer seasons' : `…${far.length} older season${far.length === 1 ? '' : 's'}`}</button>` : ''}` + table(['', hY(A) + ':n', hY(Bb) + ':n', 'Change:n'], [cmpRow('Runs', 'runs'), cmpRow('Innings', 'i'), cmpRow('Average', 'avg', false, 1), cmpRow('Strike rate', 'sr'), cmpRow('Wickets', 'w'), cmpRow('Bowling avg', 'bavg', true, 1), cmpRow('Economy', 'econ', true, 2), cmpRow('Catches', 'ct')], 12), 4) : '';
-      careerHtml = ttHtml(rows, ok) + `<div class="grid">${card('Season by season', `<div style="margin:-4px 0 8px">${chips('ttv', [['', 'Per season'], ['team', 'Per team and class']], ui.ttv || '')}</div><div id="tt-tab"></div>`, cmp ? 8 : 12, 'up to the slider')}${cmp}</div>${rows.some(x => h.matches[x[0]][4] & 4) ? `<p class="sub" style="font-size:12px;margin-top:-6px">— = not recorded: for the earlier seasons only the season totals are known.</p>` : ''}`;
+      careerHtml = ttHtml(rows, ok) + (!TT ? '' : `<div class="grid">${card('Season by season', `<div style="margin:-4px 0 8px">${chips('ttv', [['', 'Per season'], ['team', 'Per team and class']], ui.ttv || '')}</div><div id="tt-tab"></div>`, cmp ? 8 : 12, 'up to the slider')}${cmp}</div>${rows.some(x => h.matches[x[0]][4] & 4) ? `<p class="sub" style="font-size:12px;margin-top:-6px">— = not recorded: for the earlier seasons only the season totals are known.</p>` : ''}`);
     }
   }
   // mentions in this season's Jaarverslag lists
@@ -723,7 +727,7 @@ async function pagePlayer(pid) {
   clUse(S, { player: pid, skipTiles: new Set(['Matches', 'Runs', 'Average', 'Strike rate', 'Wickets', 'Economy']) });
   const prof = (r.matches.length && CL.playerProfile(r, pid)) || {}, when = st.year || 'since 2020', part = (id, t, x) => (x ? sec(id, `${t} · ${when}`, `<div class="cl">${x}</div>`) : '');
   return {
-    crumbs: `<a href="#/players">Players</a> · <a href="#/players/all-time">All-time</a>`, title: esc(name), fb: {}, pid, side: seq >= 0 ? `<div class="chips">${go(AT.seq[seq - 1], '‹ #')}${go(AT.seq[seq + 1], '# ›')}</div>` : '', n: r.matches.length, zero: gone, meta: [E ? `<span class="sub"${E.ks.length ? ` data-tip="${esc(E.ks.join(', '))}"` : ''}>${spanY(E)}${E.k ? ` · highest class ${esc(E.k)}` : ''}</span>` : '', teams.map(tLink).join(' · ') || `No matches in ${yT()}`, mc].filter(Boolean).join(' · '),
+    crumbs: `<a href="#/players">Players</a> · <a href="#/players/all-time">All-time</a>`, title: esc(name), fb: {}, pid, side: seq >= 0 ? `<div class="chips">${go(AT.seq[seq - 1], '‹ #')}${go(AT.seq[seq + 1], '# ›')}</div>` : '', n: r.matches.length, zero: gone, meta: [E ? `<span class="sub"${E.ks.length ? ` data-tip="${esc(E.ks.join(', '))}"` : ''}>${spanY(E)}${E.k ? ` · highest class ${esc(E.k)}` : ''}</span>` : '', teams.filter(t => t !== NOTEAM).map(tLink).join(' · ') || `No matches in ${yT()}`, mc].filter(Boolean).join(' · '),
     // Order: the chosen season(s) in numbers, the whole career, then the matches and the detail per discipline.
     html: sec('summary', st.year ? `Season ${st.year}` : 'All seasons', `<div class="kpis k7">${k}</div>` + (gone ? card('', empty(`${noFig(`No figures for ${esc(name)} with these filters${st.year ? ` in ${st.year}` : ''}${st.f.teams.length ? ` for ${esc(st.f.teams.join(', '))}` : ''}.`)} The red filters on the side have no results.`)) : ''))
       + (ment.length ? sec('honours', 'In the Jaarverslag', card('', list(ment, 6))) : '')
@@ -764,7 +768,9 @@ async function pageMatch(id) {
   const retTxt = vInn.flatMap(i => (i.pr || []).map(([pid, own, score, ov]) => `<div class="lr"><span class="grow">${pLink(S, pid)} retired on <b>${own}</b></span><span class="val" style="font-size:13px">team score ${score} · after ${esc(ov)} ov</span></div>`));
   const pfl = (B.pflags || []).filter(x => String(x[1]) === String(m.id) && x[3] === 'v');
   const pnote = (retTxt.length ? `<div style="margin-top:10px">${retTxt.join('')}</div>` : '') + (pfl.length ? `<div class="warn"><b>Partnerships estimated (~):</b> the ball-by-ball does not fit the scorecard.<ul>${pfl.flatMap(x => x[7]).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '');
-  const pships = ps.length ? card('VCC partnerships', table(['Wkt:n', 'Runs:n', 'Batters'], ps.map(p => [p.wkt, `<b>${p.runs}${p.unbroken ? '*' : ''}</b>${p.approx ? '~' : ''}${p.retired ? ' <span class="tag" data-tip="Stand ended when a batter retired (from ball-by-ball)">ret</span>' : ''}`, `${pLink(S, p.a)} & ${pLink(S, p.b)}`]), 5) + pnote, 6) : '';
+  const who = t => esc(t).replace(/\{(-?\d+)\}/g, (_, p) => esc(S.name(+p))), bad = vInn.flatMap(i => i.sbad || []), dropped = vInn.reduce((n, i) => n + (i.sdrop || 0), 0);
+  const warn = bad.length ? `<div class="warn"><b>No partnerships:</b> the fall of wickets in the Matchcentre can’t be right.<ul>${bad.map(t => `<li>${who(t)}</li>`).join('')}</ul></div>` : dropped ? `<p class="sub" style="font-size:12px;margin:10px 0 0">${dropped} stand${dropped === 1 ? '' : 's'} left out: more runs than the two batters made. A batter retired, so the scorecard does not show who was in.</p>` : '';
+  const pships = bad.length ? card('VCC partnerships', warn, 6) : ps.length ? card('VCC partnerships', table(['Wkt:n', 'Runs:n', 'Batters'], ps.map(p => [p.wkt, `<b>${p.runs}${p.unbroken ? '*' : ''}</b>${p.approx ? '~' : ''}${p.retired ? ' <span class="tag" data-tip="Stand ended when a batter retired (from ball-by-ball)">ret</span>' : ''}`, `${pLink(S, p.a)} & ${pLink(S, p.b)}`]), 5) + warn + pnote, 6) : '';
   const wi = WIDX.find(x => String(x.id) === String(m.id));
   const wagon = wi ? card('Wagon wheels', grid(wi.players.map(p => thumb(wi.id, p[0], `<b>${esc(p[1])}</b><br>${p[2]} (${p[3]})`)), 8), pships ? 6 : 12, 'click: timeline & highlights') : '';
   const vids = (m.streams || []).map((v, i) => `<a class="btn" href="https://www.youtube.com/watch?v=${esc(v)}" target="_blank" rel="noopener">▶ Watch on YouTube${m.streams.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(' ');
@@ -826,7 +832,7 @@ async function pagePlayers() {
 // Scope is fixed (Jaarverslag: league and cup, no T20, no friendlies, no youth). List: #/players/all-time · one career: #/players/all-time/<name>~<key>
 const AT = { L: null, q: '', so: 'runs', dir: -1, grp: '', dec: 0, kf: '', seq: [], top: 0 };
 const Y0 = 1932, YN = () => B.year - Y0 + 1;
-const RANK = ['Topklasse', 'Hoofdklasse', 'Overgangsklasse', '1e klasse', '2e klasse', '3e klasse', '4e klasse', 'Zami', 'Zomi', 'Veteranen'], rkK = k => { const i = RANK.indexOf(k); return i < 0 ? 50 : i; };
+const RANK = ['Topklasse', 'Hoofdklasse', 'Reserve Hoofdklasse', '1e klasse', 'Overgangsklasse', '2e klasse', '3e klasse', '4e klasse', 'Zami', 'Zomi', 'Veteranen'], rkK = k => { const i = RANK.indexOf(k); return i < 0 ? 50 : i; };
 const plain = s => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase(), ovs = b => (b ? Math.floor(b / 6).toLocaleString('en-GB') + (b % 6 ? '.' + b % 6 : '') : '');
 const PV = /^(van|von|de|der|den|ter|ten|te|la|le|el|al|v\.?|d\.?|v\.?d\.?)$/i;
 function splitName(n) { // [first, surname, sort key]; 'van der' stays with the surname but does not count when sorting
@@ -837,14 +843,21 @@ function splitName(n) { // [first, surname, sort key]; 'van der' stays with the 
   const sur = w.slice(i); let k = 0; while (k < sur.length - 1 && PV.test(sur[k])) k++;
   return [w.slice(0, i).join(' '), sur.join(' '), plain(sur.slice(k).join(' ').replace(/^[dl]'/i, ''))];
 }
-const klOf = m => (B.careers.kl || {})[`${m[6]}|${H.teams[m[2]]}`] || '';
+const klOf = m => (B.careers.kl || {})[`${m[6]}|${H.teams[m[2]]}`] || ''; // the name of that season
+// Men, from the season of 2010: the new Topklasse came on top, 'Hoofdklasse' became the name of the class below it, until then the 1e klasse
+// (yearbooks 2009 and 2010). So through 2009 Hoofdklasse = now Topklasse and 1e klasse = now Hoofdklasse. VCC 2 1996-2000 played in the
+// Hoofdklasse for reserve teams: a competition of its own.
+const resK = m => m[3] === 0 && m[6] >= 1996 && m[6] <= 2000 && H.teams[m[2]] === 'VCC 2' && klOf(m) === 'Hoofdklasse';
+const klNow = m => { const k = klOf(m); return resK(m) ? 'Reserve Hoofdklasse' : m[3] === 0 && m[6] < 2010 ? { Hoofdklasse: 'Topklasse', '1e klasse': 'Hoofdklasse' }[k] || k : k; };
+const klTag = m => { const k = klOf(m), n = klNow(m); return resK(m) ? n : esc(k) + (n !== k ? ` <span class="sub" data-tip="${esc(`The ${k} of ${m[6]} is called ${n} since 2010`)}">(now ${esc(n)})</span>` : ''); };
+const KTIP = { Topklasse: 'Men: called Hoofdklasse through 2009', Hoofdklasse: 'Men: called 1e klasse through 2009', 'Reserve Hoofdklasse': 'Hoofdklasse for reserve teams, VCC 2 1996–2000' };
 function allTime() {
   const h = hist(); if (!h) return null; if (AT.L) return AT.L;
   AT.L = [];
   for (const [pi, all] of h.byP) {
     const rows = all.filter(r => HSC.jv(h.matches[r[0]])); if (!rows.some(r => [2, 3, 4, 8, 9, 10, 13, 14].some(c => r[c]))) continue;
     const t = hAgg(rows, () => true), [key, name] = h.players[pi], [fn, sn, sk] = splitName(name), ys = new Set((B.careers.years || {})[key] || []), ks = new Set(), g = new Set();
-    for (const r of rows) { const m = h.matches[r[0]]; if (Number.isInteger(m[6])) ys.add(m[6]); g.add(m[3] === 1 ? 'W' : 'M'); if (klOf(m)) ks.add(klOf(m)); }
+    for (const r of rows) { const m = h.matches[r[0]]; if (Number.isInteger(m[6])) ys.add(m[6]); g.add(m[3] === 1 ? 'W' : 'M'); if (klOf(m)) ks.add(klNow(m)); }
     const Y = [...ys].sort((a, b) => a - b), kk = [...ks].sort((a, b) => rkK(a) - rkK(b));
     AT.L.push({ pi, key, name, fn, sn, sk, find: plain(name + ' ' + fn + ' ' + sn), rows, t, Y, b: Y[0] || 0, l: Y[Y.length - 1] || 0, rest: rows.some(r => h.matches[r[0]][6] % 1), ks: kk, k: kk[0] || '', g, href: `${pBase(key)}?y=all&c=jv`, out: t.i - t.no });
   }
@@ -859,7 +872,7 @@ function lifeBar(e) {
 const lifeAxis = () => `<div class="lifex" aria-hidden="true">${[1940, 1960, 1980, 2000, 2020].map(y => `<span style="left:${(y - Y0) / YN() * 100}%">${y}</span>`).join('')}</div>`;
 // key, label, sort value, first direction, cell, group, hint
 const few = 'Fewer than 10: sorted at the bottom.';
-const ATC = [['name', 'Player', e => e.sk, 1], ['yrs', 'Years', e => e.b || 9999, 1], ['life'], ['cls', 'Class', e => (e.k ? rkK(e.k) : 99), 1, null, '', 'Highest class played in'],
+const ATC = [['name', 'Player', e => e.sk, 1], ['yrs', 'Years', e => e.b || 9999, 1], ['life'], ['cls', 'Class', e => (e.k ? rkK(e.k) : 99), 1, null, '', 'Highest class played in, by today’s name (renamed in 2010)'],
   ['i', 'Inn', e => e.t.i, -1, e => nf(e.t.i), 'Batting', 'Innings'], ['runs', 'Runs', e => e.t.runs, -1, e => nf(e.t.runs), 'Batting'], ['hs', 'HS', e => e.t.hs + e.t.hsno / 2, -1, e => (e.t.hs > 0 ? e.t.hs + (e.t.hsno ? '*' : '') : ''), 'Batting', 'Highest score, * = not out'], ['avg', 'Avg', e => (e.t.avg == null ? -2 : e.out >= 10 ? e.t.avg : -1 + e.t.avg / 1e4), -1, e => (e.t.avg == null ? '' : nf(e.t.avg, 1)), 'Batting', 'Runs per dismissal. ' + few],
   ['bballs', 'Overs', e => e.t.bballs, -1, e => ovs(e.t.bballs), 'Bowling'], ['w', 'Wkts', e => e.t.w, -1, e => nf(e.t.w), 'Bowling', 'Wickets'], ['bavg', 'Avg', e => (e.t.bavg == null ? 1e6 : e.t.w >= 10 ? e.t.bavg : 1e4 + e.t.bavg), 1, e => (e.t.bavg == null ? '' : nf(e.t.bavg, 1)), 'Bowling', 'Runs conceded per wicket. ' + few],
   ['ct', 'Ct', e => e.t.ct, -1, e => nf(e.t.ct), 'Fielding', 'Catches'], ['st', 'St', e => e.t.st, -1, e => nf(e.t.st), 'Fielding', 'Stumpings']];
@@ -870,7 +883,7 @@ function atList() {
   const G = e => !AT.grp || e.g.has(AT.grp), D = e => !AT.dec || e.Y.some(y => y >= AT.dec && y < AT.dec + 10), K = e => !AT.kf || e.ks.includes(AT.kf), Q = e => !q || e.find.includes(q);
   const base = L.filter(e => G(e) && Q(e)), forD = base.filter(K), forK = base.filter(D), per = {}; forD.forEach(e => e.Y.forEach(y => { per[y] = (per[y] || 0) + 1; })); const mx = Math.max(1, ...Object.values(per));
   document.getElementById('at-dec').innerHTML = Array.from({ length: Math.floor((B.year - 1930) / 10) + 1 }, (_, i) => 1930 + i * 10).map(d => `<button data-atd="${d}" aria-pressed="${AT.dec === d}" data-tip="${forD.filter(e => e.Y.some(y => y >= d && y < d + 10)).length} players with a known season"><span class="hb">${Array.from({ length: 10 }, (_, i) => `<i style="height:${((per[d + i] || 0) / mx * 100).toFixed(1)}%"></i>`).join('')}</span>${d}s</button>`).join('');
-  document.getElementById('at-cls').innerHTML = RANK.map(k => { const n = forK.filter(e => e.ks.includes(k)).length; return n || k === AT.kf ? `<button class="chip" data-atk="${k}" aria-pressed="${k === AT.kf}">${k} <span class="sub">${n}</span></button>` : ''; }).join('');
+  document.getElementById('at-cls').innerHTML = RANK.map(k => { const n = forK.filter(e => e.ks.includes(k)).length; return n || k === AT.kf ? `<button class="chip" data-atk="${k}"${KTIP[k] ? ` data-tip="${KTIP[k]}"` : ''} aria-pressed="${k === AT.kf}">${k} <span class="sub">${n}</span></button>` : ''; }).join('');
   document.querySelectorAll('[data-atg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.atg === AT.grp));
   const c = ATC.find(x => x[0] === AT.so), cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const R = L.filter(e => G(e) && D(e) && K(e) && Q(e)).sort((a, b) => AT.dir * cmp(c[2](a), c[2](b)) || cmp(a.sk, b.sk) || cmp(a.fn, b.fn)); AT.seq = R;
@@ -985,13 +998,15 @@ async function pageRecords(focus) {
     atg = s ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${chips('atgf', [['all', 'All formats'], ['50', '50 overs'], ['t20', 'T20']], fmt)}${chips('atgw', [['retired', `Not active in ${B.year}`], ['all', 'Everyone']], who)}</div><div class="grid">${card('Runs', table(['#:n', 'Player', 'Runs:n', 'Avg:n', 'Last:n'], s.bat.map(x => [x.rank, nm(x), `<b>${nl(x.t.runs)}</b>`, nf(x.t.avg, 2), x.last]), 10), 4)}${card('Wickets', table(['#:n', 'Player', 'Wkts:n', 'Avg:n', 'Last:n'], s.bowl.map(x => [x.rank, nm(x), `<b>${x.t.w}</b>`, nf(x.t.bavg, 2), x.last]), 10), 4)}${card('Catches & stumpings', table(['#:n', 'Player', 'Ct:n', 'St:n', 'Last:n'], s.field.map(x => [x.rank, nm(x), `<b>${x.t.ct}</b>`, x.t.st, x.last]), 10), 4)}</div><p class="sub" style="font-size:12px">Women: career totals in the women's competitions (VCC Women and the HCC-VCC Combinatie) from the yearbooks since 1982 and every match since 2021. The yearbooks have no figures per player for 1986–1993, 1996, 2001 and 2002, there was no women's team from 2004 to 2011, and T20 counts only from 2021. Averages leave out the runs and wickets that were printed only as a career total. Friendlies left out.</p>` : card('', empty('History data is not in this build.'));
   }
   // innings with a retirement whose ball-by-ball does not fit the card: the stands stay estimated (~), listed so they can be fixed
+  // fall of wickets that can't be right (stats.js standIssues): those stands count nowhere
+  const CS = await season(st.year), fchk = CS.data.matches.filter(m => m.teamObj && SCOPE[st.scope](m.teamObj)).flatMap(m => m.innings.filter(i => i.side === 'v' && i.sbad).map(i => [m, i])).sort((a, b) => b[0].date - a[0].date).map(([m, i]) => ({ href: `#/match/${m.id}`, cls: 'link', cells: [fmtD(m.date), tLink(m.teamObj.label), oppCell(m), `<span class="sub" style="font-size:12px">${i.sbad.map(t => esc(t).replace(/\{(-?\d+)\}/g, (_, p) => esc(CS.name(+p)))).join('<br>')}</span>`] }));
   const pchk = (B.pflags || []).filter(x => x[3] === 'v').sort((a, b) => b[4] - a[4]).map(x => ({ href: `#/match/${x[1]}`, cls: 'link', cells: [fmtD(x[4]), `<span class="opp">${clubLogo(x[6])}${esc(x[5])}</span>`, `<span class="sub" style="font-size:12px">${x[7].map(esc).join('<br>')}</span>`] }));
   const glance = G ? `<div class="grid">${G.map(([t, L, v, h, n, sub]) => card(t, CL.hbars(L.slice(0, 10).map(x => ({ label: n(x), labelHtml: h(x), value: v(x), valueText: `${nf(v(x))} · ${sub(x)}` }))), 4, 'top 10')).join('')}</div>` : '';
   atg = `<div style="margin-bottom:10px">${chips('atg', [['men', 'Men'], ['dames', 'Women']], women ? 'dames' : 'men')}</div>` + (women ? atg.replace('<div class="grid">', glance + '<div class="grid">') : glance + atg);
   return {
     crumbs: 'Records', title: `Records & bekers ${R.year}`, noPanel: true, meta: 'Senior men without T20 and friendlies, unless a list says otherwise',
     html: sec('bekers', 'Bekers', bekers) + (miles ? sec('milestones', 'Milestones', miles) : '') + sec('partnerships', 'Partnerships', parts) + sec('atg', 'All Time Greats', atg)
-      + (pchk.length ? sec('pchecks', 'Partnership checks', card('', table(['Date', 'Opponent', 'Why the stands are estimated'], pchk, 8), 12, 'VCC innings with a retired batter where the ball-by-ball does not fit the scorecard')) : ''),
+      + (pchk.length || fchk.length ? sec('pchecks', 'Partnership checks', (fchk.length ? `<div style="margin-bottom:var(--gap)">${card(`Impossible fall of wickets, ${yS()}`, table(['Date', 'Team', 'Opponent', 'What can’t be right'], fchk, 10), 12, 'these stands count nowhere; correct them in the Matchcentre')}</div>` : '') + card('Retired batters', table(['Date', 'Opponent', 'Why the stands are estimated'], pchk, 8), 12, 'VCC innings with a retired batter where the ball-by-ball does not fit the scorecard')) : ''),
     focus: focus ? `r-${focus}` : null,
   };
 }
@@ -1048,7 +1063,7 @@ async function pageStandings() {
 // ---- history: travel in time. A slider over every match since 2020 and the season totals before (women from 1982, men ≤2004 … 2019) ---------
 // Everything shows the state at the slider: totals, all-time lists, per season. Club, one team, or one player.
 const HV = { idx: null, timer: null };
-function histAt(h) { const i = HV.idx == null ? h.matches.length - 1 : Math.min(HV.idx, h.matches.length - 1), m = h.matches[i]; return { i, m, lab: m[4] & 4 ? (m[6] % 1 ? `up to ${Math.floor(m[6])}` : `season ${m[6]}`) : fmtD(m[1]) }; }
+function histAt(h) { const i = HV.idx == null ? h.matches.length - 1 : Math.min(HV.idx, h.matches.length - 1), m = h.matches[i]; return { i, m, lab: m[4] & 4 ? `season ${hY(m[6])}` : fmtD(m[1]) }; }
 // Career building up: cumulative runs and wickets (each on its own scale), a dot at every milestone, and a live read-out on both axes.
 // The read-out follows the pointer; without a pointer it shows the state at the slider.
 const MILE = { y: v => [50, 100, 500].includes(v) || (v > 0 && v % 1000 === 0), w: v => v === 50 || (v > 0 && v % 100 === 0) };
@@ -1064,7 +1079,7 @@ function careerChart(h, rows, at, width) {
   const X = ms => ML + Math.max(0, Math.min(1, (ms - d0) / (d1 - d0))) * (W - ML - MR), mx = { y: Math.max(1, cr), w: Math.max(1, cw) }, Y = (k, v) => BT - v / mx[k] * (BT - T);
   const S = [['y', 'var(--s1)', 'runs'], ...(cw >= 5 ? [['w', 'var(--s2)', 'wkts']] : [])];
   pts.forEach(p => { p.x = X(p.m[1]); });
-  const when = m => (m[4] & 4 ? (m[6] % 1 ? `up to ${Math.floor(m[6])}` : `season ${m[6]}`) : fmtD(m[1]));
+  const when = m => (m[4] & 4 ? `season ${hY(m[6])}` : fmtD(m[1]));
   // years along the bottom
   let lx = -99; const y0 = new Date(d0).getUTCFullYear(), y1 = new Date(d1).getUTCFullYear(); let yl = '';
   for (let y = y0; y <= y1; y++) { const x = X(Date.UTC(y, 0, 1)), lab = x - lx >= 42 && x < W - 24; if (lab) lx = x; yl += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${BT}" stroke="#e3e8ef"/>${lab ? `<text x="${x.toFixed(1)}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#6b778a">${y}</text>` : ''}`; }
@@ -1111,7 +1126,7 @@ function histBody() {
   const per = new Map(); for (const r of rows) { const e = per.get(r[1]) || []; e.push(r); per.set(r[1], e); }
   const L = [...per].map(([p, rs]) => ({ p, t: hAgg(rs, () => true) }));
   const ms = new Set(rows.map(r => r[0])), mm = [...ms].map(k => h.matches[k]).filter(m => !(m[4] & 4));
-  const runs = rows.reduce((s, r) => s + r[4], 0), wk = rows.reduce((s, r) => s + r[8], 0), seasons = new Set([...ms].map(k => h.matches[k][6])).size;
+  const runs = rows.reduce((s, r) => s + r[4], 0), wk = rows.reduce((s, r) => s + r[8], 0), seasons = new Set([...ms].map(k => h.matches[k][6]).filter(y => !(y % 1))).size;
   const top = (v, sub) => CL.hbars(L.filter(x => v(x.t) > 0).sort((a, b) => v(b.t) - v(a.t)).slice(0, 15).map(x => ({ label: h.players[x.p][1], labelHtml: hName(x.p), value: v(x.t), valueText: `${nf(v(x.t))} · ${sub(x.t)}` })));
   const ys = h.years.filter(y => [...ms].some(k => h.matches[k][6] === y));
   const seasonRows = ys.map(y => { const rs = rows.filter(r => h.matches[r[0]][6] === y), mY = new Set(rs.map(r => r[0])), mt = [...mY].map(k => h.matches[k]).filter(m => !(m[4] & 4)), od = mt.length < mY.size; return { cells: [hY(y), hPart(od, mt.length, mt.length || '—'), hPart(od, mt.length, mt.length ? mt.filter(m => m[5] === 'W').length : '—'), nf(rs.reduce((s, r) => s + r[4], 0)), rs.reduce((s, r) => s + r[8], 0)] }; }).reverse();
@@ -1127,13 +1142,13 @@ async function pageHistory(arg = '') {
   ui.hmode = kind === 'team' || kind === 'player' ? kind : 'club'; ui.hteam = kind === 'team' ? val : ''; ui.hpid = null;
   if (kind === 'player' && val) { const m = /-i(\d+)$/.exec(val), n = /(\d+)$/.exec(val); const i = m ? +m[1] : n ? h.pIdx.get(+n[1]) : null; if (i != null && h.players[i]) ui.hpid = i; }
   const mode = ui.hmode, { i } = histAt(h), lk = (href, l, on) => `<a class="chip" href="${href}" aria-pressed="${on}">${l}</a>`;
-  const teams = [...new Set(h.matches.filter(m => HSC[st.scope](m)).map(m => h.teams[m[2]]))].sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
+  const teams = [...new Set(h.matches.filter(m => HSC[st.scope](m)).map(m => h.teams[m[2]]))].filter(t => t !== NOTEAM).sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
   const pick = mode === 'team' ? `<div class="chips sm" style="margin-top:10px">${teams.map(t => lk(`#/history/team/${enc(t)}`, esc(t), t === ui.hteam)).join('')}</div>`
     : mode === 'player' ? `<div style="margin-top:10px;position:relative"><input class="btn hsearch" type="search" placeholder="Search a player…" value="${esc(ui.hpid != null ? (h.players[+ui.hpid] || [])[1] || '' : '')}" style="min-width:260px"><div class="chips sm hsugg" style="margin-top:8px"></div></div>` : '';
   const ctl = `<div class="c" style="margin-bottom:var(--gap)"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="chips">${lk('#/history', 'VCC as a club', mode === 'club')}${lk('#/history/team/', 'Team', mode === 'team')}${lk('#/history/player/', 'Player', mode === 'player')}</div></div>${pick}
     <div class="rctl" style="margin-top:14px"><button class="rplay" data-hplay aria-label="Play">▶</button><span class="sub">${hY(h.years[0])}</span><input type="range" data-hslide min="0" max="${h.matches.length - 1}" value="${i}" aria-label="Moment in time"><span class="sub">${fmtD(h.matches[h.matches.length - 1][1])}</span></div>
     <div style="margin-top:6px;font:800 28px var(--head);color:var(--blue)">As at <span class="hasat"></span></div></div>`;
-  return { crumbs: mode === 'club' ? 'History' : '<a href="#/history">History</a>', title: mode === 'team' && ui.hteam ? `Travel in time · ${esc(ui.hteam)}` : mode === 'player' && ui.hpid != null ? `Travel in time · ${esc(h.players[ui.hpid][1])}` : 'Travel in time', meta: `Every match in the Matchcentre since 2020 plus season totals from the club records and yearbooks before that. ≤2004 = everything through 2004 that has no season of its own · ${SCOPE_LABEL[st.scope]}`, noSeason: true,
+  return { crumbs: mode === 'club' ? 'History' : '<a href="#/history">History</a>', title: mode === 'team' && ui.hteam ? `Travel in time · ${esc(ui.hteam)}` : mode === 'player' && ui.hpid != null ? `Travel in time · ${esc(h.players[ui.hpid][1])}` : 'Travel in time', meta: `Every match in the Matchcentre since 2020 plus season totals from the club records and yearbooks before that. Figures without a known season count in the totals, not in a season · ${SCOPE_LABEL[st.scope]}`, noSeason: true,
     html: ctl + '<div id="hist-body"></div>', after: () => histBody() };
 }
 function histPlay(btn) {
