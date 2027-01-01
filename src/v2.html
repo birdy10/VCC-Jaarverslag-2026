@@ -284,6 +284,9 @@ a.chip{display:inline-block;color:var(--muted);text-decoration:none} a.chip:hove
 .fseg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface-2)}
 .fseg button{border:0;background:none;border-radius:999px;padding:3px 10px;font:600 12px var(--font);color:var(--muted);cursor:pointer}
 .fseg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.chip[data-dead][aria-pressed="true"],.fseg button[data-dead][aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff} .dead{color:var(--red)!important}
+.smore{font-size:12px;padding:3px 4px} .chip.gap{border-style:dashed;color:var(--faint)} .sdec{margin-top:8px;padding:8px;background:var(--surface-2);border-radius:10px} .sdec .fseg{display:flex;border:0;padding:0;background:none;margin-bottom:6px} .sdec .fseg button{padding:2px 7px}
+.sgap{margin:26px 0 12px;padding-top:16px;border-top:2px solid var(--line);font:800 18px var(--head);color:var(--blue)} .sgap .sub{font:600 13px var(--font)}
 .fopp > summary{cursor:pointer} .fopp .chips{margin-top:6px}
 .fsum{margin-top:12px;padding-top:10px;border-top:1px solid var(--line2);font-size:13px;color:var(--muted)} .fsum b{color:var(--ink)}
 @media (max-width:1100px){.fp:not([open]){display:inline-block}}
