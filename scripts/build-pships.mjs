@@ -74,7 +74,7 @@ function record(y, d, wrong) {
     const src = d.matches[mi].innings[ii], exact = Array.isArray(src.ps);
     FOW.log[key] = {
       season: y, matchId: m.id, date: new Date(m.date).toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }), team: m.teamObj?.label || '', opponent: m.opp, innings: i.order, batting: i.side === 'v' ? 'VCC' : m.opp, total: `${i.runs}/${i.wkts}`, extras: i.x?.[0] ?? null,
-      entered: src.bat.filter(b => b[8] != null).sort((a, b) => a[8] - b[8] || (a[9] || 0) - (b[9] || 0)).map(b => ({ score: b[8], player: nm(b[0]), id: b[0], runs: b[2] || 0 })),
+      entered: src.bat.filter(b => b[8] != null).sort((a, b) => a[8] - b[8] || (a[9] || 0) - (b[9] || 0)).map(b => ({ score: b[8], player: nm(b[0]), id: b[0], runs: FOW.scores?.[key]?.was[b[0]]?.[0] ?? (b[2] || 0) })),
       wrong: i.sbad ? i.sbad.map(txt) : [`${i.sdrop} stand${i.sdrop === 1 ? '' : 's'} with more runs than the two batters and the extras together (a batter retired, the card does not say when)`],
       used: h ? 'checked by hand' : exact ? 'ball-by-ball' : now.sbad ? 'nothing: no stands for this innings' : `the card without ${now.sdrop} impossible stand${now.sdrop === 1 ? '' : 's'}`,
       ...(exact ? { stands: src.ps.map(s => ({ wicket: s[0], runs: s[1], batters: [nm(s[2]), nm(s[3])], unbroken: !!s[4], retired: !!s[5] })) } : {}),
@@ -86,6 +86,8 @@ let fetched = 0, patched = 0;
 for (let y = first; y <= last; y++) {
   const f = path.join(ROOT, 'data', `season-${y}.json`); if (!fs.existsSync(f)) continue;
   const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+  // batting scores that were wrong on the card (fow-corrections.json, scores): [runs, balls, fours, sixes]
+  for (const m of d.matches) for (const inn of m.innings || []) { const fix = FOW.scores?.[`${m.id}|${inn.order}`]; if (fix) for (const r of inn.bat || []) { const v = fix.now[r[0]]; if (v) r.splice(2, 4, ...v); } }
   const wrong = wrongFow(d);
   for (const m of d.matches) for (const inn of m.innings || []) {
     const key = `${m.id}|${inn.order}`, hand = FOW.hand[key];

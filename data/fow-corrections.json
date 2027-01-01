@@ -1,5 +1,71 @@
 {
- "about": "Fall of wickets that can't be right, with what was entered, why it is wrong and what the stats use instead. Kept here because the Matchcentre can no longer be corrected and VCC moves to PlayHQ. 'hand' = checked one by one, has priority. 'log' = written by scripts/build-pships.mjs; entries are never removed, 'remark' is free text and is kept.",
+ "about": "Fall of wickets that can't be right, with what was entered, why it is wrong and what the stats use instead. Kept here because the Matchcentre can no longer be corrected and VCC moves to PlayHQ. 'hand' = checked one by one, has priority. 'log' = written by scripts/build-pships.mjs; entries are never removed, 'remark' is free text and is kept. 'scores' = batting scores that were wrong on the card: [runs, balls, fours, sixes] per player id, 'was' = as entered, 'now' = used.",
+ "scores": {
+  "7258503|1": {
+   "was": {
+    "11392355": [
+     43,
+     27,
+     5,
+     1
+    ],
+    "11618941": [
+     1,
+     2,
+     0,
+     0
+    ]
+   },
+   "now": {
+    "11392355": [
+     1,
+     2,
+     0,
+     0
+    ],
+    "11618941": [
+     43,
+     27,
+     5,
+     1
+    ]
+   },
+   "checked": "2027-01-01",
+   "source": "ball-by-ball and match video"
+  },
+  "7353485|1": {
+   "was": {
+    "11193463": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "11510180": [
+     4,
+     6,
+     0,
+     0
+    ]
+   },
+   "now": {
+    "11193463": [
+     4,
+     6,
+     0,
+     0
+    ],
+    "11510180": [
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "checked": "2027-01-01",
+   "source": "ball-by-ball"
+  }
+ },
  "hand": {
   "7353485|1": {
    "stands": [
@@ -85,7 +151,7 @@
     ]
    ],
    "checked": "2027-01-01",
-   "note": "Ball-by-ball adds up to 94, the total on the card, and every wicket falls at the same score. Only difference: the 4 runs of A Nizampatnam on the card were made by V Patil according to the balls. Stands taken from the balls; the batters' scores are unchanged."
+   "note": "Ball-by-ball adds up to 94, the total on the card, and every wicket falls at the same score. The card had the scores of A Nizampatnam (4) and V Patil (0*) swapped. Scores and stands corrected from the balls."
   },
   "7258503|1": {
    "stands": [
@@ -171,7 +237,7 @@
     ]
    ],
    "checked": "2027-01-01",
-   "note": "Ball-by-ball adds up to 137, the total on the card, and every wicket falls at the same score. The card gives T Khawaja 43 and W Mohsen 1; the balls give Mohsen 43 and Khawaja 1. Khawaja was out at 57, when 43 was not possible, so the two scores are probably swapped. Stands taken from the balls; the batters' scores are unchanged."
+   "note": "Ball-by-ball adds up to 137, the total on the card, and every wicket falls at the same score. The card had the scores of T Khawaja (43) and W Mohsen (1) swapped: Khawaja was out at 57, when 43 was not possible. Confirmed on the match video. Scores and stands corrected."
   },
   "7060515|1": {
    "stands": [
@@ -12633,7 +12699,7 @@
      "retired": false
     }
    ],
-   "note": "Ball-by-ball adds up to 94, the total on the card, and every wicket falls at the same score. Only difference: the 4 runs of A Nizampatnam on the card were made by V Patil according to the balls. Stands taken from the balls; the batters' scores are unchanged.",
+   "note": "Ball-by-ball adds up to 94, the total on the card, and every wicket falls at the same score. The card had the scores of A Nizampatnam (4) and V Patil (0*) swapped. Scores and stands corrected from the balls.",
    "remark": ""
   },
   "7332159|2": {
@@ -13126,7 +13192,7 @@
      "retired": false
     }
    ],
-   "note": "Ball-by-ball adds up to 137, the total on the card, and every wicket falls at the same score. The card gives T Khawaja 43 and W Mohsen 1; the balls give Mohsen 43 and Khawaja 1. Khawaja was out at 57, when 43 was not possible, so the two scores are probably swapped. Stands taken from the balls; the batters' scores are unchanged.",
+   "note": "Ball-by-ball adds up to 137, the total on the card, and every wicket falls at the same score. The card had the scores of T Khawaja (43) and W Mohsen (1) swapped: Khawaja was out at 57, when 43 was not possible. Confirmed on the match video. Scores and stands corrected.",
    "remark": ""
   },
   "7389222|1": {
