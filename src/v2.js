@@ -766,8 +766,8 @@ async function pageMatch(id) {
   // retirements from the ball-by-ball, and the checks that failed
   const vInn = m.innings.filter(i => i.side === 'v');
   const retTxt = vInn.flatMap(i => (i.pr || []).map(([pid, own, score, ov]) => `<div class="lr"><span class="grow">${pLink(S, pid)} retired on <b>${own}</b></span><span class="val" style="font-size:13px">team score ${score} · after ${esc(ov)} ov</span></div>`));
-  const pfl = (B.pflags || []).filter(x => String(x[1]) === String(m.id) && x[3] === 'v');
-  const pnote = (retTxt.length ? `<div style="margin-top:10px">${retTxt.join('')}</div>` : '') + (pfl.length ? `<div class="warn"><b>Partnerships estimated (~):</b> the ball-by-ball does not fit the scorecard.<ul>${pfl.flatMap(x => x[7]).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '');
+  const pfl = (B.pflags || []).filter(x => String(x[1]) === String(m.id) && x[3] === 'v' && !vInn.some(i => i.pn));
+  const pnote = vInn.filter(i => i.pn).map(i => `<p class="sub" style="font-size:12px;margin:10px 0 0">${esc(i.pn)}</p>`).join('') + (retTxt.length ? `<div style="margin-top:10px">${retTxt.join('')}</div>` : '') + (pfl.length ? `<div class="warn"><b>Partnerships estimated (~):</b> the ball-by-ball does not fit the scorecard.<ul>${pfl.flatMap(x => x[7]).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '');
   const who = t => esc(t).replace(/\{(-?\d+)\}/g, (_, p) => esc(S.name(+p))), bad = vInn.flatMap(i => i.sbad || []), dropped = vInn.reduce((n, i) => n + (i.sdrop || 0), 0);
   const warn = bad.length ? `<div class="warn"><b>No partnerships:</b> the fall of wickets in the Matchcentre can’t be right.<ul>${bad.map(t => `<li>${who(t)}</li>`).join('')}</ul></div>` : dropped ? `<p class="sub" style="font-size:12px;margin:10px 0 0">${dropped} stand${dropped === 1 ? '' : 's'} left out: more runs than the two batters made. A batter retired, so the scorecard does not show who was in.</p>` : '';
   const pships = bad.length ? card('VCC partnerships', warn, 6) : ps.length ? card('VCC partnerships', table(['Wkt:n', 'Runs:n', 'Batters'], ps.map(p => [p.wkt, `<b>${p.runs}${p.unbroken ? '*' : ''}</b>${p.approx ? '~' : ''}${p.retired ? ' <span class="tag" data-tip="Stand ended when a batter retired (from ball-by-ball)">ret</span>' : ''}`, `${pLink(S, p.a)} & ${pLink(S, p.b)}`]), 5) + warn + pnote, 6) : '';
@@ -1006,7 +1006,7 @@ async function pageRecords(focus) {
   return {
     crumbs: 'Records', title: `Records & bekers ${R.year}`, noPanel: true, meta: 'Senior men without T20 and friendlies, unless a list says otherwise',
     html: sec('bekers', 'Bekers', bekers) + (miles ? sec('milestones', 'Milestones', miles) : '') + sec('partnerships', 'Partnerships', parts) + sec('atg', 'All Time Greats', atg)
-      + (pchk.length || fchk.length ? sec('pchecks', 'Partnership checks', (fchk.length ? `<div style="margin-bottom:var(--gap)">${card(`Impossible fall of wickets, ${yS()}`, table(['Date', 'Team', 'Opponent', 'What can’t be right'], fchk, 10), 12, 'these stands count nowhere; correct them in the Matchcentre')}</div>` : '') + card('Retired batters', table(['Date', 'Opponent', 'Why the stands are estimated'], pchk, 8), 12, 'VCC innings with a retired batter where the ball-by-ball does not fit the scorecard')) : ''),
+      + (pchk.length || fchk.length ? sec('pchecks', 'Partnership checks', (fchk.length ? `<div style="margin-bottom:var(--gap)">${card(`Impossible fall of wickets, ${yS()}`, table(['Date', 'Team', 'Opponent', 'What can’t be right'], fchk, 10), 12, 'these stands count nowhere · as entered in the Matchcentre')}</div>` : '') + card('Retired batters', table(['Date', 'Opponent', 'Why the stands are estimated'], pchk, 8), 12, 'VCC innings with a retired batter where the ball-by-ball does not fit the scorecard')) : ''),
     focus: focus ? `r-${focus}` : null,
   };
 }

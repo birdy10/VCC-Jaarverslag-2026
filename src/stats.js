@@ -27,7 +27,7 @@
   function partnerships(inn, bats, force) {
     const out = rawStands(inn, bats);
     inn.sbad = null; inn.sdrop = 0;
-    if (force || !out.length) return out;
+    if (force || !out.length || inn.pn) return out; // inn.pn: checked by hand (data/fow-corrections.json)
     const { bad, drop } = standIssues(inn, bats, out);
     if (bad.length) { inn.sbad = bad; return []; }
     inn.sdrop = drop.size;
@@ -42,11 +42,12 @@
   //  5 a batter's own runs can't be more than the stands he was in
   function standIssues(inn, bats, st) {
     const bad = [], drop = new Set(), by = new Map(bats.map(b => [b.pid, b.runs]));
-    const extras = Math.max(0, inn.runs - bats.reduce((s, b) => s + b.runs, 0)), cap = p => (by.get(p.a) || 0) + (by.get(p.b) || 0) + extras;
+    const own = bats.reduce((s, b) => s + b.runs, 0), end = Math.max(inn.runs, own + ((inn.x && inn.x[0]) || 0)); // a total on the card can be lower than its own batters and extras (penalty runs, typing error)
+    const extras = Math.max(0, end - own), cap = p => (by.get(p.a) || 0) + (by.get(p.b) || 0) + extras;
     const exact = Array.isArray(inn.ps), guess = st.some(p => p.approx);
     if (!exact) {
       const w = bats.filter(b => b.fow != null && !NOT_OUT.has(b.did) && b.did !== 13 && b.how !== ABSENT).sort((a, b) => a.fow - b.fow || (a.fowOrder || 0) - (b.fowOrder || 0));
-      const over = w.find(b => b.fow > inn.runs); if (over) bad.push(`wicket of {${over.pid}} at ${over.fow}, but the innings ended on ${inn.runs}`);
+      const over = w.find(b => b.fow > end); if (over) bad.push(`wicket of {${over.pid}} at ${over.fow}, but the innings ended on ${end}`);
       if (w.length >= 4 && w.every((b, i) => b.fow === i + 1)) bad.push(`the wicket scores are just 1 to ${w.length}: wicket numbers, not scores`);
       let sum = 0; for (const [i, b] of w.entries()) { sum += b.runs; if (sum > b.fow) { bad.push(`wicket ${i + 1} at ${b.fow}, but the batters out by then had made ${sum}`); break; } }
     }
