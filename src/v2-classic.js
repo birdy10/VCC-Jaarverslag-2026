@@ -148,8 +148,9 @@ const CL = (function () {
         <div class="cc-x">${pts.map(p => `<span>${p.m.result === 'W' || p.m.result === 'L' ? p.m.result : '·'}</span>`).join('')}</div>
       </div><ul class="legend" style="margin-top:8px"><li><i class="s1" style="border-radius:50%"></i>VCC total</li><li><i class="s2" style="border-radius:50%"></i>Opponent total</li><li>W / L under each match</li></ul>`;
     }
-    function spark(rows) {
-      const tip = 'Runs per innings: ' + rows.map(batScore).join(', ');
+    function spark(all) {
+      const rows = all.slice(-12); // the last twelve innings: a longer row does not fit the table
+      const tip = (all.length > 12 ? 'Last 12 innings: ' : 'Runs per innings: ') + rows.map(batScore).join(', ');
       return `<span class="spark" tabindex="0" data-tip="${esc(tip)}">${rows.map(r => `<i class="${r.out ? '' : 'o'}" style="height:${Math.max(6, pct(Math.min(r.runs, 100), 100))}%"></i>`).join('')}</span>`;
     }
 
@@ -341,7 +342,8 @@ const CL = (function () {
         const bars = parts.filter(p => p[0] > 0).map(p => `<i class="pb-b ${p[1]}" style="height:${Math.max(2, (p[0] / mx) * plot)}px"></i>`).join('') || '<i class="pb-b dnb" style="height:2px"></i>';
         return `<div class="pb-c" tabindex="0" data-tip="${esc(i.tip || '')}"><span class="pb-v${i.topCls ? ' ' + i.topCls : ''}">${esc(i.top ?? '')}</span><div class="pb-p" style="height:${plot}px">${bars}</div><span class="pb-x">${i.x}</span></div>`;
       }).join('');
-      return `<div class="pb-wrap"><div class="pb">${cols}</div></div>`;
+      const end = i => String(i.x).split('<br>')[0];
+      return `<div class="pb-wrap"><div class="pb">${cols}</div>${items.length > 4 ? `<div class="pb-ends"><span>${end(items[0])}</span><span>point at a bar for the match</span><span>${end(items[items.length - 1])}</span></div>` : ''}</div>`;
     }
     // Line chart over innings or matches. pts: { y, tip }. Fills the width of its card.
     function lineChart(pts, { fmt = n0, color = 'var(--s1)', min = 0 } = {}) {
@@ -660,16 +662,17 @@ const CL = (function () {
     function oddities(r) {
       const F = [];
       const add = (title, text, m, side) => F.push({ title, text, m, side });
+      const addList = (title, rows, val, note) => F.push({ title, text: rows.map(b => `${name(b.pid)} ${val(b)}`).join(', '), items: rows.map(b => ({ m: b.m, name: name(b.pid), val: val(b), tip: `${note(b)}${ctxT(b)}, ${fmtDate(b.m.date)}` })) });
       const ourBat = r.bat, ourBowl = r.bowl;
       const vccMatches = r.matches;
       const ctxT = (row) => ctx(row.m, row.side);
 
       const hundreds = ourBat.filter(b => b.runs >= 100).sort((a, b) => b.runs - a.runs);
-      if (hundreds.length) add(hundreds.length === 1 ? 'Century' : `${hundreds.length} centuries`, hundreds.map(b => `${name(b.pid)} ${batScore(b)} (${b.balls ?? '?'}) ${ctxT(b)}`).join('; '));
-      const nineties = ourBat.filter(b => b.runs >= 90 && b.runs < 100);
-      if (nineties.length) add('Nervous nineties', nineties.map(b => `${name(b.pid)} ${batScore(b)} ${ctxT(b)}`).join('; '));
+      if (hundreds.length) addList(hundreds.length === 1 ? 'Century' : `${hundreds.length} centuries`, hundreds, batScore, b => (b.balls ? `${b.balls} balls, ` : ''));
+      const nineties = ourBat.filter(b => b.runs >= 90 && b.runs < 100).sort((a, b) => b.runs - a.runs);
+      if (nineties.length) addList(nineties.length === 1 ? 'Nervous nineties' : `${nineties.length} nervous nineties`, nineties, batScore, b => (b.balls ? `${b.balls} balls, ` : ''));
       const fivers = ourBowl.filter(b => b.wkts >= 5).sort((a, b) => b.wkts - a.wkts || a.runs - b.runs);
-      if (fivers.length) add(fivers.length === 1 ? 'Five-wicket haul' : `${fivers.length} five-wicket hauls`, fivers.map(b => `${name(b.pid)} ${b.wkts}-${b.runs} in ${b.overs} overs ${ctxT(b)}`).join('; '));
+      if (fivers.length) addList(fivers.length === 1 ? 'Five-wicket haul' : `${fivers.length} five-wicket hauls`, fivers, b => `${b.wkts}-${b.runs}`, b => `${b.overs} overs, `);
 
       const wins = vccMatches.filter(m => m.result === 'W'), losses = vccMatches.filter(m => m.result === 'L');
       const byRuns = (arr) => arr.filter(m => m.marginRuns != null).sort((a, b) => b.marginRuns - a.marginRuns);
@@ -685,7 +688,7 @@ const CL = (function () {
         .filter(x => x.s <= 1).sort((a, b) => a.s - b.s)[0];
       if (close) add('Closest finish', `${close.m.leader}${multiTeam() ? ` (${teamOf(close.m).label})` : ''}, ${/^\d+$/.test(close.m.round) ? 'round ' + close.m.round : fmtDate(close.m.date)}`, close.m);
       const ties = vccMatches.filter(m => m.result === 'T');
-      if (ties.length) add(ties.length === 1 ? 'A tie' : `${ties.length} ties`, ties.map(mctx).join('; '));
+      if (ties.length) F.push({ title: ties.length === 1 ? 'A tie' : `${ties.length} ties`, text: ties.map(mctx).join(', '), items: ties.map(m => ({ m, name: teamOf(m).label, val: `v ${m.opp}`, tip: fmtDate(m.date) })) });
 
       // winning streak
       let best = 0, cur = 0, end = null;
@@ -725,7 +728,7 @@ const CL = (function () {
 
       // carried the bat: an opener not out when the innings was all out
       const carried = ourBat.filter(b => b.pos <= 2 && !b.out && b.inn.wkts >= 10);
-      if (carried.length) add('Carried the bat', carried.map(b => `${name(b.pid)} ${batScore(b)} out of ${b.inn.runs}, ${ctxT(b)}`).join('; '));
+      if (carried.length) addList('Carried the bat', carried, batScore, b => `out of ${b.inn.runs}, `);
 
       // biggest share of a total
       const share = ourBat.filter(b => b.inn.runs >= 60 && b.runs >= 30).map(b => ({ b, p: b.runs / b.inn.runs })).sort((a, b) => b.p - a.p)[0];
@@ -750,7 +753,7 @@ const CL = (function () {
 
       // ducks
       const ducks = bat.filter(b => b.ducks >= 2).sort((a, b) => b.ducks - a.ducks);
-      if (ducks.length) add('Duck club', ducks.slice(0, 4).map(b => `${name(b.pid)}, out for 0 ${times(b.ducks)}`).join('; '));
+      if (ducks.length) add('Duck club', ducks.slice(0, 4).map(b => `${name(b.pid)} ${b.ducks}`).join(', ') + ' (times out for 0)');
       const golden = ourBat.filter(b => b.golden);
       if (golden.length) add(`Golden ducks: ${golden.length}`, golden.length <= 3 ? golden.map(b => `${name(b.pid)} ${ctxT(b)}`).join('; ') : 'Out first ball ' + times(golden.length) + '.');
 
@@ -788,11 +791,16 @@ const CL = (function () {
       return F;
     }
 
+    // Names and figures with a comma; the match is in the tooltip and behind the link. The first ten, the rest behind "…N more".
+    function oddList(items) {
+      const one = i => `<a class="odd" href="${scorecard(i.m)}" data-tip="${esc(i.tip)}">${esc(i.name)}&nbsp;<strong>${esc(i.val)}</strong></a>`, n = items.length > 12 ? 10 : items.length, rest = items.length - n;
+      return items.slice(0, n).map(one).join(', ') + (rest ? `<span class="more-rest inl">, ${items.slice(n).map(one).join(', ')}</span> <button class="link" data-more data-lab="…${rest} more">…${rest} more</button>` : '');
+    }
     function oddCard(r) {
       const F = oddities(r);
       copyReg.odd = { what: 'the records and oddities', lines: F.map(f => `${f.title}: ${f.text}`) };
       return `<section class="card"><div class="card-head"><h2>Records and oddities</h2>${copyBtn('odd', 'Copy section')}</div>
-        ${F.length ? `<div class="facts">${F.map(f => `<div class="fact"><b>${esc(f.title)}</b><p>${esc(f.text)}${f.m ? ` <small><a href="${scorecard(f.m)}">Scorecard</a></small>` : ''}</p></div>`).join('')}</div>` : '<p class="empty">Nothing stands out yet for these filters.</p>'}</section>`;
+        ${F.length ? `<div class="facts">${F.map(f => `<div class="fact${f.items ? ' more' : ''}"><b>${esc(f.title)}</b><p>${f.items ? oddList(f.items) : esc(f.text)}${f.m ? ` <small><a href="${scorecard(f.m)}">Scorecard</a></small>` : ''}</p></div>`).join('')}</div>` : '<p class="empty">Nothing stands out yet for these filters.</p>'}</section>`;
     }
 
     // ---- remarkable facts: things you only see by joining the scorecards ---------

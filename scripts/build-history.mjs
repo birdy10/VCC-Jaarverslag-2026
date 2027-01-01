@@ -77,7 +77,7 @@ const oldRows = (f, grp) => { try { return JSON.parse(fs.readFileSync(path.join(
     if (!teamIdx.has(e.team)) { teamIdx.set(e.team, teams.length); teams.push(e.team); }
     const k = e.year + '|' + e.team; if (!pm.has(k)) { pm.set(k, matches.length); matches.push([-(e.year * 100 + teamIdx.get(e.team)), e.year === 2004.5 ? Date.UTC(2004, 11, 31) : Date.UTC(e.year, 8, 30), teamIdx.get(e.team), e.grp, 4, '', e.year]); }
     let pid = e.id ? (MERGE[e.id] || e.id) : e.key;
-    if (!pidx.has(pid)) { pidx.set(pid, players.length); players.push([pid, e.name]); }
+    if (!pidx.has(pid)) { pidx.set(pid, players.length); players.push([pid, (COR.names || {})[pid] || e.name]); } // names: full names given by Harold
     rows.push([pm.get(k), pidx.get(pid), e.inn, e.no, e.runs, 0, e.hs, e.hsno, e.w, e.bruns, e.bballs, 0, 0, e.ct, e.st, 0, 0, 0]);
   }
 }

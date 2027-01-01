@@ -6,7 +6,7 @@
   // the user switches it (the picture is mirrored for a left-hander).
   const WW = { on: { 1: true, 2: true, 3: true, 4: true, 6: true, 0: false, wkt: true }, k: null, pid: null, m: null, anim: null, timer: null, speed: 1, hand: 'R', hz: null };
   const WW_EV = { 1001: 'WICKET', 1002: 'FOUR', 1003: 'SIX', 1004: 'MILESTONE', 1005: 'FIFTY', 1006: 'WICKET' };
-  const wwAng = b => (WW.hand === 'L' ? (360 - b.a) % 360 : b.a);
+  const wwAng = b => b.a; // the shots stay where they were hit; left- or right-handed only changes which side is called off and leg
   const wwZone = b => Math.floor(wwAng(b) / 45);
   const wagonAll = () => (window.VCC_JV || {}).wagon || [];
   function wagonBalls(pid) { return WW.m ? WW.m.balls.filter(b => b.p === pid || b.d === pid) : []; }

@@ -1,4 +1,4 @@
-{"_doc": "Approved corrections on the database (31 December 2026), read by scripts/build-history.mjs. rows: seasons 2005-2020 over history-old.json (the workbook stays as it is). matches: 2021-2025, per match over the Matchcentre data. Evidence: archive project, _werk/controle/voorstel-38.json, same id.",
+{"names": {"VCC-1407": "Kenny Jackson"}, "_doc": "Approved corrections on the database (31 December 2026), read by scripts/build-history.mjs. rows: seasons 2005-2020 over history-old.json (the workbook stays as it is). matches: 2021-2025, per match over the Matchcentre data. Evidence: archive project, _werk/controle/voorstel-38.json, same id.",
 "rows": [
 {"id": "v38-2-2008-001", "key": "VCC-1497", "name": "Mario Singh", "team": "VCC 3", "year": 2008, "was": {"inn": 0, "runs": 0, "hs": 0}, "set": {"inn": 1, "runs": 15, "hs": 15}, "why": "VCC 3 table p. 41: 1 innings, 15 runs. The list of all teams p. 77 has the same."},
 {"id": "v38-2-2008-002", "key": "VCC-1567", "name": "Peter Moran", "team": "VCC 2", "year": 2008, "was": {"ct": 7}, "set": {"ct": 8}, "why": "p. 38: 8 vangen and the column adds up to the printed 62. List of all teams p. 76: 9 = 8 + 1."},
